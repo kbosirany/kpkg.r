@@ -1,6 +1,8 @@
 # Add the GitHub Actions workflows
 
-Copies the kpkg.r GitHub Actions workflows into `.github/workflows/`:
+Writes into `.github/workflows/` the workflows that call the reusable
+workflows of [kworkflows](https://github.com/kbosirany/kworkflows), at
+the tag that this version of kpkg.r pins:
 
 ## Usage
 
@@ -34,9 +36,10 @@ The paths of the files written, invisibly.
 
 - `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
   branch, the site of `main` at the root and the site of `dev` in
-  `/dev`. It runs `dev/build_site.R`, see
-  [`use_kpkg_site_scripts()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_site_scripts.md),
-  which also renders the Quarto books of `reports/` in the site.
+  `/dev`. It runs `dev/build_site.R` when the package has it, for
+  example to render the Quarto reports with `quarto.r::build_site()`;
+  the script writes the site in the folder `KPKG_DEST`. Else
+  [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
 
 - `test-coverage`: test coverage with covr, uploaded to Codecov (secret
   `CODECOV_TOKEN`), for the coverage badge of

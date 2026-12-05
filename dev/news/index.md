@@ -2,6 +2,26 @@
 
 ## kpkg.r (development version)
 
+- L’intégration continue n’est plus copiée dans chaque package, elle est
+  appelée ([\#10](https://github.com/kbosirany/kpkg.r/issues/10)).
+  [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
+  écrit des workflows qui appellent les workflows réutilisables de
+  `kbosirany/kworkflows` (`v1.0.0`) ;
+  [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)
+  écrit un `.gitlab-ci.yml` qui inclut les composants de `kci.inrae`
+  (`2.2.0`, forge INRAE). Pour passer un package existant :
+  `use_kpkg_github(overwrite = TRUE)` ou
+  `use_kpkg_gitlab(overwrite = TRUE)`.
+
+- Cassant : `use_kpkg_site_scripts()` et les templates
+  `dev/build_site.R` et `dev/render_reports.R` sont retirés
+  ([\#10](https://github.com/kbosirany/kpkg.r/issues/10)). Les fonctions
+  sont dans quarto.r : chaque package qui a des rapports écrit son
+  `dev/build_site.R`, qui appelle `quarto.r::build_site()` et écrit le
+  site dans `KPKG_DEST`. Sans ce script, la CI lance
+  [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
+  Les scripts déjà copiés dans un package continuent de fonctionner.
+
 - Template `gitlab/gitlab-ci.yml` : `pak` est installé depuis les
   binaires de r-lib (`https://r-lib.github.io/p/pak/stable/...`) au lieu
   de `install.packages("pak")`, avec repli sur CRAN. Avec R-devel, qui
@@ -40,12 +60,12 @@
 - Couverture de tests avec covr : workflow GitHub `test-coverage`
   (Codecov) et job GitLab `coverage` (badge `coverage.svg` de GitLab).
 
-- [`use_kpkg_site_scripts()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_site_scripts.md)
-  ajoute `dev/build_site.R` et `dev/render_reports.R` : le site pkgdown
-  est construit, puis les livres Quarto de `reports/` sont rendus dans
-  `<site>/reports/<livre>/` (chemin absolu) avec l’entrée `Reports [fr]`
-  dans la navbar. Cela corrige les liens vers les rapports qui donnaient
-  une erreur 404 sur le site du package.
+- `use_kpkg_site_scripts()` ajoute `dev/build_site.R` et
+  `dev/render_reports.R` : le site pkgdown est construit, puis les
+  livres Quarto de `reports/` sont rendus dans `<site>/reports/<livre>/`
+  (chemin absolu) avec l’entrée `Reports [fr]` dans la navbar. Cela
+  corrige les liens vers les rapports qui donnaient une erreur 404 sur
+  le site du package.
 
 - Le workflow GitHub `pkgdown` et le job GitLab `pages` lancent
   `dev/build_site.R` (et installent le CLI Quarto et le package quarto

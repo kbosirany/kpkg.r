@@ -1,4 +1,5 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>https://kbosirany.github.io/kpkg.r/dev/AGENTS.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/dev/LICENSE.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/dev/articles/index.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/dev/articles/workflow.html</loc></url>
@@ -16,6 +17,5 @@
 <url><loc>https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_lintr.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_pkgdown.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.html</loc></url>
-<url><loc>https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_site_scripts.html</loc></url>
 </urlset>
 

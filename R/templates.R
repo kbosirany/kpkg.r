@@ -20,8 +20,6 @@ kpkg_templates <- function() {
       "github/test-coverage.yaml",
       "gitlab/gitlab-ci.yml",
       "project/_pkgdown.yml",
-      "project/build_site.R",
-      "project/render_reports.R",
       "project/README.Rmd",
       "project/lintr"
     ),
@@ -31,8 +29,6 @@ kpkg_templates <- function() {
       ".github/workflows/test-coverage.yaml",
       ".gitlab-ci.yml",
       "_pkgdown.yml",
-      "dev/build_site.R",
-      "dev/render_reports.R",
       "README.Rmd",
       ".lintr"
     ),
@@ -42,8 +38,6 @@ kpkg_templates <- function() {
       "use_kpkg_github",
       "use_kpkg_gitlab",
       "use_kpkg_pkgdown",
-      "use_kpkg_site_scripts",
-      "use_kpkg_site_scripts",
       "use_kpkg_readme",
       "use_kpkg_lintr"
     ),
@@ -51,17 +45,26 @@ kpkg_templates <- function() {
   )
 }
 
+# Versions of the shared CI that the templates call: the tag of kworkflows
+# (GitHub) and of the components of kci.inrae (GitLab). A new version of
+# them reaches a package through a new version of kpkg.r, then
+# `use_kpkg_github(overwrite = TRUE)` or `use_kpkg_gitlab(overwrite = TRUE)`.
+ci_versions <- c(kworkflows = "v1.0.0", kci = "2.2.0")
+
 #' Add the GitHub Actions workflows
 #'
-#' Copies the kpkg.r GitHub Actions workflows into `.github/workflows/`:
+#' Writes into `.github/workflows/` the workflows that call the reusable
+#' workflows of [kworkflows](https://github.com/kbosirany/kworkflows), at
+#' the tag that this version of kpkg.r pins:
 #'
 #' * `R-CMD-check`: `R CMD check` on macOS, Windows and Ubuntu (R devel,
 #'   release and oldrel-1), on pushes to `main` and `dev` and on pull
 #'   requests.
 #' * `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
 #'   branch, the site of `main` at the root and the site of `dev` in `/dev`.
-#'   It runs `dev/build_site.R`, see [use_kpkg_site_scripts()], which also
-#'   renders the Quarto books of `reports/` in the site.
+#'   It runs `dev/build_site.R` when the package has it, for example to
+#'   render the Quarto reports with `quarto.r::build_site()`; the script
+#'   writes the site in the folder `KPKG_DEST`. Else `pkgdown::build_site()`.
 #' * `test-coverage`: test coverage with covr, uploaded to Codecov (secret
 #'   `CODECOV_TOKEN`), for the coverage badge of [use_kpkg_readme()].
 #'
@@ -83,13 +86,11 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
                             overwrite = FALSE) {
   workflows <- match.arg(workflows, several.ok = TRUE)
   usethis::use_build_ignore("^\\.github$", escape = FALSE)
-  if ("pkgdown" %in% workflows) {
-    use_kpkg_site_scripts()
-  }
   written <- vapply(workflows, function(w) {
     copy_template(
       file.path("github", paste0(w, ".yaml")),
       file.path(".github", "workflows", paste0(w, ".yaml")),
+      data = list(kworkflows = ci_versions[["kworkflows"]]),
       overwrite = overwrite
     )
   }, character(1))
@@ -98,18 +99,24 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
 
 #' Add the GitLab CI configuration
 #'
-#' Copies the kpkg.r `.gitlab-ci.yml`, the GitLab CI equivalent of the
-#' workflows of [use_kpkg_github()]:
+#' Writes a `.gitlab-ci.yml` that includes the CI/CD components of
+#' [kci.inrae](https://forge.inrae.fr/kevin.orlando/kci.inrae) (forge
+#' INRAE), at the version that this version of kpkg.r pins. It is the GitLab
+#' CI equivalent of the workflows of [use_kpkg_github()]:
 #'
-#' * `check`: `R CMD check` with R release and R devel (Docker images
-#'   `rocker/r-ver`), on every branch.
+#' * `check`: `R CMD check` with R release, on every branch, and
+#'   `check-devel` with R devel, on `main` and `dev` without blocking the
+#'   pipeline.
 #' * `coverage`: test coverage with covr. GitLab reads the percentage in the
 #'   log for the coverage badge of [use_kpkg_readme()].
 #' * `pages`: pkgdown site with GitLab Pages, the site of `main` at the root
-#'   and the site of `dev` in `/dev`. As GitLab Pages only keeps the last
-#'   deployment, the job builds both branches every time. It runs
-#'   `dev/build_site.R`, see [use_kpkg_site_scripts()], which also renders
-#'   the Quarto books of `reports/` in the site.
+#'   and the site of `dev` in `/dev`. It runs `dev/build_site.R` when the
+#'   package has it (folder of the site: `KPKG_DEST`), else
+#'   `pkgdown::build_site()`.
+#'
+#' The reports and presentations are rendered by the component
+#' `quarto-render` of [quarto.r](https://forge.inrae.fr/umr-g-eau/quarto.r),
+#' to add by hand (see its README).
 #'
 #' @inheritParams use_kpkg_github
 #' @return The path of the file written, invisibly.
@@ -120,9 +127,9 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
 #' }
 use_kpkg_gitlab <- function(overwrite = FALSE) {
   usethis::use_build_ignore(".gitlab-ci.yml")
-  use_kpkg_site_scripts()
   written <- copy_template(
     "gitlab/gitlab-ci.yml", ".gitlab-ci.yml",
+    data = list(kci = ci_versions[["kci"]]),
     overwrite = overwrite
   )
   invisible(written[!is.na(written)])
@@ -151,49 +158,11 @@ use_kpkg_pkgdown <- function(url = NULL, lang = "fr", overwrite = FALSE) {
   }
   usethis::use_build_ignore(c("_pkgdown.yml", "docs", "pkgdown"))
   usethis::use_git_ignore("docs")
-  use_kpkg_site_scripts()
   written <- copy_template(
     "project/_pkgdown.yml", "_pkgdown.yml",
     data = list(url = url, lang = lang),
     overwrite = overwrite
   )
-  invisible(written[!is.na(written)])
-}
-
-#' Add the scripts that build the pkgdown site
-#'
-#' Copies into `dev/` the scripts run by the CI to build the site (the
-#' workflow of [use_kpkg_github()] and the job of [use_kpkg_gitlab()]):
-#'
-#' * `dev/build_site.R`: builds the pkgdown site, then renders the reports in
-#'   it. The folder of the site is `KPKG_DEST` (default `docs`). It adds the
-#'   navbar entries of the reports, `Reports [fr]` for the books ending with
-#'   `_fr` (or `-fr`), to those of `_pkgdown.yml`.
-#' * `dev/render_reports.R`: renders each Quarto book of `reports/` (a folder
-#'   with a `_quarto.yml`) in `<site>/reports/<book>/`, with an absolute
-#'   output path, and checks that its `index.html` is there. Without it, a
-#'   book rendered by `quarto render` lands in the book folder, and the link
-#'   of the navbar to the report gives a 404 error.
-#'
-#' The scripts are also the way to build the site locally:
-#' `Rscript dev/build_site.R`. They need the Quarto CLI and the quarto R
-#' package when there are books.
-#'
-#' @inheritParams use_kpkg_github
-#' @return The paths of the files written, invisibly.
-#' @export
-#' @examples
-#' \dontrun{
-#' use_kpkg_site_scripts()
-#' }
-use_kpkg_site_scripts <- function(overwrite = FALSE) {
-  usethis::use_build_ignore("^dev$", escape = FALSE)
-  written <- vapply(c("build_site.R", "render_reports.R"), function(script) {
-    copy_template(
-      file.path("project", script), file.path("dev", script),
-      overwrite = overwrite
-    )
-  }, character(1))
   invisible(written[!is.na(written)])
 }
 

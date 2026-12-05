@@ -1,5 +1,18 @@
 # kpkg.r (development version)
 
+* L'intégration continue n'est plus copiée dans chaque package, elle est
+  appelée (#10). `use_kpkg_github()` écrit des workflows qui appellent les
+  workflows réutilisables de `kbosirany/kworkflows` (`v1.0.0`) ;
+  `use_kpkg_gitlab()` écrit un `.gitlab-ci.yml` qui inclut les composants de
+  `kci.inrae` (`2.2.0`, forge INRAE). Pour passer un package existant :
+  `use_kpkg_github(overwrite = TRUE)` ou `use_kpkg_gitlab(overwrite = TRUE)`.
+* Cassant : `use_kpkg_site_scripts()` et les templates `dev/build_site.R` et
+  `dev/render_reports.R` sont retirés (#10). Les fonctions sont dans
+  quarto.r : chaque package qui a des rapports écrit son `dev/build_site.R`,
+  qui appelle `quarto.r::build_site()` et écrit le site dans `KPKG_DEST`.
+  Sans ce script, la CI lance `pkgdown::build_site()`. Les scripts déjà
+  copiés dans un package continuent de fonctionner.
+
 * Template `gitlab/gitlab-ci.yml` : `pak` est installé depuis les binaires de
   r-lib (`https://r-lib.github.io/p/pak/stable/...`) au lieu de
   `install.packages("pak")`, avec repli sur CRAN. Avec R-devel, qui n'a pas de

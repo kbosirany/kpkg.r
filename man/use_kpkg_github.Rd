@@ -25,8 +25,8 @@ the tag that this version of kpkg.r pins:
 }
 \details{
 \itemize{
-\item \code{R-CMD-check}: \verb{R CMD check} on macOS, Windows and Ubuntu (R devel,
-release and oldrel-1), on pushes to \code{main} and \code{dev} and on pull
+\item \code{R-CMD-check}: \verb{R CMD check} on macOS, Windows and Ubuntu (R release
+and oldrel-1), on pushes to \code{main} and \code{dev} and on pull
 requests.
 \item \code{pkgdown}: builds the pkgdown site and deploys it on the \code{gh-pages}
 branch, the site of \code{main} at the root and the site of \code{dev} in \verb{/dev}.

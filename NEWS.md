@@ -1,5 +1,9 @@
 # kpkg.r (development version)
 
+* `use_kpkg_github()` appelle kworkflows `v1.1.0` (#13) : `R CMD check` ne
+  tourne plus sous R devel par défaut, son job installait les dépendances
+  en plus de 7 minutes (kbosirany/kworkflows#6). Un package peut le
+  remettre avec `r: '["devel", "oldrel-1"]'` dans son `R-CMD-check.yaml`.
 * L'intégration continue n'est plus copiée dans chaque package, elle est
   appelée (#10). `use_kpkg_github()` écrit des workflows qui appellent les
   workflows réutilisables de `kbosirany/kworkflows` (`v1.0.0`) ;

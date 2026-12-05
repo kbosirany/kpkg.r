@@ -1,4 +1,4 @@
-# R CMD check on macOS, Windows and Ubuntu (R devel, release, oldrel-1): the
+# R CMD check on macOS, Windows and Ubuntu (R release, oldrel-1): the
 # reusable workflow r-check of https://github.com/kbosirany/kworkflows. Its
 # version is the tag after `@`.
 on:

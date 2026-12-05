@@ -12,4 +12,4 @@ permissions: read-all
 
 jobs:
   check:
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@1-reusable-workflows
+    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.0.0

@@ -34,9 +34,9 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   `dev/render_reports.R` ; les fonctions sont dans `quarto.r`. Chaque
   package écrit son script ; sans script, la CI lance
   `pkgdown::build_site()`.
-- 2026-12-05 (#9) : image Docker de la CI et devcontainer en pause (PR #11
-  en brouillon). À trancher : workflow `ci-image` dans kworkflows, image de
-  base de quarto.r, ou `r-lib/actions` seul.
+- 2026-12-05 (#9) : l'image de la CI GitHub est construite par `r-image`
+  de kworkflows (comme `r-image` de kci.inrae). Le `Dockerfile` et le
+  devcontainer écrits par kpkg.r restent en pause (PR #11 en brouillon).
 
 ## Contrat avec la CI partagée
 

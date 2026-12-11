@@ -105,7 +105,43 @@ ailleurs qu'à la racine se donne par l'entrée `dockerfile` de `r-check`,
 
 - `KPKG_DEST` : dossier où le script écrit le site (`docs`) ;
 - `PKGDOWN_DEV_MODE` : `release` sur `main`, `devel` sur `dev`, lu par
-  pkgdown (le site de `dev` va dans `<KPKG_DEST>/dev`).
+  pkgdown (le site de `dev` va dans `<KPKG_DEST>/dev`) ;
+- `KPKG_RENDERED` : `true` quand les livres et présentations sont déjà
+  rendus dans `KPKG_DEST` (entrée `rendered`, ci-dessous) ; le script ne
+  les rend pas une seconde fois, par exemple avec
+  `kquarto.r::build_site(check_rendered = TRUE)`.
+
+### Livres et présentations rendus en parallèle
+
+Avec `rendered: true`, `r-pkgdown` ne rend pas les livres et les
+présentations : des jobs du workflow appelant l'ont fait avant, par
+exemple un job par élément (workflow `quarto-render` de kquarto.r).
+Contrat avec ces jobs :
+
+- chacun écrit son rendu dans `docs`, avec le même `PKGDOWN_DEV_MODE`
+  (le rendu de `dev` va donc dans `docs/dev`) ;
+- chacun dépose le contenu de `docs` (`path: docs`) dans un artefact
+  nommé `render-<élément>` ;
+- le job `build` de `r-pkgdown` fusionne tous les artefacts `render-*`
+  dans `docs`, puis lance `dev/build_site.R` avec `KPKG_RENDERED=true`.
+  Sans ce script, `pkgdown::build_site()` ne met pas les rendus dans la
+  barre de navigation.
+
+```yaml
+jobs:
+  render:
+    # Un job par élément, qui dépose l'artefact render-<élément>
+    ...
+  pkgdown:
+    needs: render
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.5.0
+    with:
+      rendered: true
+    permissions:
+      contents: write
+```
+
+Sans l'entrée (`false` par défaut), rien ne change : le script rend tout.
 
 ## Versions
 

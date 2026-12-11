@@ -31,7 +31,7 @@ dans le package :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
     with:
       os: '["ubuntu-latest"]'
 ```
@@ -52,7 +52,7 @@ saute le job. Par exemple Linux et Windows seulement :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
 ```
@@ -112,18 +112,18 @@ commit d’un remote réinstalle les dépendances.
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.8.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
     with:
       image: ${{ needs.image.outputs.image }}
   pkgdown:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.8.0
     with:
       image: ${{ needs.image.outputs.image }}
     permissions:
@@ -218,7 +218,7 @@ jobs:
     ...
   pkgdown:
     needs: render
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.8.0
     with:
       rendered: true
     permissions:

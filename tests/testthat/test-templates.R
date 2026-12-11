@@ -142,7 +142,7 @@ test_that("use_kpkg_github() runs the jobs in the image of a Dockerfile", {
 })
 
 test_that("the Dockerfile of kpkg.r is the one of use_kpkg_docker()", {
-  # The CI of kpkg.r builds it (test-image): it tests the template. Only in
+  # The CI of kpkg.r builds it (R-CMD-check): it tests the template. Only in
   # the source tree, the Dockerfile is not in the built package
   # Absolute: local_pkg() changes the working directory
   own <- normalizePath(test_path("..", "..", "Dockerfile"), mustWork = FALSE)

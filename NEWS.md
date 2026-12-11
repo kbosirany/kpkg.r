@@ -1,5 +1,13 @@
 # kpkg.r (development version)
 
+* `create_pkg()` a un argument `git_url`, l'URL du dépôt sur une autre
+  forge Git, ajoutée au champ `URL` : le README installe le package depuis
+  elle (`pak::pak("git::<url>.git")`). Sans `github_owner` ni `git_url`,
+  le README n'a plus de section Installation, au lieu d'un
+  `pak::pak("<package>")` qui supposait le package sur CRAN. Le `NEWS.md`
+  créé dit « Initial version. » et non « Initial CRAN submission. », et la
+  description du README est coupée à 80 caractères (#26).
+
 * Cassant : dans l'image du package (entrée `image`), `r-check`,
   `r-coverage` et `r-pkgdown` n'installent plus les dépendances : l'image
   les contient, avec rcmdcheck, covr, xml2 et pkgdown (#20). Environ 50 s
@@ -8,8 +16,9 @@
 * `use_kpkg_docker()` écrit le `Dockerfile` de l'image de la CI et son
   `.dockerignore` ; `quarto = TRUE` y ajoute Quarto, à la dernière version
   lue sur quarto.org (ou `quarto_version`), fixée dans le fichier. kpkg.r
-  construit sa propre image avec, et y lance son `R CMD check`
-  (`test-image`).
+  construit sa propre image avec, et y lance le `R CMD check` Ubuntu de
+  son workflow `R-CMD-check`, comme le modèle (#26). Le workflow
+  `test-image` est retiré.
 * `use_kpkg_github()` : avec un `Dockerfile` (`image = TRUE` par défaut
   dans ce cas), chaque workflow construit l'image avec `r-image` et y lance
   son job (#20).

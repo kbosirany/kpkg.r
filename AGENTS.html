@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -34,7 +34,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>kpkg.r : contexte du projet</h1>
-      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/main/AGENTS.md" class="external-link"><code>AGENTS.md</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.8.0/AGENTS.md" class="external-link"><code>AGENTS.md</code></a></small>
     </div>
 
 <div id="kpkgr--contexte-du-projet" class="section level1">
@@ -58,11 +58,12 @@
 <li><p>2026-12-11 (#24) : kpkg.r.inrae importe kpkg.r (depuis GitHub) et copie ses templates avec <code>copy_template(package = )</code>, exportée pour lui. Rejeté : une copie de la fonction dans kpkg.r.inrae (deux sources). Prix : un contrat de plus pour kpkg.r.</p></li>
 <li><p>2026-12-05 (#10) : plus de template <code>dev/build_site.R</code> ni <code>dev/render_reports.R</code> ; les fonctions sont dans <code>quarto.r</code>. Chaque package écrit son script ; sans script, la CI lance <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</p></li>
 <li><p>2026-12-05 (#9) : l’image de la CI GitHub est construite par <code>r-image</code> (comme <code>r-image</code> de kpkg.r.inrae).</p></li>
-<li><p>2026-12-11 (#20, remplace la pause du <code>Dockerfile</code> de #9 et « pas maintenant » de #20) : <code><a href="reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> écrit le <code>Dockerfile</code> ; ses lignes de dépendances sont le contrat, et les workflows ne réinstallent rien dans l’image (pas d’entrée <code>install_deps</code>, à la différence de GitLab). Quarto seulement sur demande : tous les packages n’en ont pas besoin. Le devcontainer reste en pause (PR #11).</p></li>
+<li><p>2026-12-11 (#20, remplace la pause du <code>Dockerfile</code> de #9 et « pas maintenant » de #20) : <code><a href="reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> écrit le <code>Dockerfile</code> ; ses lignes de dépendances sont le contrat, et les workflows ne réinstallent rien dans l’image (pas d’entrée <code>install_deps</code>, à la différence de GitLab). Quarto seulement sur demande : tous les packages n’en ont pas besoin.</p></li>
 <li><p>2026-12-11 (#32) : avec un <code>Dockerfile</code>, un seul workflow <code>CI</code> par package (comme un pipeline GitLab, sur le modèle d’OptirrigPTGE) : <code>image</code> puis les jobs qui l’attendent. <code>r-image</code> ne construit que si <code>DESCRIPTION</code> ou le <code>Dockerfile</code> changent (sur <code>main</code>/<code>dev</code> : depuis le push précédent ; en PR : par rapport à la branche cible, dont elle reprend l’image). Rejeté : trois workflows avec un hash ou un meneur (<code>concurrency</code> annule le job en attente). Prix : une nouvelle image de base ne reconstruit qu’à la main (<code>workflow_dispatch</code>).</p></li>
 <li><p>2026-12-11 (#39) : macOS et Windows dans leur propre workflow, <code>R-CMD-check-os</code>, sur push vers <code>main</code>/<code>dev</code> et à la main ; <code>CI</code> et <code>R-CMD-check</code> ne testent qu’Ubuntu. Même règle avec ou sans <code>Dockerfile</code>. Rejeté : deux jobs dans <code>CI</code> (mêmes déclencheurs). Prix : une PR vers <code>dev</code> n’est pas testée sur ces systèmes avant sa fusion.</p></li>
 <li><p>2026-12-11 (#23) : <code>r-image-cleanup</code> est un script <code>gh api</code>, pas <code>snok/container-retention-policy</code> : avec le <code>GITHUB_TOKEN</code>, ses filtres de tags (<code>!main</code>) ne marchent pas, il faudrait un token personnel en secret dans chaque package.</p></li>
 <li><p>2026-12-11 (#43, remplace l’entrée <code>r</code> de #6 et #18) : <code>r-check</code> ne teste que R release. Rejeté : garder l’option d’autres versions de R (aucun appelant, aucun package sur CRAN). Prix : un package qui en a besoin écrit son propre job.</p></li>
+<li><p>2026-12-11 (#9, remplace la pause du devcontainer, PR #11 fermée) : <code><a href="reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> écrit un <code>.devcontainer/devcontainer.json</code> minimal qui construit le <code>Dockerfile</code> : en local, l’image de la CI, pour tester avant un push, avec un utilisateur non root (feature <code>common-utils</code>) pour que les fichiers écrits restent à l’utilisateur. Rien de plus (ni extensions, ni devtools, ni git) : le travail courant reste sur la machine.</p></li>
 </ul></div>
 <div class="section level2">
 <h2 id="contrat-avec-la-ci-partagée">Contrat avec la CI partagée<a class="anchor" aria-label="anchor" href="#contrat-avec-la-ci-partag%C3%A9e"></a></h2>

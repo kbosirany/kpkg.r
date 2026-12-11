@@ -31,7 +31,7 @@ dans le package :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
     with:
       os: '["ubuntu-latest"]'
 ```
@@ -52,7 +52,7 @@ saute le job. Par exemple Linux et Windows seulement :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
 ```
@@ -112,18 +112,18 @@ commit d’un remote réinstalle les dépendances.
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.8.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
     with:
       image: ${{ needs.image.outputs.image }}
   pkgdown:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.8.0
     with:
       image: ${{ needs.image.outputs.image }}
     permissions:
@@ -160,6 +160,25 @@ settings** \> **Manage Actions access**), ce qui est le cas quand
 `r-image` les a créés. Supprimer les branches fusionnées (**Settings**
 \> **General** \> *Automatically delete head branches*) laisse le
 nettoyage supprimer leurs images.
+
+### Tester en local : le devcontainer
+
+[`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_docker.md)
+écrit aussi `.devcontainer/devcontainer.json`, qui construit l’image du
+`Dockerfile` (#9). VS Code (**Reopen in Container**), Positron ou la CLI
+`devcontainer` ouvrent alors le package dans l’image de la CI, pour
+lancer avant un push ce qu’elle lancera :
+
+``` r
+rcmdcheck::rcmdcheck(args = "--no-manual")
+testthat::test_local()
+```
+
+Le code est monté, pas copié : les changements restent sur la machine.
+L’utilisateur du conteneur, `r`, n’est pas root et prend l’UID de
+l’utilisateur de la machine sous Linux : les fichiers écrits dans le
+package lui appartiennent. L’image n’a ni devtools ni git : commits et
+push se font depuis la machine.
 
 ## Le site : `dev/build_site.R`
 
@@ -199,7 +218,7 @@ jobs:
     ...
   pkgdown:
     needs: render
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.7.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.8.0
     with:
       rendered: true
     permissions:

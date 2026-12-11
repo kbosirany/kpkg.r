@@ -13,7 +13,7 @@
 # The site is built by `dev/build_site.R` when the package has it (for
 # example to render the Quarto reports with quarto.r::build_site()), else
 # by pkgdown::build_site(). Contract with the script, the same as on GitLab
-# (kci.inrae, r-pkgdown):
+# (kpkg.r.inrae, r-pkgdown):
 # - KPKG_DEST: folder where the site must be written (`docs`);
 # - PKGDOWN_DEV_MODE: "release" or "devel", read by pkgdown (the site of
 #   dev is written in `<KPKG_DEST>/dev`).

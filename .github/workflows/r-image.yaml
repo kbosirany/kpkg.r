@@ -1,6 +1,6 @@
 # Image of the package, built from its Dockerfile and pushed to the GitHub
 # container registry: ghcr.io/<owner>/<repo>:<branch>. The GitHub
-# equivalent of the component r-image of kci.inrae.
+# equivalent of the component r-image of kpkg.r.inrae.
 #
 # - main and dev: built on every run, tags `main` and `dev`.
 # - Another branch builds its own image (tag: slug of the branch) when its

@@ -13,9 +13,9 @@ Authors@R: c(
   )
 Description: A personal companion to 'usethis': create R packages with a
     predefined author, license, tests and documentation setup, and add
-    versioned continuous integration templates for 'GitHub Actions' and
-    'GitLab CI' (package check and 'pkgdown' site with a released and a
-    development version).
+    versioned continuous integration templates for 'GitHub Actions'
+    (package check and 'pkgdown' site with a released and a development
+    version).
 License: AGPL (>= 3)
 URL: https://github.com/kbosirany/kpkg.r,
     https://kbosirany.github.io/kpkg.r/

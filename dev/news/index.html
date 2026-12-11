@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.5.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.5.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,9 @@
       <small>Source: <a href="https://github.com/kbosirany/kpkg.r/blob/dev/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="kpkgr-050">kpkg.r 0.5.0<a class="anchor" aria-label="anchor" href="#kpkgr-050"></a></h2>
 <ul><li>Cassant : dans l’image du package (entrée <code>image</code>), <code>r-check</code>, <code>r-coverage</code> et <code>r-pkgdown</code> n’installent plus les dépendances : l’image les contient, avec rcmdcheck, covr, xml2 et pkgdown (<a href="https://github.com/kbosirany/kpkg.r/issues/20" class="external-link">#20</a>). Environ 50 s de moins par job. Une image construite sans elles doit ajouter ces lignes avant de passer à cette version : voir <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code>.</li>

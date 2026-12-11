@@ -39,7 +39,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
-</div>
+<ul><li>
+<code>r-check</code> et <code>r-coverage</code> installent Quarto depuis son archive sur les runners, plus avec l’installeur de <code>quarto-actions/setup</code> : 3 s au lieu de 62 s sur macOS, 10 s au lieu de 39 s sur Windows (<a href="https://github.com/kbosirany/kpkg.r/issues/22" class="external-link">#22</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="kpkgr-060">kpkg.r 0.6.0<a class="anchor" aria-label="anchor" href="#kpkgr-060"></a></h2>
 <ul><li>Cassant pour un package avec <code>Dockerfile</code> : <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit un seul workflow, <code>CI</code>, comme un pipeline GitLab : le job <code>image</code> construit l’image une fois, puis check, couverture et site l’attendent. Avant, chaque workflow appelait <code>r-image</code> et l’image était construite trois fois par push (<a href="https://github.com/kbosirany/kpkg.r/issues/32" class="external-link">#32</a>). Les workflows <code>R-CMD-check</code>, <code>pkgdown</code> et <code>test-coverage</code> écrits avant par kpkg.r sont retirés ; le badge du README suit le workflow. Les statuts requis par les règles de branche sont à revoir (jobs de <code>CI</code>).</li>

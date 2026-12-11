@@ -3,8 +3,12 @@
 # install the dependencies: keep the lines that install them below.
 FROM rocker/r-ver:latest
 
-# pandoc, for the vignettes and the README (rmarkdown)
-RUN /rocker_scripts/install_pandoc.sh
+# pandoc, for the vignettes and the README (rmarkdown). The package of
+# Ubuntu, not /rocker_scripts/install_pandoc.sh: the script asks the GitHub
+# API for the latest version, which often refuses the runners (rate limit)
+RUN apt-get update -qq \
+  && apt-get install -y -qq --no-install-recommends pandoc \
+  && rm -rf /var/lib/apt/lists/*
 
 {{quarto}}
 

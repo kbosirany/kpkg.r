@@ -1,6 +1,8 @@
 # Test coverage with covr, uploaded to Codecov (badge of the README): the
 # reusable workflow r-coverage of https://github.com/kbosirany/kpkg.r.
 # Needs the secret CODECOV_TOKEN, see https://app.codecov.io.
+{{image}}# The job runs in the image of the Dockerfile, built by r-image: it
+{{image}}# holds the dependencies (kpkg.r::use_kpkg_docker()).
 on:
   push:
     branches: [main, dev]
@@ -11,6 +13,16 @@ name: test-coverage
 permissions: read-all
 
 jobs:
+{{image}}  image:
+{{image}}    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@{{kpkg}}
+{{image}}    # To push the image to ghcr.io
+{{image}}    permissions:
+{{image}}      contents: read
+{{image}}      packages: write
+{{image}}
   coverage:
+{{image}}    needs: image
     uses: kbosirany/kpkg.r/.github/workflows/r-coverage.yaml@{{kpkg}}
+{{image}}    with:
+{{image}}      image: ${{ needs.image.outputs.image }}
     secrets: inherit

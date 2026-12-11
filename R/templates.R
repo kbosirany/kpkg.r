@@ -73,7 +73,14 @@ ci_versions <- c(kpkg = "v0.4.0")
 #' * `test-coverage`: test coverage with covr, uploaded to Codecov (secret
 #'   `CODECOV_TOKEN`), for the coverage badge of [use_kpkg_readme()].
 #'
+#' With `image = TRUE`, each workflow first builds the image of the
+#' `Dockerfile` of the package with the reusable workflow `r-image`, then
+#' runs its job in it (for `R-CMD-check`, Ubuntu only): the image holds the
+#' dependencies, see [use_kpkg_docker()].
+#'
 #' @param workflows Workflows to add.
+#' @param image Whether the jobs run in the image of the `Dockerfile` of the
+#'   package. By default, when the package has a `Dockerfile`.
 #' @param overwrite Whether to replace existing files, e.g. to update them
 #'   to the templates of the installed kpkg.r version.
 #'
@@ -89,14 +96,20 @@ ci_versions <- c(kpkg = "v0.4.0")
 #' }
 use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
                                           "test-coverage"),
-                            overwrite = FALSE) {
+                            overwrite = FALSE,
+                            image = file.exists(
+                              file.path(usethis::proj_get(), "Dockerfile")
+                            )) {
   workflows <- match.arg(workflows, several.ok = TRUE)
   usethis::use_build_ignore("^\\.github$", escape = FALSE)
+  # "" keeps the lines marked `{{image}}` (the job r-image and its use),
+  # NULL drops them
+  image_lines <- if (image) "" else NULL
   written <- vapply(workflows, function(w) {
     copy_template(
       file.path("github", paste0(w, ".yaml")),
       file.path(".github", "workflows", paste0(w, ".yaml")),
-      data = list(kpkg = ci_versions[["kpkg"]]),
+      data = list(kpkg = ci_versions[["kpkg"]], image = image_lines),
       overwrite = overwrite
     )
   }, character(1))
@@ -116,6 +129,11 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
 #' @param quarto Whether to install the Quarto CLI, for a package that
 #'   renders books or presentations. The jobs on macOS and Windows install
 #'   the same version, read from `ARG QUARTO_VERSION`.
+#' @param quarto_version Version of Quarto, e.g. `"1.11.9"`. By default the
+#'   latest release, read on quarto.org when the file is written: the
+#'   version stays fixed in the file, so that the image and the runners
+#'   keep the same one. Call `use_kpkg_docker(quarto = TRUE, overwrite =
+#'   TRUE)` to move to the latest release.
 #' @inheritParams use_kpkg_github
 #' @return The paths of the files written, invisibly.
 #' @export
@@ -125,18 +143,24 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
 #' # A package with Quarto books
 #' use_kpkg_docker(quarto = TRUE)
 #' }
-use_kpkg_docker <- function(quarto = FALSE, overwrite = FALSE) {
+use_kpkg_docker <- function(quarto = FALSE, quarto_version = NULL,
+                            overwrite = FALSE) {
   package <- desc::desc_get_field("Package", file = usethis::proj_get())
 
   # The Quarto block is a template of its own, inserted at `{{quarto}}`:
   # without Quarto, the placeholder drops its line
   quarto_block <- NULL
   if (quarto) {
+    # Not %||%: base R only from 4.4.0
+    if (is.null(quarto_version)) {
+      quarto_version <- latest_quarto_version()
+    }
     quarto_file <- fs::path_package("kpkg.r", "templates", "docker", "quarto")
-    quarto_block <- paste(
-      readLines(quarto_file, encoding = "UTF-8", warn = FALSE),
-      collapse = "\n"
+    quarto_lines <- readLines(quarto_file, encoding = "UTF-8", warn = FALSE)
+    quarto_lines <- fill_placeholders(
+      quarto_lines, list(quarto_version = quarto_version)
     )
+    quarto_block <- paste(quarto_lines, collapse = "\n")
   }
 
   usethis::use_build_ignore(c("Dockerfile", ".dockerignore"))
@@ -149,7 +173,32 @@ use_kpkg_docker <- function(quarto = FALSE, overwrite = FALSE) {
     copy_template("docker/dockerignore", ".dockerignore",
                   overwrite = overwrite)
   )
+  message(
+    "Call `use_kpkg_github(overwrite = TRUE)` to run the CI in the image."
+  )
   invisible(written[!is.na(written)])
+}
+
+# Latest release of Quarto, from the file behind the download page of
+# quarto.org (field "version", e.g. "1.11.9")
+latest_quarto_version <- function(
+    url = "https://quarto.org/docs/download/_download.json") {
+  json <- tryCatch(
+    readLines(url, warn = FALSE),
+    error = function(e) character(0),
+    warning = function(w) character(0)
+  )
+  version <- regmatches(
+    json, regexpr('"version": *"[0-9][0-9.]*"', json)
+  )
+  if (length(version) == 0) {
+    stop(
+      "Cannot read the latest version of Quarto from ", url,
+      ": give `quarto_version`.",
+      call. = FALSE
+    )
+  }
+  sub('.*"([0-9.]+)"$', "\\1", version[1])
 }
 
 #' Add a pkgdown configuration

@@ -86,11 +86,59 @@ test_that("use_kpkg_docker() installs the dependencies, Quarto on demand", {
     "^Dockerfile$" %in% read_file(file.path(path, ".Rbuildignore"))
   )
 
-  suppressMessages(use_kpkg_docker(quarto = TRUE, overwrite = TRUE))
+  suppressMessages(
+    use_kpkg_docker(quarto = TRUE, quarto_version = "1.2.3", overwrite = TRUE)
+  )
   docker <- read_file(file.path(path, "Dockerfile"))
   # One line `ARG QUARTO_VERSION=<version>`: r-check reads it (#11)
-  expect_equal(sum(grepl("^ARG QUARTO_VERSION=[0-9.]+$", docker)), 1)
+  expect_equal(sum(docker == "ARG QUARTO_VERSION=1.2.3"), 1)
   expect_true(any(grepl("install_quarto.sh", docker, fixed = TRUE)))
+})
+
+test_that("use_kpkg_docker() writes the latest Quarto by default", {
+  path <- local_pkg()
+  local_mocked_bindings(latest_quarto_version = function(...) "9.8.7")
+  suppressMessages(use_kpkg_docker(quarto = TRUE))
+  docker <- read_file(file.path(path, "Dockerfile"))
+  expect_true("ARG QUARTO_VERSION=9.8.7" %in% docker)
+})
+
+test_that("latest_quarto_version() reads the download file of quarto.org", {
+  json <- withr::local_tempfile(lines = c(
+    "{", '  "version": "1.11.9",', '  "name": "v1.11.9",', "}"
+  ))
+  expect_equal(latest_quarto_version(json), "1.11.9")
+  expect_error(
+    suppressWarnings(latest_quarto_version(tempfile())),
+    "quarto_version"
+  )
+})
+
+test_that("use_kpkg_github() runs the jobs in the image of a Dockerfile", {
+  path <- local_pkg()
+  suppressMessages(use_kpkg_github())
+  check <- read_file(file.path(path, ".github/workflows/R-CMD-check.yaml"))
+  expect_false(any(grepl("r-image", check, fixed = TRUE)))
+  expect_false(any(grepl("{{", check, fixed = TRUE)))
+
+  # With a Dockerfile, image = TRUE by default
+  writeLines("FROM rocker/r-ver:latest", file.path(path, "Dockerfile"))
+  suppressMessages(use_kpkg_github(overwrite = TRUE))
+  for (w in c("R-CMD-check", "pkgdown", "test-coverage")) {
+    workflow <- read_file(
+      file.path(path, ".github", "workflows", paste0(w, ".yaml"))
+    )
+    expect_true("  image:" %in% workflow, label = w)
+    expect_true(any(grepl("/r-image.yaml@v", workflow, fixed = TRUE)),
+                label = w)
+    expect_true("    needs: image" %in% workflow, label = w)
+    expect_true(
+      "      image: ${{ needs.image.outputs.image }}" %in% workflow,
+      label = w
+    )
+    # No placeholder left; `${{ }}` of GitHub Actions stays
+    expect_false(any(grepl("\\{\\{\\w+\\}\\}", workflow)), label = w)
+  }
 })
 
 test_that("the Dockerfile of kpkg.r is the one of use_kpkg_docker()", {

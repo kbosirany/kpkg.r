@@ -4,12 +4,17 @@
 \alias{use_kpkg_docker}
 \title{Add the Dockerfile of the CI image}
 \usage{
-use_kpkg_docker(quarto = FALSE, overwrite = FALSE)
+use_kpkg_docker(quarto = FALSE, quarto_version = NULL, overwrite = FALSE)
 }
 \arguments{
 \item{quarto}{Whether to install the Quarto CLI, for a package that
 renders books or presentations. The jobs on macOS and Windows install
 the same version, read from \verb{ARG QUARTO_VERSION}.}
+
+\item{quarto_version}{Version of Quarto, e.g. \code{"1.11.9"}. By default the
+latest release, read on quarto.org when the file is written: the
+version stays fixed in the file, so that the image and the runners
+keep the same one. Call \code{use_kpkg_docker(quarto = TRUE, overwrite = TRUE)} to move to the latest release.}
 
 \item{overwrite}{Whether to replace existing files, e.g. to update them
 to the templates of the installed kpkg.r version.}

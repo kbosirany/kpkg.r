@@ -68,9 +68,16 @@ runners, pour vérifier que le package marche ailleurs.
 
 Le `Dockerfile` s'écrit avec `use_kpkg_docker()`, ou
 `use_kpkg_docker(quarto = TRUE)` pour un package qui rend des livres ou
-des présentations. L'image contient R, pandoc, les dépendances de
-`DESCRIPTION` (avec `Suggests` et `Config/Needs`) et les packages des
-jobs : rcmdcheck, covr, xml2 et pkgdown. Les jobs dans l'image ne les
+des présentations : la dernière version de Quarto, lue sur quarto.org à
+l'écriture du fichier, y reste fixée pour que l'image et les runners aient
+la même. `use_kpkg_docker(quarto = TRUE, overwrite = TRUE)` passe à la
+dernière version. Ensuite, `use_kpkg_github(overwrite = TRUE)` écrit les
+workflows qui construisent l'image avec `r-image` et y lancent leurs jobs
+(par défaut dès que le package a un `Dockerfile`).
+
+L'image contient R, pandoc, les dépendances de `DESCRIPTION` (avec
+`Suggests` et `Config/Needs`) et les packages des jobs : rcmdcheck, covr,
+xml2 et pkgdown. Les jobs dans l'image ne les
 installent donc pas : environ 50 s de moins par job (#20). Garder ces
 lignes en modifiant le fichier, par exemple pour ajouter des bibliothèques
 système ; sans elles, le job échoue sur un package absent. `r-image`

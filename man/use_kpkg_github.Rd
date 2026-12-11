@@ -6,7 +6,8 @@
 \usage{
 use_kpkg_github(
   workflows = c("R-CMD-check", "pkgdown", "test-coverage"),
-  overwrite = FALSE
+  overwrite = FALSE,
+  image = file.exists(file.path(usethis::proj_get(), "Dockerfile"))
 )
 }
 \arguments{
@@ -14,6 +15,9 @@ use_kpkg_github(
 
 \item{overwrite}{Whether to replace existing files, e.g. to update them
 to the templates of the installed kpkg.r version.}
+
+\item{image}{Whether the jobs run in the image of the \code{Dockerfile} of the
+package. By default, when the package has a \code{Dockerfile}.}
 }
 \value{
 The paths of the files written, invisibly.
@@ -35,6 +39,11 @@ writes the site in the folder \code{KPKG_DEST}. Else \code{pkgdown::build_site()
 \item \code{test-coverage}: test coverage with covr, uploaded to Codecov (secret
 \code{CODECOV_TOKEN}), for the coverage badge of \code{\link[=use_kpkg_readme]{use_kpkg_readme()}}.
 }
+
+With \code{image = TRUE}, each workflow first builds the image of the
+\code{Dockerfile} of the package with the reusable workflow \code{r-image}, then
+runs its job in it (for \code{R-CMD-check}, Ubuntu only): the image holds the
+dependencies, see \code{\link[=use_kpkg_docker]{use_kpkg_docker()}}.
 }
 \examples{
 \dontrun{

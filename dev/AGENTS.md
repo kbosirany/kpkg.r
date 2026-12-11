@@ -42,6 +42,10 @@ Labels : ceux de GitHub par défaut.
   `kpkg.r.inrae` (forge INRAE), avec
   [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)
   ; kpkg.r ne garde que GitHub.
+- 2026-12-11 (#24) : kpkg.r.inrae importe kpkg.r (depuis GitHub) et
+  copie ses templates avec `copy_template(package = )`, exportée pour
+  lui. Rejeté : une copie de la fonction dans kpkg.r.inrae (deux
+  sources). Prix : un contrat de plus pour kpkg.r.
 - 2026-12-05 (#10) : plus de template `dev/build_site.R` ni
   `dev/render_reports.R` ; les fonctions sont dans `quarto.r`. Chaque
   package écrit son script ; sans script, la CI lance

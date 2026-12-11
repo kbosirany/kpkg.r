@@ -2,6 +2,8 @@
 
 ## All functions
 
+- [`copy_template()`](https://kbosirany.github.io/kpkg.r/dev/reference/copy_template.md)
+  : Copy a template into the active project
 - [`create_pkg()`](https://kbosirany.github.io/kpkg.r/dev/reference/create_pkg.md)
   : Create a package with the kpkg.r conventions
 - [`kpkg_author()`](https://kbosirany.github.io/kpkg.r/dev/reference/kpkg_author.md)

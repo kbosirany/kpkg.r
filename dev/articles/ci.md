@@ -45,10 +45,9 @@ plus (macOS : dix fois Linux sur un dépôt privé) pour des échecs rares ;
 une pull request vers `main` porte le commit de `dev`, déjà testé. Le
 prix : une pull request vers `dev` n’y est pas testée avant sa fusion.
 
-`r-check` prend deux listes JSON : `os`, les systèmes testés avec R
-release (par défaut macOS, Windows, Ubuntu), et `r`, les autres versions
-de R testées sur Ubuntu (par défaut aucune). Une liste vide saute ses
-jobs. Par exemple Linux et Windows seulement, plus R oldrel-1 :
+`r-check` ne teste que R release (#43). Son entrée `os` est la liste
+JSON des systèmes (par défaut macOS, Windows, Ubuntu) ; une liste vide
+saute le job. Par exemple Linux et Windows seulement :
 
 ``` yaml
 jobs:
@@ -56,8 +55,10 @@ jobs:
     uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
-      r: '["oldrel-1"]'
 ```
+
+Les autres versions de R (devel, oldrel-1) servent surtout à un package
+publié sur CRAN : il écrit son propre job.
 
 ## Un package avec son image
 

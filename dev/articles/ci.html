@@ -128,17 +128,17 @@ minutes coûtent plus (macOS : dix fois Linux sur un dépôt privé) pour
 des échecs rares ; une pull request vers <code>main</code> porte le
 commit de <code>dev</code>, déjà testé. Le prix : une pull request vers
 <code>dev</code> n’y est pas testée avant sa fusion.</p>
-<p><code>r-check</code> prend deux listes JSON : <code>os</code>, les
-systèmes testés avec R release (par défaut macOS, Windows, Ubuntu), et
-<code>r</code>, les autres versions de R testées sur Ubuntu (par défaut
-aucune). Une liste vide saute ses jobs. Par exemple Linux et Windows
-seulement, plus R oldrel-1 :</p>
+<p><code>r-check</code> ne teste que R release (#43). Son entrée
+<code>os</code> est la liste JSON des systèmes (par défaut macOS,
+Windows, Ubuntu) ; une liste vide saute le job. Par exemple Linux et
+Windows seulement :</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0</span></span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="at">      </span><span class="fu">os</span><span class="kw">:</span><span class="at"> </span><span class="st">'["ubuntu-latest", "windows-latest"]'</span></span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="at">      </span><span class="fu">r</span><span class="kw">:</span><span class="at"> </span><span class="st">'["oldrel-1"]'</span></span></code></pre></div>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="at">      </span><span class="fu">os</span><span class="kw">:</span><span class="at"> </span><span class="st">'["ubuntu-latest", "windows-latest"]'</span></span></code></pre></div>
+<p>Les autres versions de R (devel, oldrel-1) servent surtout à un
+package publié sur CRAN : il écrit son propre job.</p>
 </div>
 <div class="section level2">
 <h2 id="un-package-avec-son-image">Un package avec son image<a class="anchor" aria-label="anchor" href="#un-package-avec-son-image"></a>

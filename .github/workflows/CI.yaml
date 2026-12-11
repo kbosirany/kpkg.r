@@ -5,9 +5,8 @@
 # - image: the image of the Dockerfile of kpkg.r, written by
 #   use_kpkg_docker(); it tests the template. Built once by run, only when
 #   DESCRIPTION or the Dockerfile change (#32).
-# - check: Ubuntu in the image, without installing the dependencies (#20);
-#   macOS and Windows on the runners, with them: the case of a package
-#   without Dockerfile.
+# - check: Ubuntu in the image, without installing the dependencies (#20).
+#   macOS and Windows: workflow R-CMD-check-os, on main and dev only (#39).
 # - pkgdown: the site in the image, with pkgdown::build_site() (no
 #   dev/build_site.R here).
 on:
@@ -34,6 +33,7 @@ jobs:
     needs: image
     uses: ./.github/workflows/r-check.yaml
     with:
+      os: '["ubuntu-latest"]'
       image: ${{ needs.image.outputs.image }}
 
   pkgdown:

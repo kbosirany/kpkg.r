@@ -15,8 +15,15 @@
   `dev` la reconstruisaient à chaque run, et une pull request se comparait
   toujours à `dev`. Une nouvelle image de base ou un nouveau commit d'un
   remote ne la reconstruisent plus d'eux-mêmes : lancer `CI` à la main.
+* Cassant : `R-CMD-check` (ou `CI`) ne teste plus qu'Ubuntu, à chaque push
+  et pull request. macOS et Windows passent dans un workflow à part,
+  `R-CMD-check-os`, lancé sur un push vers `main` ou `dev`, ou à la main :
+  ils n'attendent plus l'image, et ne coûtent plus de minutes à chaque
+  pull request (#39). Leurs jobs ne doivent pas être des statuts requis
+  sur les pull requests.
 * CI de kpkg.r : un seul workflow `CI`, comme le modèle, avec le check
-  Ubuntu et le site dans son image (#32, #35).
+  Ubuntu et le site dans son image (#32, #35) ; macOS et Windows dans
+  `R-CMD-check-os` (#39).
 
 # kpkg.r 0.5.0
 

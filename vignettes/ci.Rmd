@@ -34,7 +34,7 @@ Le fichier écrit par `use_kpkg_github()` dans le package :
 ```yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.5.0
 ```
 
 `r-check` prend deux listes JSON : `os`, les systèmes testés avec R release
@@ -45,7 +45,7 @@ exemple Linux et Windows seulement, plus R oldrel-1 :
 ```yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.5.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
       r: '["oldrel-1"]'
@@ -66,20 +66,34 @@ runners, pour vérifier que le package marche ailleurs.
 | autre, `DESCRIPTION` et `Dockerfile` comme `dev` | celle de `dev` |
 | autre, `DESCRIPTION` ou `Dockerfile` changé | construite, à son tag |
 
-L'image doit contenir R et pandoc, et Quarto pour les rapports. Déclarer
-`ARG REMOTES_SHA` avant l'étape qui installe les remotes de `DESCRIPTION` :
-l'argument change avec leurs commits.
+Le `Dockerfile` s'écrit avec `use_kpkg_docker()`, ou
+`use_kpkg_docker(quarto = TRUE)` pour un package qui rend des livres ou
+des présentations : la dernière version de Quarto, lue sur quarto.org à
+l'écriture du fichier, y reste fixée pour que l'image et les runners aient
+la même. `use_kpkg_docker(quarto = TRUE, overwrite = TRUE)` passe à la
+dernière version. Ensuite, `use_kpkg_github(overwrite = TRUE)` écrit les
+workflows qui construisent l'image avec `r-image` et y lancent leurs jobs
+(par défaut dès que le package a un `Dockerfile`).
+
+L'image contient R, pandoc, les dépendances de `DESCRIPTION` (avec
+`Suggests` et `Config/Needs`) et les packages des jobs : rcmdcheck, covr,
+xml2 et pkgdown. Les jobs dans l'image ne les
+installent donc pas : environ 50 s de moins par job (#20). Garder ces
+lignes en modifiant le fichier, par exemple pour ajouter des bibliothèques
+système ; sans elles, le job échoue sur un package absent. `r-image`
+reconstruit l'image quand `DESCRIPTION` change, et quand un commit d'un
+remote change (`ARG REMOTES_SHA`, avant l'installation des dépendances).
 
 ```yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.3.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.5.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.5.0
     with:
       image: ${{ needs.image.outputs.image }}
 ```
@@ -105,7 +119,43 @@ ailleurs qu'à la racine se donne par l'entrée `dockerfile` de `r-check`,
 
 - `KPKG_DEST` : dossier où le script écrit le site (`docs`) ;
 - `PKGDOWN_DEV_MODE` : `release` sur `main`, `devel` sur `dev`, lu par
-  pkgdown (le site de `dev` va dans `<KPKG_DEST>/dev`).
+  pkgdown (le site de `dev` va dans `<KPKG_DEST>/dev`) ;
+- `KPKG_RENDERED` : `true` quand les livres et présentations sont déjà
+  rendus dans `KPKG_DEST` (entrée `rendered`, ci-dessous) ; le script ne
+  les rend pas une seconde fois, par exemple avec
+  `kquarto.r::build_site(check_rendered = TRUE)`.
+
+### Livres et présentations rendus en parallèle
+
+Avec `rendered: true`, `r-pkgdown` ne rend pas les livres et les
+présentations : des jobs du workflow appelant l'ont fait avant, par
+exemple un job par élément (workflow `quarto-render` de kquarto.r).
+Contrat avec ces jobs :
+
+- chacun écrit son rendu dans `docs`, avec le même `PKGDOWN_DEV_MODE`
+  (le rendu de `dev` va donc dans `docs/dev`) ;
+- chacun dépose le contenu de `docs` (`path: docs`) dans un artefact
+  nommé `render-<élément>` ;
+- le job `build` de `r-pkgdown` fusionne tous les artefacts `render-*`
+  dans `docs`, puis lance `dev/build_site.R` avec `KPKG_RENDERED=true`.
+  Sans ce script, `pkgdown::build_site()` ne met pas les rendus dans la
+  barre de navigation.
+
+```yaml
+jobs:
+  render:
+    # Un job par élément, qui dépose l'artefact render-<élément>
+    ...
+  pkgdown:
+    needs: render
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.5.0
+    with:
+      rendered: true
+    permissions:
+      contents: write
+```
+
+Sans l'entrée (`false` par défaut), rien ne change : le script rend tout.
 
 ## Versions
 
@@ -113,5 +163,8 @@ Le tag des workflows est celui de kpkg.r (`vX.Y.Z`) : une version de kpkg.r
 est aussi une version de sa CI. Changer le nom d'un job, d'un secret ou le
 contrat demande une version majeure. Les workflows de kpkg.r se testent sur
 kpkg.r lui-même : ses propres `R-CMD-check` et `pkgdown` les appellent au
-même commit (`uses: ./.github/workflows/...`), `test-image` teste
-`r-image` et `lint` les vérifie avec actionlint.
+même commit (`uses: ./.github/workflows/...`), et `lint` les vérifie avec
+actionlint. `R-CMD-check` construit l'image du `Dockerfile` de kpkg.r avec
+`r-image` et y lance Ubuntu, comme le modèle ; macOS et Windows restent
+sur les runners, et `pkgdown` aussi, pour tester le cas d'un package sans
+`Dockerfile`.

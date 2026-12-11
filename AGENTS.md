@@ -49,8 +49,13 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   package écrit son script ; sans script, la CI lance
   `pkgdown::build_site()`.
 - 2026-12-05 (#9) : l'image de la CI GitHub est construite par `r-image`
-  (comme `r-image` de kpkg.r.inrae). Le `Dockerfile` et le
-  devcontainer écrits par kpkg.r restent en pause (PR #11 en brouillon).
+  (comme `r-image` de kpkg.r.inrae).
+- 2026-12-11 (#20, remplace la pause du `Dockerfile` de #9 et « pas
+  maintenant » de #20) : `use_kpkg_docker()` écrit le `Dockerfile` ; ses
+  lignes de dépendances sont le contrat, et les workflows ne réinstallent
+  rien dans l'image (pas d'entrée `install_deps`, à la différence de
+  GitLab). Quarto seulement sur demande : tous les packages n'en ont pas
+  besoin. Le devcontainer reste en pause (PR #11).
 
 ## Contrat avec la CI partagée
 
@@ -62,4 +67,7 @@ trois.
 - `KPKG_DEST` : dossier où `dev/build_site.R` écrit le site (`docs` sur
   GitHub, `public` sur GitLab) ;
 - `KPKG_OUTPUT_FORMAT` : formats rendus en plus du HTML (`quarto-render`) ;
+- `KPKG_RENDERED` (GitHub, #29) : `true` quand `r-pkgdown` a reçu les
+  livres et présentations rendus (artefacts `render-*`) ; le script ne
+  les rend pas ;
 - `PKGDOWN_DEV_MODE` (pkgdown) : `release` sur `main`, `devel` sur `dev`.

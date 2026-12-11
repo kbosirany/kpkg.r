@@ -47,6 +47,38 @@ test_that("create_pkg() without GitHub nor CI", {
   expect_false("URL" %in% colnames(desc))
   expect_false(dir.exists(file.path(path, ".github")))
   expect_false(file.exists(file.path(path, ".gitlab-ci.yml")))
+
+  # Without a known repository, no installation line that could be wrong
+  # (#26)
+  readme <- read_file(file.path(path, "README.Rmd"))
+  expect_false(any(grepl("Installation|pak::pak", readme)))
+  expect_false(any(grepl("{{", readme, fixed = TRUE)))
+  # Not on CRAN: not the default text of usethis::use_news_md()
+  news <- read_file(file.path(path, "NEWS.md"))
+  expect_false(any(grepl("CRAN", news)))
+  expect_true("* Initial version." %in% news)
+})
+
+test_that("create_pkg() with the URL of a Git forge (#26)", {
+  withr::local_options(usethis.quiet = TRUE)
+  dir <- withr::local_tempdir()
+  path <- quiet(create_pkg(
+    file.path(dir, "monpkg"),
+    description = paste(
+      "A description long enough to be wrapped in the README, as R CMD",
+      "check wants it on several lines in DESCRIPTION, at 80 characters."
+    ),
+    github_owner = NULL, git_url = "https://forge.example.org/team/monpkg",
+    ci = character(), git = FALSE, rstudio = FALSE, open = FALSE
+  ))
+  desc <- read.dcf(file.path(path, "DESCRIPTION"))
+  expect_match(desc[, "URL"], "https://forge.example.org/team/monpkg")
+
+  readme <- read_file(file.path(path, "README.Rmd"))
+  expect_true(
+    'pak::pak("git::https://forge.example.org/team/monpkg.git")' %in% readme
+  )
+  expect_true(all(nchar(readme) <= 80))
 })
 
 test_that("create_pkg() points to kpkg.r.inrae for the GitLab CI", {

@@ -69,6 +69,93 @@ test_that("existing files are kept unless overwrite = TRUE", {
   expect_match(read_file(target)[1], "^# Template kpkg.r")
 })
 
+test_that("use_kpkg_docker() installs the dependencies, Quarto on demand", {
+  path <- local_pkg()
+  suppressMessages(files <- use_kpkg_docker())
+  expect_length(files, 2)
+  docker <- read_file(file.path(path, "Dockerfile"))
+  # The lines the CI jobs rely on: without them, a job in the image fails
+  expect_true("COPY DESCRIPTION ./" %in% docker)
+  expect_true(any(grepl("pak::local_install_dev_deps(", docker, fixed = TRUE)))
+  expect_true(any(grepl("'rcmdcheck', 'covr', 'xml2', 'pkgdown'", docker,
+                        fixed = TRUE)))
+  expect_false(any(grepl("quarto", docker, ignore.case = TRUE)))
+  expect_false(any(grepl("{{", docker, fixed = TRUE)))
+  expect_true("!DESCRIPTION" %in% read_file(file.path(path, ".dockerignore")))
+  expect_true(
+    "^Dockerfile$" %in% read_file(file.path(path, ".Rbuildignore"))
+  )
+
+  suppressMessages(
+    use_kpkg_docker(quarto = TRUE, quarto_version = "1.2.3", overwrite = TRUE)
+  )
+  docker <- read_file(file.path(path, "Dockerfile"))
+  # One line `ARG QUARTO_VERSION=<version>`: r-check reads it (#11)
+  expect_equal(sum(docker == "ARG QUARTO_VERSION=1.2.3"), 1)
+  expect_true(any(grepl("install_quarto.sh", docker, fixed = TRUE)))
+})
+
+test_that("use_kpkg_docker() writes the latest Quarto by default", {
+  path <- local_pkg()
+  local_mocked_bindings(latest_quarto_version = function(...) "9.8.7")
+  suppressMessages(use_kpkg_docker(quarto = TRUE))
+  docker <- read_file(file.path(path, "Dockerfile"))
+  expect_true("ARG QUARTO_VERSION=9.8.7" %in% docker)
+})
+
+test_that("latest_quarto_version() reads the download file of quarto.org", {
+  json <- withr::local_tempfile(lines = c(
+    "{", '  "version": "1.11.9",', '  "name": "v1.11.9",', "}"
+  ))
+  expect_equal(latest_quarto_version(json), "1.11.9")
+  expect_error(
+    suppressWarnings(latest_quarto_version(tempfile())),
+    "quarto_version"
+  )
+})
+
+test_that("use_kpkg_github() runs the jobs in the image of a Dockerfile", {
+  path <- local_pkg()
+  suppressMessages(use_kpkg_github())
+  check <- read_file(file.path(path, ".github/workflows/R-CMD-check.yaml"))
+  expect_false(any(grepl("r-image", check, fixed = TRUE)))
+  expect_false(any(grepl("{{", check, fixed = TRUE)))
+
+  # With a Dockerfile, image = TRUE by default
+  writeLines("FROM rocker/r-ver:latest", file.path(path, "Dockerfile"))
+  suppressMessages(use_kpkg_github(overwrite = TRUE))
+  for (w in c("R-CMD-check", "pkgdown", "test-coverage")) {
+    workflow <- read_file(
+      file.path(path, ".github", "workflows", paste0(w, ".yaml"))
+    )
+    expect_true("  image:" %in% workflow, label = w)
+    expect_true(any(grepl("/r-image.yaml@v", workflow, fixed = TRUE)),
+                label = w)
+    expect_true("    needs: image" %in% workflow, label = w)
+    expect_true(
+      "      image: ${{ needs.image.outputs.image }}" %in% workflow,
+      label = w
+    )
+    # No placeholder left; `${{ }}` of GitHub Actions stays
+    expect_false(any(grepl("\\{\\{\\w+\\}\\}", workflow)), label = w)
+  }
+})
+
+test_that("the Dockerfile of kpkg.r is the one of use_kpkg_docker()", {
+  # The CI of kpkg.r builds it (R-CMD-check): it tests the template. Only in
+  # the source tree, the Dockerfile is not in the built package
+  # Absolute: local_pkg() changes the working directory
+  own <- normalizePath(test_path("..", "..", "Dockerfile"), mustWork = FALSE)
+  skip_if_not(file.exists(own), "no Dockerfile of kpkg.r")
+  path <- local_pkg()
+  suppressMessages(use_kpkg_docker())
+  written <- read_file(file.path(path, "Dockerfile"))
+  pkg_name <- read.dcf(file.path(path, "DESCRIPTION"), "Package")[1, 1]
+  written <- gsub(pkg_name, "kpkg.r", written, fixed = TRUE)
+  # Without the header, which gives the version of kpkg.r
+  expect_equal(read_file(own)[-1], written[-1])
+})
+
 test_that("use_kpkg_pkgdown() derives the site URL from DESCRIPTION", {
   path <- local_pkg(
     fields = list(URL = "https://github.com/KBosirany/testpkg")

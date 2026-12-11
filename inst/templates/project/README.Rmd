@@ -12,12 +12,12 @@ run devtools::build_readme(). -->
 
 {{description}}
 
-## Installation
-
-```r
-# install.packages("pak")
+{{installation}}## Installation
+{{installation}}
+{{installation}}```r
+{{installation}}# install.packages("pak")
 {{install}}
-```
+{{installation}}```
 
 ## Usage
 

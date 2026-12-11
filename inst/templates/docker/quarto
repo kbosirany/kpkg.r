@@ -1,0 +1,8 @@
+# Version of the Quarto CLI. The jobs on macOS and Windows (r-check of
+# kpkg.r) read this line and install the same version: keep it a version
+# number, on one line.
+ARG QUARTO_VERSION={{quarto_version}}
+
+# Quarto from its GitHub release (script of the rocker images)
+RUN /rocker_scripts/install_quarto.sh "${QUARTO_VERSION}" \
+  && rm -rf /var/lib/apt/lists/*

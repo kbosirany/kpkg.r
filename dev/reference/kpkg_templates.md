@@ -25,25 +25,27 @@ kpkg_templates()
 #>                      template                                target
 #> 1           docker/Dockerfile                            Dockerfile
 #> 2         docker/dockerignore                         .dockerignore
-#> 3              github/CI.yaml             .github/workflows/CI.yaml
-#> 4     github/R-CMD-check.yaml    .github/workflows/R-CMD-check.yaml
-#> 5  github/R-CMD-check-os.yaml .github/workflows/R-CMD-check-os.yaml
-#> 6   github/image-cleanup.yaml  .github/workflows/image-cleanup.yaml
-#> 7         github/pkgdown.yaml        .github/workflows/pkgdown.yaml
-#> 8   github/test-coverage.yaml  .github/workflows/test-coverage.yaml
-#> 9        project/_pkgdown.yml                          _pkgdown.yml
-#> 10         project/README.Rmd                            README.Rmd
-#> 11              project/lintr                                .lintr
+#> 3    docker/devcontainer.json       .devcontainer/devcontainer.json
+#> 4              github/CI.yaml             .github/workflows/CI.yaml
+#> 5     github/R-CMD-check.yaml    .github/workflows/R-CMD-check.yaml
+#> 6  github/R-CMD-check-os.yaml .github/workflows/R-CMD-check-os.yaml
+#> 7   github/image-cleanup.yaml  .github/workflows/image-cleanup.yaml
+#> 8         github/pkgdown.yaml        .github/workflows/pkgdown.yaml
+#> 9   github/test-coverage.yaml  .github/workflows/test-coverage.yaml
+#> 10       project/_pkgdown.yml                          _pkgdown.yml
+#> 11         project/README.Rmd                            README.Rmd
+#> 12              project/lintr                                .lintr
 #>                 fun
 #> 1   use_kpkg_docker
 #> 2   use_kpkg_docker
-#> 3   use_kpkg_github
+#> 3   use_kpkg_docker
 #> 4   use_kpkg_github
 #> 5   use_kpkg_github
 #> 6   use_kpkg_github
 #> 7   use_kpkg_github
 #> 8   use_kpkg_github
-#> 9  use_kpkg_pkgdown
-#> 10  use_kpkg_readme
-#> 11   use_kpkg_lintr
+#> 9   use_kpkg_github
+#> 10 use_kpkg_pkgdown
+#> 11  use_kpkg_readme
+#> 12   use_kpkg_lintr
 ```

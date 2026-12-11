@@ -41,6 +41,12 @@ use_kpkg_docker(quarto = FALSE, quarto_version = NULL, overwrite = FALSE)
 
 The paths of the files written, invisibly.
 
+## Détails
+
+Also writes `.devcontainer/devcontainer.json`, which builds the same
+image: VS Code, Positron or the `devcontainer` CLI open the package in
+it, to run the checks of the CI before a push (#9).
+
 ## Exemples
 
 ``` r

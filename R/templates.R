@@ -219,10 +219,15 @@ use_kpkg_lintr <- function(overwrite = FALSE) {
 #' }
 copy_template <- function(template, target, data = list(), overwrite = FALSE,
                           header = TRUE, package = "kpkg.r") {
-  src <- system.file("templates", template, package = package)
-  if (!nzchar(src)) {
-    stop("Unknown template of ", package, ": ", template, call. = FALSE)
-  }
+  # fs::path_package() and not system.file(): it also finds the templates of
+  # a package loaded with pkgload::load_all() (devtools::test()), which
+  # system.file() only finds from the code of that package (#24)
+  src <- tryCatch(
+    fs::path_package(package, "templates", template),
+    error = function(e) {
+      stop("Unknown template of ", package, ": ", template, call. = FALSE)
+    }
+  )
   path <- file.path(usethis::proj_get(), target)
   if (file.exists(path) && !overwrite) {
     message(

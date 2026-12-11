@@ -23,6 +23,7 @@ BugReports: https://github.com/kbosirany/kpkg.r/issues
 Encoding: UTF-8
 Imports:
     desc,
+    fs,
     usethis (>= 2.2.0),
     utils
 Suggests:

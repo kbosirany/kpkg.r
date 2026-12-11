@@ -18,7 +18,6 @@ kpkg_templates <- function() {
       "github/R-CMD-check.yaml",
       "github/pkgdown.yaml",
       "github/test-coverage.yaml",
-      "gitlab/gitlab-ci.yml",
       "project/_pkgdown.yml",
       "project/README.Rmd",
       "project/lintr"
@@ -27,7 +26,6 @@ kpkg_templates <- function() {
       ".github/workflows/R-CMD-check.yaml",
       ".github/workflows/pkgdown.yaml",
       ".github/workflows/test-coverage.yaml",
-      ".gitlab-ci.yml",
       "_pkgdown.yml",
       "README.Rmd",
       ".lintr"
@@ -36,7 +34,6 @@ kpkg_templates <- function() {
       "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
-      "use_kpkg_gitlab",
       "use_kpkg_pkgdown",
       "use_kpkg_readme",
       "use_kpkg_lintr"
@@ -45,14 +42,14 @@ kpkg_templates <- function() {
   )
 }
 
-# Versions of the shared CI that the templates call: the tag of kpkg.r
-# itself, whose `.github/workflows/` holds the reusable workflows (GitHub,
-# #17), and the version of the components of kci.inrae (GitLab). A new
-# version of them reaches a package through a new version of kpkg.r, then
-# `use_kpkg_github(overwrite = TRUE)` or `use_kpkg_gitlab(overwrite = TRUE)`.
+# Version of the shared CI that the templates call: the tag of kpkg.r
+# itself, whose `.github/workflows/` holds the reusable workflows (#17).
+# A new version reaches a package through a new version of kpkg.r, then
+# `use_kpkg_github(overwrite = TRUE)`. The GitLab CI is in kpkg.r.inrae
+# (#24).
 # `kpkg` is the tag of the next release: set it before tagging (a test
 # checks it on a released version).
-ci_versions <- c(kpkg = "v0.3.0", kci = "2.2.0")
+ci_versions <- c(kpkg = "v0.4.0")
 
 #' Add the GitHub Actions workflows
 #'
@@ -75,7 +72,8 @@ ci_versions <- c(kpkg = "v0.3.0", kci = "2.2.0")
 #'   to the templates of the installed kpkg.r version.
 #'
 #' @return The paths of the files written, invisibly.
-#' @seealso [use_kpkg_gitlab()] for the GitLab CI equivalent.
+#' @seealso `kpkg.r.inrae::use_kpkg_gitlab()` for the GitLab CI
+#'   equivalent, on the INRAE forge.
 #' @export
 #' @examples
 #' \dontrun{
@@ -96,44 +94,6 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
       overwrite = overwrite
     )
   }, character(1))
-  invisible(written[!is.na(written)])
-}
-
-#' Add the GitLab CI configuration
-#'
-#' Writes a `.gitlab-ci.yml` that includes the CI/CD components of
-#' [kci.inrae](https://forge.inrae.fr/kevin.orlando/kci.inrae) (forge
-#' INRAE), at the version that this version of kpkg.r pins. It is the GitLab
-#' CI equivalent of the workflows of [use_kpkg_github()]:
-#'
-#' * `check`: `R CMD check` with R release, on every branch, and
-#'   `check-devel` with R devel, on `main` and `dev` without blocking the
-#'   pipeline.
-#' * `coverage`: test coverage with covr. GitLab reads the percentage in the
-#'   log for the coverage badge of [use_kpkg_readme()].
-#' * `pages`: pkgdown site with GitLab Pages, the site of `main` at the root
-#'   and the site of `dev` in `/dev`. It runs `dev/build_site.R` when the
-#'   package has it (folder of the site: `KPKG_DEST`), else
-#'   `pkgdown::build_site()`.
-#'
-#' The reports and presentations are rendered by the component
-#' `quarto-render` of [quarto.r](https://forge.inrae.fr/umr-g-eau/quarto.r),
-#' to add by hand (see its README).
-#'
-#' @inheritParams use_kpkg_github
-#' @return The path of the file written, invisibly.
-#' @export
-#' @examples
-#' \dontrun{
-#' use_kpkg_gitlab()
-#' }
-use_kpkg_gitlab <- function(overwrite = FALSE) {
-  usethis::use_build_ignore(".gitlab-ci.yml")
-  written <- copy_template(
-    "gitlab/gitlab-ci.yml", ".gitlab-ci.yml",
-    data = list(kci = ci_versions[["kci"]]),
-    overwrite = overwrite
-  )
   invisible(written[!is.na(written)])
 }
 
@@ -189,15 +149,45 @@ use_kpkg_lintr <- function(overwrite = FALSE) {
   invisible(written[!is.na(written)])
 }
 
-# Copies a template into the active project. `{{name}}` placeholders are
-# replaced by `data$name`; a line whose placeholder is NULL is dropped.
-# Returns the path written, or NA if the file exists and is kept.
+#' Copy a template into the active project
+#'
+#' Copies a file of the `templates` folder of an installed package into the
+#' active project (see [usethis::proj_get()]). It is the function behind the
+#' `use_kpkg_*()` functions, exported for the packages that ship templates
+#' of their own in the same way, such as kpkg.r.inrae (#24).
+#'
+#' Unlike [usethis::use_template()], a `{{name}}` placeholder whose value is
+#' `NULL` drops its line (and the blank line after it), and `${{ }}` of
+#' GitHub Actions is left as is.
+#'
+#' @param template Path of the template in the `templates` folder of
+#'   `package`, e.g. `"github/pkgdown.yaml"`.
+#' @param target Path of the file to write, relative to the project.
+#' @param data Named list: each `{{name}}` placeholder is replaced by
+#'   `data$name`; a line whose placeholder is missing from `data` is dropped.
+#' @param header If `TRUE`, the first line of the file written is a comment
+#'   giving the package, its version and the template, e.g.
+#'   `# Template kpkg.r 0.4.0: github/pkgdown.yaml`.
+#' @param package Package whose `templates` folder holds `template`.
+#' @inheritParams use_kpkg_github
+#' @return The path of the file written, or `NA` if the file exists and
+#'   `overwrite` is `FALSE`.
+#' @export
+#' @examples
+#' \dontrun{
+#' copy_template("project/lintr", ".lintr", header = FALSE)
+#' }
 copy_template <- function(template, target, data = list(), overwrite = FALSE,
-                          header = TRUE) {
-  src <- system.file("templates", template, package = "kpkg.r")
-  if (!nzchar(src)) {
-    stop("Unknown template: ", template, call. = FALSE)
-  }
+                          header = TRUE, package = "kpkg.r") {
+  # fs::path_package() and not system.file(): it also finds the templates of
+  # a package loaded with pkgload::load_all() (devtools::test()), which
+  # system.file() only finds from the code of that package (#24)
+  src <- tryCatch(
+    fs::path_package(package, "templates", template),
+    error = function(e) {
+      stop("Unknown template of ", package, ": ", template, call. = FALSE)
+    }
+  )
   path <- file.path(usethis::proj_get(), target)
   if (file.exists(path) && !overwrite) {
     message(
@@ -210,7 +200,7 @@ copy_template <- function(template, target, data = list(), overwrite = FALSE,
   if (header) {
     lines <- c(
       paste0(
-        "# Template kpkg.r ", utils::packageVersion("kpkg.r"), ": ",
+        "# Template ", package, " ", utils::packageVersion(package), ": ",
         template
       ),
       lines

@@ -1,3 +1,17 @@
+# kpkg.r 0.4.0
+
+* Cassant : la CI GitLab quitte kpkg.r pour kpkg.r.inrae (forge INRAE,
+  #24), qui ne garde que GitHub. `use_kpkg_gitlab()` et le template
+  `gitlab/gitlab-ci.yml` sont retirés : utiliser
+  `kpkg.r.inrae::use_kpkg_gitlab()`, dont le `.gitlab-ci.yml` appelle les
+  mêmes composants (ceux de kci.inrae 2.2.0) sans `check-devel`.
+  `create_pkg()` n'écrit plus que la CI GitHub (`ci = "github"` par
+  défaut) ; `ci = "gitlab"` renvoie vers kpkg.r.inrae. Les badges GitLab
+  de `use_kpkg_readme()` restent.
+* `copy_template()` est exportée, avec un argument `package` : un autre
+  package copie ses propres templates de la même façon, et l'en-tête
+  donne son nom et sa version (kpkg.r.inrae, #24).
+
 # kpkg.r 0.3.0
 
 * Les workflows réutilisables GitHub (`r-check`, `r-coverage`, `r-pkgdown`,

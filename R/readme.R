@@ -14,7 +14,7 @@
 #' * GitHub repository: `R-CMD-check` and coverage ([Codecov](
 #'   https://codecov.io)), see [use_kpkg_github()];
 #' * GitLab repository (any other host): pipeline and coverage, see
-#'   [use_kpkg_gitlab()];
+#'   `kpkg.r.inrae::use_kpkg_gitlab()`;
 #' * lifecycle and license.
 #'
 #' `README.md` is rebuilt with `devtools::build_readme()` when `README.Rmd`

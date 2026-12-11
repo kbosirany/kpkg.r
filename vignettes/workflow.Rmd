@@ -28,7 +28,8 @@ Le package est créé en version `0.0.0.9000`, avec :
 - un `.lintr` qui limite les lignes à 80 caractères
   (`lintr::lint_package()` pour vérifier) ;
 - un `_pkgdown.yml` ;
-- les workflows GitHub Actions et le `.gitlab-ci.yml`.
+- les workflows GitHub Actions. Le `.gitlab-ci.yml` est écrit par
+  `kpkg.r.inrae::use_kpkg_gitlab()` (forge INRAE).
 
 ## Mettre à jour un package existant
 
@@ -131,14 +132,14 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 ## Réglages manuels côté GitLab
 
 Le `.gitlab-ci.yml` fait le même travail sur une forge GitLab (par exemple
-après import du dépôt GitHub). Il inclut les composants de
-[kci.inrae](https://forge.inrae.fr/kevin.orlando/kci.inrae) par
-`$CI_SERVER_FQDN` : il ne fonctionne donc que sur la forge INRAE, où ces
-composants sont publiés. Leur README décrit les entrées et les jobs.
+après import du dépôt GitHub). Il est écrit par
+`kpkg.r.inrae::use_kpkg_gitlab()` et inclut les composants de
+[kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae)
+par `$CI_SERVER_FQDN` : il ne fonctionne donc que sur la forge INRAE, où
+ces composants sont publiés. Leur README décrit les entrées et les jobs.
 
-- le job `check` lance `R CMD check` avec R release, et `check-devel` avec
-  R devel sur `main` et `dev`, dans les images Docker `rocker/r-ver` ; il
-  demande donc un runner avec l'exécuteur Docker ;
+- le job `check` lance `R CMD check` avec R release, dans l'image Docker
+  `rocker/r-ver` ; il demande donc un runner avec l'exécuteur Docker ;
 - le job `pages` construit le site de la branche et reprend celui de l'autre
   branche (GitLab Pages ne garde que le dernier déploiement), puis le publie
   avec GitLab Pages, `main` à la racine et `dev` dans `/dev`.

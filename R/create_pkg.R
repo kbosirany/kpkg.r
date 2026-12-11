@@ -9,8 +9,8 @@
 #' * a `README.Rmd` with the badges ([use_kpkg_readme()]);
 #' * a `.lintr` limiting lines to 80 characters ([use_kpkg_lintr()]);
 #' * a `_pkgdown.yml` ([use_kpkg_pkgdown()]);
-#' * the continuous integration for GitHub ([use_kpkg_github()]) and/or
-#'   GitLab ([use_kpkg_gitlab()]).
+#' * the continuous integration for GitHub ([use_kpkg_github()]). For
+#'   GitLab, call `kpkg.r.inrae::use_kpkg_gitlab()` after.
 #'
 #' The version of a new package is `0.0.0.9000`. See
 #' `vignette("workflow", package = "kpkg.r")` for the branch and version
@@ -24,8 +24,8 @@
 #'   used for the `URL`, `BugReports` and pkgdown site URL. `NULL` to leave
 #'   them out. Defaults to the option `kpkg.r.github_owner`, or
 #'   `"kbosirany"`.
-#' @param ci Continuous integration to add: `"github"`, `"gitlab"`, both or
-#'   none (`character()`).
+#' @param ci Continuous integration to add: `"github"` or none
+#'   (`character()`).
 #' @param lang Language of the pkgdown site.
 #' @param git Whether to initialise a Git repository.
 #' @param rstudio Whether to create an RStudio project file (`.Rproj`).
@@ -39,7 +39,8 @@
 #' create_pkg("~/projets/monpkg", title = "Do Something Useful")
 #'
 #' # Package hosted on a GitLab forge only
-#' create_pkg("~/projets/monpkg", github_owner = NULL, ci = "gitlab")
+#' create_pkg("~/projets/monpkg", github_owner = NULL, ci = character())
+#' kpkg.r.inrae::use_kpkg_gitlab()
 #' }
 create_pkg <- function(path,
                        title = NULL,
@@ -47,13 +48,22 @@ create_pkg <- function(path,
                        github_owner = getOption(
                          "kpkg.r.github_owner", "kbosirany"
                        ),
-                       ci = c("github", "gitlab"),
+                       ci = "github",
                        lang = "fr",
                        git = TRUE,
                        rstudio = TRUE,
                        open = interactive()) {
   if (length(ci) > 0) {
-    ci <- match.arg(ci, c("github", "gitlab"), several.ok = TRUE)
+    # The GitLab CI moved to kpkg.r.inrae (#24): say where, rather than
+    # the generic error of match.arg()
+    if ("gitlab" %in% ci) {
+      stop(
+        "The GitLab CI moved to kpkg.r.inrae: use ",
+        "`ci = character()`, then kpkg.r.inrae::use_kpkg_gitlab().",
+        call. = FALSE
+      )
+    }
+    ci <- match.arg(ci, "github")
   }
   name <- basename(normalizePath(path, mustWork = FALSE))
   author <- kpkg_author()
@@ -90,9 +100,6 @@ create_pkg <- function(path,
   use_kpkg_readme()
   if ("github" %in% ci) {
     use_kpkg_github()
-  }
-  if ("gitlab" %in% ci) {
-    use_kpkg_gitlab()
   }
   # usethis reformats Authors@R on one long line: restore one argument per
   # line

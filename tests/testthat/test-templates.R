@@ -28,10 +28,9 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
   expect_true("^\\.github$" %in% read_file(file.path(path, ".Rbuildignore")))
 })
 
-test_that("the CI templates call kpkg.r and kci.inrae, pinned", {
+test_that("the CI templates call kpkg.r, pinned", {
   path <- local_pkg()
   suppressMessages(use_kpkg_github())
-  suppressMessages(use_kpkg_gitlab())
   for (w in c("R-CMD-check", "pkgdown", "test-coverage")) {
     workflow <- read_file(
       file.path(path, ".github", "workflows", paste0(w, ".yaml"))
@@ -43,12 +42,8 @@ test_that("the CI templates call kpkg.r and kci.inrae, pinned", {
       )),
       label = w
     )
+    expect_false(any(grepl("{{", workflow, fixed = TRUE)), label = w)
   }
-  gitlab <- read_file(file.path(path, ".gitlab-ci.yml"))
-  components <- grep("component:", gitlab, value = TRUE)
-  expect_length(components, 4)
-  expect_true(all(endsWith(components, paste0("@", ci_versions[["kci"]]))))
-  expect_false(any(grepl("{{", c(workflow, gitlab), fixed = TRUE)))
 
   # the site scripts are no longer written
   expect_false(dir.exists(file.path(path, "dev")))
@@ -64,16 +59,14 @@ test_that("a released kpkg.r calls the workflows at its own tag", {
 
 test_that("existing files are kept unless overwrite = TRUE", {
   path <- local_pkg()
-  target <- file.path(path, ".gitlab-ci.yml")
+  target <- file.path(path, ".github", "workflows", "pkgdown.yaml")
+  dir.create(dirname(target), recursive = TRUE)
   writeLines("custom", target)
-  expect_message(use_kpkg_gitlab(), "Kept existing")
+  expect_message(use_kpkg_github("pkgdown"), "Kept existing")
   expect_equal(read_file(target), "custom")
 
-  suppressMessages(use_kpkg_gitlab(overwrite = TRUE))
+  suppressMessages(use_kpkg_github("pkgdown", overwrite = TRUE))
   expect_match(read_file(target)[1], "^# Template kpkg.r")
-  expect_true(
-    "^\\.gitlab-ci\\.yml$" %in% read_file(file.path(path, ".Rbuildignore"))
-  )
 })
 
 test_that("use_kpkg_pkgdown() derives the site URL from DESCRIPTION", {
@@ -100,6 +93,23 @@ test_that("use_kpkg_lintr() writes a .lintr without header", {
   suppressMessages(use_kpkg_lintr())
   lintr <- read_file(file.path(path, ".lintr"))
   expect_match(lintr[1], "line_length_linter(80L)", fixed = TRUE)
+})
+
+test_that("copy_template() copies the template of another package", {
+  path <- local_pkg()
+
+  # A template of usethis without placeholders stands for kpkg.r.inrae
+  suppressMessages(copy_template("Makefile", "Makefile", package = "usethis"))
+  makefile <- read_file(file.path(path, "Makefile"))
+  expect_equal(
+    makefile[1],
+    paste0("# Template usethis ", packageVersion("usethis"), ": Makefile")
+  )
+
+  expect_error(
+    copy_template("no-such-file", "x", package = "usethis"),
+    "Unknown template of usethis: no-such-file"
+  )
 })
 
 test_that("github_pages_url() handles missing URLs", {

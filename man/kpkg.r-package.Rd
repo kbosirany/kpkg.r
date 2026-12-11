@@ -6,7 +6,7 @@
 \alias{kpkg.r-package}
 \title{kpkg.r: Create R Packages with Personal Conventions}
 \description{
-A personal companion to 'usethis': create R packages with a predefined author, license, tests and documentation setup, and add versioned continuous integration templates for 'GitHub Actions' and 'GitLab CI' (package check and 'pkgdown' site with a released and a development version).
+A personal companion to 'usethis': create R packages with a predefined author, license, tests and documentation setup, and add versioned continuous integration templates for 'GitHub Actions' (package check and 'pkgdown' site with a released and a development version).
 }
 \seealso{
 Useful links:

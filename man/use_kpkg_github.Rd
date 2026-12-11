@@ -44,5 +44,6 @@ use_kpkg_github(overwrite = TRUE)
 }
 }
 \seealso{
-\code{\link[=use_kpkg_gitlab]{use_kpkg_gitlab()}} for the GitLab CI equivalent.
+\code{kpkg.r.inrae::use_kpkg_gitlab()} for the GitLab CI
+equivalent, on the INRAE forge.
 }

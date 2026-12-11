@@ -92,7 +92,11 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 ## Publier une version
 
 1.  Sur `dev`, `usethis::use_version("patch")` (ou `"minor"`,
-    `"major"`), compléter `NEWS.md`, commit et push.
+    `"major"`), compléter `NEWS.md`, commit et push. Pour kpkg.r,
+    `ci_versions` de `R/templates.R` doit donner le tag de cette version
+    (`vX.Y.Z`) : les workflows écrits par
+    [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
+    l’appellent, et un test le vérifie.
 2.  Ouvrir une pull request `dev` -\> `main` et la fusionner avec
     **Create a merge commit** (jamais *squash* ni *rebase*, pour que
     `main` et `dev` gardent un historique commun).

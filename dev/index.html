@@ -35,7 +35,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/workflow.html">Conventions de développement</a></li>
+<li><a class="dropdown-item" href="articles/ci.html">Intégration continue GitHub</a></li>
+    <li><a class="dropdown-item" href="articles/workflow.html">Conventions de développement</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -59,7 +60,7 @@
 
 <!-- badges: end -->
 <p>Site : <a href="https://kbosirany.github.io/kpkg.r/" class="uri">https://kbosirany.github.io/kpkg.r/</a> (version en développement : <a href="https://kbosirany.github.io/kpkg.r/dev/">/dev</a>)</p>
-<p>Un compagnon personnel de <a href="https://usethis.r-lib.org" class="external-link">usethis</a> : créer des packages R avec mes conventions (auteur, licence AGPL, roxygen2, testthat, lignes de 80 caractères) et brancher l’intégration continue partagée : les workflows réutilisables de <a href="https://github.com/kbosirany/kworkflows" class="external-link">kworkflows</a> sur GitHub, les composants de <a href="https://forge.inrae.fr/kevin.orlando/kci.inrae" class="external-link">kci.inrae</a> sur GitLab.</p>
+<p>Un compagnon personnel de <a href="https://usethis.r-lib.org" class="external-link">usethis</a> : créer des packages R avec mes conventions (auteur, licence AGPL, roxygen2, testthat, lignes de 80 caractères) et brancher l’intégration continue partagée : les workflows réutilisables de kpkg.r lui-même sur GitHub (<code><a href="articles/ci.html">vignette("ci")</a></code>), les composants de <a href="https://forge.inrae.fr/kevin.orlando/kci.inrae" class="external-link">kci.inrae</a> sur GitLab.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -81,7 +82,7 @@
 <span><span class="fu"><a href="reference/create_pkg.html">create_pkg</a></span><span class="op">(</span><span class="st">"~/projets/monpkg"</span>, github_owner <span class="op">=</span> <span class="cn">NULL</span>, ci <span class="op">=</span> <span class="st">"gitlab"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Dans un package existant</span></span>
-<span><span class="fu"><a href="reference/use_kpkg_github.html">use_kpkg_github</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># .github/workflows/ : appels des workflows kworkflows</span></span>
+<span><span class="fu"><a href="reference/use_kpkg_github.html">use_kpkg_github</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># .github/workflows/ : appels des workflows de kpkg.r</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_gitlab.html">use_kpkg_gitlab</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># .gitlab-ci.yml : include des composants kci.inrae</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_pkgdown.html">use_kpkg_pkgdown</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># _pkgdown.yml (site main à la racine, dev dans /dev)</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_lintr.html">use_kpkg_lintr</a></span><span class="op">(</span><span class="op">)</span>    <span class="co"># .lintr, lignes de 80 caractères au plus</span></span>
@@ -94,7 +95,7 @@
 <span></span>
 <span><span class="co"># Package créé avec une version antérieure (licence MIT) : passer à l'AGPL</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_license.html">use_kpkg_license</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Chaque fichier d’intégration continue copié commence par la version de kpkg.r dont il provient (<code># Template kpkg.r 0.1.0: ...</code>) et appelle la version de kworkflows ou de kci.inrae que cette version de kpkg.r fixe. <code><a href="reference/kpkg_templates.html">kpkg_templates()</a></code> liste les templates disponibles.</p>
+<p>Chaque fichier d’intégration continue copié commence par la version de kpkg.r dont il provient (<code># Template kpkg.r 0.1.0: ...</code>) et appelle la version de ses workflows ou de kci.inrae que cette version de kpkg.r fixe. <code><a href="reference/kpkg_templates.html">kpkg_templates()</a></code> liste les templates disponibles.</p>
 <p>Le site pkgdown est construit par <code>dev/build_site.R</code> quand le package en a un, sinon par <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>. Ce script, propre à chaque package, rend par exemple les rapports Quarto avec <a href="https://forge.inrae.fr/umr-g-eau/quarto.r" class="external-link">quarto.r</a> et écrit le site dans le dossier <code>KPKG_DEST</code> :</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">quarto.r</span><span class="fu">::</span><span class="fu">build_site</span><span class="op">(</span></span>

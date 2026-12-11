@@ -1,8 +1,9 @@
 # Add the GitHub Actions workflows
 
 Writes into `.github/workflows/` the workflows that call the reusable
-workflows of [kworkflows](https://github.com/kbosirany/kworkflows), at
-the tag that this version of kpkg.r pins:
+workflows of kpkg.r, in its own folder `.github/workflows/`, at the tag
+of this version of kpkg.r (see
+[`vignette("ci")`](https://kbosirany.github.io/kpkg.r/dev/articles/ci.md)):
 
 ## Usage
 

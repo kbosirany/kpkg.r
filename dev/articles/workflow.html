@@ -33,7 +33,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/workflow.html">Conventions de développement</a></li>
+<li><a class="dropdown-item" href="../articles/ci.html">Intégration continue GitHub</a></li>
+    <li><a class="dropdown-item" href="../articles/workflow.html">Conventions de développement</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -189,7 +190,10 @@ de <code>dev</code> dans <code>/dev</code> (mode de développement
 <ol style="list-style-type: decimal">
 <li>Sur <code>dev</code>, <code>usethis::use_version("patch")</code> (ou
 <code>"minor"</code>, <code>"major"</code>), compléter
-<code>NEWS.md</code>, commit et push.</li>
+<code>NEWS.md</code>, commit et push. Pour kpkg.r,
+<code>ci_versions</code> de <code>R/templates.R</code> doit donner le
+tag de cette version (<code>vX.Y.Z</code>) : les workflows écrits par
+<code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> l’appellent, et un test le vérifie.</li>
 <li>Ouvrir une pull request <code>dev</code> -&gt; <code>main</code> et
 la fusionner avec <strong>Create a merge commit</strong> (jamais
 <em>squash</em> ni <em>rebase</em>, pour que <code>main</code> et

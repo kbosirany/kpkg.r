@@ -18,7 +18,8 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/workflow.html">Conventions de développement</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/ci.html">Intégration continue GitHub</a></li>
+    <li><a class="dropdown-item" href="articles/workflow.html">Conventions de développement</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -42,7 +43,7 @@
 <div class="section level2">
 <h2 id="but">But<a class="anchor" aria-label="anchor" href="#but"></a></h2>
 <p>Un compagnon personnel de usethis : créer un package R avec mes conventions (auteur, AGPL, roxygen2, testthat, <code>.lintr</code>, README et badges, <code>_pkgdown.yml</code>) et brancher l’intégration continue partagée.</p>
-<p>Test d’un ajout : sert-il à créer ou configurer un package ? La logique de CI va dans <code>kworkflows</code> (GitHub) ou <code>kci.inrae</code> (GitLab) ; le rendu des rapports va dans <code>quarto.r</code>.</p>
+<p>Test d’un ajout : sert-il à créer ou configurer un package ? La CI vit dans le package qui écrit les fichiers qui l’appellent : les workflows GitHub dans <code>.github/workflows/</code> de kpkg.r, les composants GitLab dans <code>kci.inrae</code> (puis <code>kpkg.r.inrae</code>, #17) ; le rendu des rapports va dans <code>quarto.r</code> / <code>kquarto.r</code>.</p>
 <p>Attributs de qualité, par ordre (proposés le 2026-12-05, <strong>à valider</strong>) : simplicité de maintenance, une seule source par fonction, stabilité pour les packages créés.</p>
 </div>
 <div class="section level2">
@@ -51,13 +52,14 @@
 </div>
 <div class="section level2">
 <h2 id="décisions-en-vigueur">Décisions en vigueur<a class="anchor" aria-label="anchor" href="#d%C3%A9cisions-en-vigueur"></a></h2>
-<ul><li>2026-12-05 (#10) : la CI n’est plus copiée, elle est appelée à une version fixée dans <code>ci_versions</code> (<code>R/templates.R</code>) : workflows réutilisables de <code>kbosirany/kworkflows</code> sur GitHub, composants de <code>kevin.orlando/kci.inrae</code> sur GitLab. Un dépôt dédié pour GitHub plutôt que kpkg.r : ses propres tags, comme kci.inrae.</li>
+<ul><li>2026-12-05 (#10) : la CI n’est plus copiée, elle est appelée à une version fixée dans <code>ci_versions</code> (<code>R/templates.R</code>).</li>
+<li>2026-12-11 (#17, remplace le dépôt dédié <code>kbosirany/kworkflows</code> du 2026-12-05) : trop de dépôts. Les workflows réutilisables GitHub sont dans <code>.github/workflows/</code> de kpkg.r, appelés au tag de kpkg.r ; <code>ci_versions[["kpkg"]]</code> donne le tag de la prochaine version (un test le vérifie sur une version publiée). kpkg.r les teste sur lui-même au même commit (<code>uses: ./...</code>). Compromis accepté : un seul numéro de version pour les fonctions R et la CI. Prévu : kci.inrae devient <code>kpkg.r.inrae</code> (forge INRAE), avec <code><a href="reference/use_kpkg_gitlab.html">use_kpkg_gitlab()</a></code> ; kpkg.r ne garde que GitHub.</li>
 <li>2026-12-05 (#10) : plus de template <code>dev/build_site.R</code> ni <code>dev/render_reports.R</code> ; les fonctions sont dans <code>quarto.r</code>. Chaque package écrit son script ; sans script, la CI lance <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</li>
-<li>2026-12-05 (#9) : l’image de la CI GitHub est construite par <code>r-image</code> de kworkflows (comme <code>r-image</code> de kci.inrae). Le <code>Dockerfile</code> et le devcontainer écrits par kpkg.r restent en pause (PR #11 en brouillon).</li>
+<li>2026-12-05 (#9) : l’image de la CI GitHub est construite par <code>r-image</code> (comme <code>r-image</code> de kci.inrae). Le <code>Dockerfile</code> et le devcontainer écrits par kpkg.r restent en pause (PR #11 en brouillon).</li>
 </ul></div>
 <div class="section level2">
 <h2 id="contrat-avec-la-ci-partagée">Contrat avec la CI partagée<a class="anchor" aria-label="anchor" href="#contrat-avec-la-ci-partag%C3%A9e"></a></h2>
-<p>Les variables <code>KPKG_*</code> sont nées dans les scripts de kpkg.r ; elles relient aujourd’hui kci.inrae, kworkflows et quarto.r. Ne pas les renommer sans changer les trois.</p>
+<p>Les variables <code>KPKG_*</code> sont nées dans les scripts de kpkg.r ; elles relient aujourd’hui kci.inrae, les workflows de kpkg.r et quarto.r. Ne pas les renommer sans changer les trois.</p>
 <ul><li>
 <code>KPKG_DEST</code> : dossier où <code>dev/build_site.R</code> écrit le site (<code>docs</code> sur GitHub, <code>public</code> sur GitLab) ;</li>
 <li>

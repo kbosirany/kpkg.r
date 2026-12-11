@@ -6,9 +6,9 @@ Site : <https://kbosirany.github.io/kpkg.r/> (version en développement :
 Un compagnon personnel de [usethis](https://usethis.r-lib.org) : créer
 des packages R avec mes conventions (auteur, licence AGPL, roxygen2,
 testthat, lignes de 80 caractères) et brancher l’intégration continue
-partagée : les workflows réutilisables de
-[kworkflows](https://github.com/kbosirany/kworkflows) sur GitHub, les
-composants de
+partagée : les workflows réutilisables de kpkg.r lui-même sur GitHub
+([`vignette("ci")`](https://kbosirany.github.io/kpkg.r/dev/articles/ci.md)),
+les composants de
 [kci.inrae](https://forge.inrae.fr/kevin.orlando/kci.inrae) sur GitLab.
 
 ## Installation
@@ -33,7 +33,7 @@ create_pkg("~/projets/monpkg", title = "Do Something Useful")
 create_pkg("~/projets/monpkg", github_owner = NULL, ci = "gitlab")
 
 # Dans un package existant
-use_kpkg_github()   # .github/workflows/ : appels des workflows kworkflows
+use_kpkg_github()   # .github/workflows/ : appels des workflows de kpkg.r
 use_kpkg_gitlab()   # .gitlab-ci.yml : include des composants kci.inrae
 use_kpkg_pkgdown()  # _pkgdown.yml (site main à la racine, dev dans /dev)
 use_kpkg_lintr()    # .lintr, lignes de 80 caractères au plus
@@ -50,7 +50,8 @@ use_kpkg_license()
 
 Chaque fichier d’intégration continue copié commence par la version de
 kpkg.r dont il provient (`# Template kpkg.r 0.1.0: ...`) et appelle la
-version de kworkflows ou de kci.inrae que cette version de kpkg.r fixe.
+version de ses workflows ou de kci.inrae que cette version de kpkg.r
+fixe.
 [`kpkg_templates()`](https://kbosirany.github.io/kpkg.r/dev/reference/kpkg_templates.md)
 liste les templates disponibles.
 

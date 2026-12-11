@@ -2,12 +2,19 @@
 
 ## kpkg.r (development version)
 
+- Les workflows réutilisables GitHub (`r-check`, `r-coverage`,
+  `r-pkgdown`, `r-image`) sont dans kpkg.r, et non plus dans
+  `kbosirany/kworkflows` (repris de sa version 1.3.0,
+  [\#17](https://github.com/kbosirany/kpkg.r/issues/17)). Ils sont
+  appelés au tag de kpkg.r : une version de kpkg.r est aussi une version
+  de sa CI. Nouvelle vignette
+  [`vignette("ci")`](https://kbosirany.github.io/kpkg.r/dev/articles/ci.md).
+
 - L’intégration continue n’est plus copiée dans chaque package, elle est
   appelée ([\#10](https://github.com/kbosirany/kpkg.r/issues/10)).
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
   écrit des workflows qui appellent les workflows réutilisables de
-  `kbosirany/kworkflows` (`v1.3.0`,
-  [\#13](https://github.com/kbosirany/kpkg.r/issues/13)) ;
+  kpkg.r ([\#17](https://github.com/kbosirany/kpkg.r/issues/17)) ;
   [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)
   écrit un `.gitlab-ci.yml` qui inclut les composants de `kci.inrae`
   (`2.2.0`, forge INRAE). Pour passer un package existant :
@@ -17,8 +24,8 @@
 - `R-CMD-check` (GitHub) ne teste plus que R release, sur macOS, Windows
   et Ubuntu : ni R devel, dont le job durait plus de 7 minutes, ni R
   oldrel-1. Un package dont le `Dockerfile` déclare `ARG QUARTO_VERSION`
-  a la même version de Quarto sur tous les systèmes (kworkflows 1.3.0,
-  [\#13](https://github.com/kbosirany/kpkg.r/issues/13)).
+  a la même version de Quarto sur tous les systèmes
+  ([\#13](https://github.com/kbosirany/kpkg.r/issues/13)).
 
 - Cassant : `use_kpkg_site_scripts()` et les templates
   `dev/build_site.R` et `dev/render_reports.R` sont retirés

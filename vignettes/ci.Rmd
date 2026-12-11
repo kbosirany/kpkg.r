@@ -66,9 +66,16 @@ runners, pour vérifier que le package marche ailleurs.
 | autre, `DESCRIPTION` et `Dockerfile` comme `dev` | celle de `dev` |
 | autre, `DESCRIPTION` ou `Dockerfile` changé | construite, à son tag |
 
-L'image doit contenir R et pandoc, et Quarto pour les rapports. Déclarer
-`ARG REMOTES_SHA` avant l'étape qui installe les remotes de `DESCRIPTION` :
-l'argument change avec leurs commits.
+Le `Dockerfile` s'écrit avec `use_kpkg_docker()`, ou
+`use_kpkg_docker(quarto = TRUE)` pour un package qui rend des livres ou
+des présentations. L'image contient R, pandoc, les dépendances de
+`DESCRIPTION` (avec `Suggests` et `Config/Needs`) et les packages des
+jobs : rcmdcheck, covr, xml2 et pkgdown. Les jobs dans l'image ne les
+installent donc pas : environ 50 s de moins par job (#20). Garder ces
+lignes en modifiant le fichier, par exemple pour ajouter des bibliothèques
+système ; sans elles, le job échoue sur un package absent. `r-image`
+reconstruit l'image quand `DESCRIPTION` change, et quand un commit d'un
+remote change (`ARG REMOTES_SHA`, avant l'installation des dépendances).
 
 ```yaml
 jobs:

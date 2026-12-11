@@ -1,0 +1,28 @@
+# Image of the CI of {{package}}, built by the workflow r-image of kpkg.r
+# (see vignette("ci", package = "kpkg.r")). The jobs that run in it do not
+# install the dependencies: keep the lines that install them below.
+FROM rocker/r-ver:latest
+
+# pandoc, for the vignettes and the README (rmarkdown)
+RUN /rocker_scripts/install_pandoc.sh
+
+{{quarto}}
+
+RUN R -q -e "install.packages('pak')"
+
+WORKDIR /opt/{{package}}
+
+# r-image passes the hash of the commits of the remotes of DESCRIPTION: a
+# new commit installs the dependencies again
+ARG REMOTES_SHA
+
+# Copy only the file needed for the dependencies (see .dockerignore)
+COPY DESCRIPTION ./
+
+# The dependencies, with Suggests and Config/Needs (e.g. website for pkgdown)
+RUN R -q -e "Sys.setenv(PAK_VERBOSE = 'true'); \
+    pak::local_install_dev_deps(dependencies = TRUE)"
+
+# Packages of the CI jobs (not in DESCRIPTION): rcmdcheck (check), covr and
+# xml2 (coverage, xml2 is needed by covr::to_cobertura()), pkgdown (site)
+RUN R -q -e "pak::pkg_install(c('rcmdcheck', 'covr', 'xml2', 'pkgdown'))"

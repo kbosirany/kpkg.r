@@ -69,6 +69,45 @@ test_that("existing files are kept unless overwrite = TRUE", {
   expect_match(read_file(target)[1], "^# Template kpkg.r")
 })
 
+test_that("use_kpkg_docker() installs the dependencies, Quarto on demand", {
+  path <- local_pkg()
+  suppressMessages(files <- use_kpkg_docker())
+  expect_length(files, 2)
+  docker <- read_file(file.path(path, "Dockerfile"))
+  # The lines the CI jobs rely on: without them, a job in the image fails
+  expect_true("COPY DESCRIPTION ./" %in% docker)
+  expect_true(any(grepl("pak::local_install_dev_deps(", docker, fixed = TRUE)))
+  expect_true(any(grepl("'rcmdcheck', 'covr', 'xml2', 'pkgdown'", docker,
+                        fixed = TRUE)))
+  expect_false(any(grepl("quarto", docker, ignore.case = TRUE)))
+  expect_false(any(grepl("{{", docker, fixed = TRUE)))
+  expect_true("!DESCRIPTION" %in% read_file(file.path(path, ".dockerignore")))
+  expect_true(
+    "^Dockerfile$" %in% read_file(file.path(path, ".Rbuildignore"))
+  )
+
+  suppressMessages(use_kpkg_docker(quarto = TRUE, overwrite = TRUE))
+  docker <- read_file(file.path(path, "Dockerfile"))
+  # One line `ARG QUARTO_VERSION=<version>`: r-check reads it (#11)
+  expect_equal(sum(grepl("^ARG QUARTO_VERSION=[0-9.]+$", docker)), 1)
+  expect_true(any(grepl("install_quarto.sh", docker, fixed = TRUE)))
+})
+
+test_that("the Dockerfile of kpkg.r is the one of use_kpkg_docker()", {
+  # The CI of kpkg.r builds it (test-image): it tests the template. Only in
+  # the source tree, the Dockerfile is not in the built package
+  # Absolute: local_pkg() changes the working directory
+  own <- normalizePath(test_path("..", "..", "Dockerfile"), mustWork = FALSE)
+  skip_if_not(file.exists(own), "no Dockerfile of kpkg.r")
+  path <- local_pkg()
+  suppressMessages(use_kpkg_docker())
+  written <- read_file(file.path(path, "Dockerfile"))
+  pkg_name <- read.dcf(file.path(path, "DESCRIPTION"), "Package")[1, 1]
+  written <- gsub(pkg_name, "kpkg.r", written, fixed = TRUE)
+  # Without the header, which gives the version of kpkg.r
+  expect_equal(read_file(own)[-1], written[-1])
+})
+
 test_that("use_kpkg_pkgdown() derives the site URL from DESCRIPTION", {
   path <- local_pkg(
     fields = list(URL = "https://github.com/KBosirany/testpkg")

@@ -1,5 +1,14 @@
 # kpkg.r (development version)
 
+* Cassant : dans l'image du package (entrée `image`), `r-check`,
+  `r-coverage` et `r-pkgdown` n'installent plus les dépendances : l'image
+  les contient, avec rcmdcheck, covr, xml2 et pkgdown (#20). Environ 50 s
+  de moins par job. Une image construite sans elles doit ajouter ces
+  lignes avant de passer à cette version : voir `use_kpkg_docker()`.
+* `use_kpkg_docker()` écrit le `Dockerfile` de l'image de la CI et son
+  `.dockerignore` ; `quarto = TRUE` y ajoute Quarto. kpkg.r construit sa
+  propre image avec, et y lance son `R CMD check` (`test-image`).
+
 * `r-pkgdown` a une entrée `rendered` (`false` par défaut) : les livres et
   présentations rendus avant, en parallèle, par des jobs du workflow
   appelant (artefacts `render-*`, par exemple `quarto-render` de

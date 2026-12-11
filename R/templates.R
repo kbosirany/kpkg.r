@@ -15,6 +15,8 @@
 kpkg_templates <- function() {
   data.frame(
     template = c(
+      "docker/Dockerfile",
+      "docker/dockerignore",
       "github/R-CMD-check.yaml",
       "github/pkgdown.yaml",
       "github/test-coverage.yaml",
@@ -23,6 +25,8 @@ kpkg_templates <- function() {
       "project/lintr"
     ),
     target = c(
+      "Dockerfile",
+      ".dockerignore",
       ".github/workflows/R-CMD-check.yaml",
       ".github/workflows/pkgdown.yaml",
       ".github/workflows/test-coverage.yaml",
@@ -31,6 +35,8 @@ kpkg_templates <- function() {
       ".lintr"
     ),
     fun = c(
+      "use_kpkg_docker",
+      "use_kpkg_docker",
       "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
@@ -94,6 +100,55 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
       overwrite = overwrite
     )
   }, character(1))
+  invisible(written[!is.na(written)])
+}
+
+#' Add the Dockerfile of the CI image
+#'
+#' Writes a `Dockerfile` and its `.dockerignore`: the image of the CI,
+#' built by the reusable workflow `r-image` of kpkg.r and given to
+#' `r-check`, `r-coverage` and `r-pkgdown` (see `vignette("ci")`). The image
+#' holds R, pandoc, the dependencies of `DESCRIPTION` (with `Suggests` and
+#' `Config/Needs`) and the packages of the CI jobs (rcmdcheck, covr, xml2,
+#' pkgdown): the jobs that run in it do not install them again. Keep these
+#' lines when editing the file, e.g. to add system libraries.
+#'
+#' @param quarto Whether to install the Quarto CLI, for a package that
+#'   renders books or presentations. The jobs on macOS and Windows install
+#'   the same version, read from `ARG QUARTO_VERSION`.
+#' @inheritParams use_kpkg_github
+#' @return The paths of the files written, invisibly.
+#' @export
+#' @examples
+#' \dontrun{
+#' use_kpkg_docker()
+#' # A package with Quarto books
+#' use_kpkg_docker(quarto = TRUE)
+#' }
+use_kpkg_docker <- function(quarto = FALSE, overwrite = FALSE) {
+  package <- desc::desc_get_field("Package", file = usethis::proj_get())
+
+  # The Quarto block is a template of its own, inserted at `{{quarto}}`:
+  # without Quarto, the placeholder drops its line
+  quarto_block <- NULL
+  if (quarto) {
+    quarto_file <- fs::path_package("kpkg.r", "templates", "docker", "quarto")
+    quarto_block <- paste(
+      readLines(quarto_file, encoding = "UTF-8", warn = FALSE),
+      collapse = "\n"
+    )
+  }
+
+  usethis::use_build_ignore(c("Dockerfile", ".dockerignore"))
+  written <- c(
+    copy_template(
+      "docker/Dockerfile", "Dockerfile",
+      data = list(package = package, quarto = quarto_block),
+      overwrite = overwrite
+    ),
+    copy_template("docker/dockerignore", ".dockerignore",
+                  overwrite = overwrite)
+  )
   invisible(written[!is.na(written)])
 }
 

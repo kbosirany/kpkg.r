@@ -117,7 +117,9 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 3.  Facultatif, **Settings** \> **Rules** \> **Rulesets** \> **New
     ruleset** \> **New branch ruleset** sur `main` (et `dev`) : *Require
     a pull request before merging* et *Require status checks to pass*
-    (ajouter les jobs `R-CMD-check`, ou `CI` avec un `Dockerfile`).
+    (ajouter les jobs `R-CMD-check`, ou `CI` avec un `Dockerfile` ; pas
+    ceux de `R-CMD-check-os`, qui ne tournent pas sur les pull requests
+    : ils bloqueraient la fusion).
 4.  Sur la page d’accueil du dépôt, roue dentée de **About** : cocher
     **Use your GitHub Pages website** pour afficher l’adresse du site.
 5.  Couverture de tests (badge Codecov) : se connecter à

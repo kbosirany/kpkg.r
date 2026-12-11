@@ -83,8 +83,10 @@ package. By default, when the package has a <code>Dockerfile</code>.</p></dd>
     <div class="section level2">
     <h2 id="d-tails">Détails<a class="anchor" aria-label="anchor" href="#d-tails"></a></h2>
 
-<ul><li><p><code>R-CMD-check</code>: <code>R CMD check</code> with R release on macOS, Windows and
-Ubuntu, on pushes to <code>main</code> and <code>dev</code> and on pull requests.</p></li>
+<ul><li><p><code>R-CMD-check</code>: <code>R CMD check</code> with R release on Ubuntu, on pushes to
+<code>main</code> and <code>dev</code> and on pull requests. With it, <code>R-CMD-check-os</code>: the
+same on macOS and Windows, on pushes to <code>main</code> and <code>dev</code> only (or by
+hand), whose minutes cost more for rare failures (#39).</p></li>
 <li><p><code>pkgdown</code>: builds the pkgdown site and deploys it on the <code>gh-pages</code>
 branch, the site of <code>main</code> at the root and the site of <code>dev</code> in <code>/dev</code>.
 It runs <code>dev/build_site.R</code> when the package has it, for example to
@@ -95,10 +97,11 @@ writes the site in the folder <code>KPKG_DEST</code>. Else <code><a href="https:
 </ul><p>With <code>image = TRUE</code>, these jobs go into one workflow, <code>CI</code>, as a pipeline
 of GitLab: its job <code>image</code> builds the image of the <code>Dockerfile</code> of the
 package once with the reusable workflow <code>r-image</code>, then the jobs run in
-it (for <code>check</code>, Ubuntu only): the image holds the dependencies, see
-<code><a href="use_kpkg_docker.html">use_kpkg_docker()</a></code>. One workflow, so that the image is built once by
-push (#32). The workflows written before from the other templates of
-kpkg.r are removed, and the other way round.</p>
+it: the image holds the dependencies, see <code><a href="use_kpkg_docker.html">use_kpkg_docker()</a></code>. One
+workflow, so that the image is built once by push (#32). The workflows
+written before from the other templates of kpkg.r are removed, and the
+other way round. <code>R-CMD-check-os</code> stays apart: it does not use the
+image.</p>
     </div>
     <div class="section level2">
     <h2 id="voir-galement">Voir également<a class="anchor" aria-label="anchor" href="#voir-galement"></a></h2>

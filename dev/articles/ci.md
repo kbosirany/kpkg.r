@@ -32,7 +32,18 @@ dans le package :
 jobs:
   check:
     uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0
+    with:
+      os: '["ubuntu-latest"]'
 ```
+
+Ubuntu tourne à chaque push et pull request. macOS et Windows ont leur
+propre workflow, `R-CMD-check-os` (même appel, avec
+`os: '["macos-latest", "windows-latest"]'`), lancé seulement sur un push
+vers `main` ou `dev`, ou à la main (**Actions** \> **R-CMD-check-os** \>
+**Run workflow**) pour tester une branche (#39). Leurs minutes coûtent
+plus (macOS : dix fois Linux sur un dépôt privé) pour des échecs rares ;
+une pull request vers `main` porte le commit de `dev`, déjà testé. Le
+prix : une pull request vers `dev` n’y est pas testée avant sa fusion.
 
 `r-check` prend deux listes JSON : `os`, les systèmes testés avec R
 release (par défaut macOS, Windows, Ubuntu), et `r`, les autres versions
@@ -82,7 +93,8 @@ aient la même. `use_kpkg_docker(quarto = TRUE, overwrite = TRUE)` passe
 à la dernière version. Ensuite, `use_kpkg_github(overwrite = TRUE)`
 écrit le workflow `CI` (par défaut dès que le package a un
 `Dockerfile`), et retire les workflows `R-CMD-check`, `pkgdown` et
-`test-coverage` écrits avant par kpkg.r.
+`test-coverage` écrits avant par kpkg.r ; `R-CMD-check-os` reste à part,
+il n’utilise pas l’image.
 [`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md)
 met le badge du README sur `CI`.
 
@@ -188,5 +200,5 @@ kpkg.r se testent sur kpkg.r lui-même : son workflow `CI`, écrit comme
 le modèle pour un package avec `Dockerfile`, les appelle au même commit
 (`uses: ./.github/workflows/...`), et `lint` les vérifie avec
 actionlint. `CI` construit l’image du `Dockerfile` de kpkg.r et y lance
-le check Ubuntu et le site ; macOS et Windows restent sur les runners,
-pour tester le cas d’un package sans `Dockerfile`.
+le check Ubuntu et le site ; `R-CMD-check-os` lance macOS et Windows sur
+les runners, ce qui teste le cas d’un package sans `Dockerfile`.

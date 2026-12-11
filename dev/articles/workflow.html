@@ -232,7 +232,9 @@ commits</strong> coché.</li>
 <code>dev</code>) : <em>Require a pull request before merging</em> et
 <em>Require status checks to pass</em> (ajouter les jobs
 <code>R-CMD-check</code>, ou <code>CI</code> avec un
-<code>Dockerfile</code>).</li>
+<code>Dockerfile</code> ; pas ceux de <code>R-CMD-check-os</code>, qui
+ne tournent pas sur les pull requests : ils bloqueraient la
+fusion).</li>
 <li>Sur la page d’accueil du dépôt, roue dentée de
 <strong>About</strong> : cocher <strong>Use your GitHub Pages
 website</strong> pour afficher l’adresse du site.</li>

@@ -115,7 +115,19 @@ référence.</p>
 :</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0</span></span></code></pre></div>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">      </span><span class="fu">os</span><span class="kw">:</span><span class="at"> </span><span class="st">'["ubuntu-latest"]'</span></span></code></pre></div>
+<p>Ubuntu tourne à chaque push et pull request. macOS et Windows ont
+leur propre workflow, <code>R-CMD-check-os</code> (même appel, avec
+<code>os: '["macos-latest", "windows-latest"]'</code>), lancé seulement
+sur un push vers <code>main</code> ou <code>dev</code>, ou à la main
+(<strong>Actions</strong> &gt; <strong>R-CMD-check-os</strong> &gt;
+<strong>Run workflow</strong>) pour tester une branche (#39). Leurs
+minutes coûtent plus (macOS : dix fois Linux sur un dépôt privé) pour
+des échecs rares ; une pull request vers <code>main</code> porte le
+commit de <code>dev</code>, déjà testé. Le prix : une pull request vers
+<code>dev</code> n’y est pas testée avant sa fusion.</p>
 <p><code>r-check</code> prend deux listes JSON : <code>os</code>, les
 systèmes testés avec R release (par défaut macOS, Windows, Ubuntu), et
 <code>r</code>, les autres versions de R testées sur Ubuntu (par défaut
@@ -197,7 +209,8 @@ dernière version. Ensuite,
 <code>CI</code> (par défaut dès que le package a un
 <code>Dockerfile</code>), et retire les workflows
 <code>R-CMD-check</code>, <code>pkgdown</code> et
-<code>test-coverage</code> écrits avant par kpkg.r.
+<code>test-coverage</code> écrits avant par kpkg.r ;
+<code>R-CMD-check-os</code> reste à part, il n’utilise pas l’image.
 <code><a href="../reference/use_kpkg_readme.html">use_kpkg_badges()</a></code> met le badge du README sur
 <code>CI</code>.</p>
 <p>L’image contient R, pandoc, les dépendances de
@@ -310,8 +323,8 @@ workflows de kpkg.r se testent sur kpkg.r lui-même : son workflow
 (<code>uses: ./.github/workflows/...</code>), et <code>lint</code> les
 vérifie avec actionlint. <code>CI</code> construit l’image du
 <code>Dockerfile</code> de kpkg.r et y lance le check Ubuntu et le site
-; macOS et Windows restent sur les runners, pour tester le cas d’un
-package sans <code>Dockerfile</code>.</p>
+; <code>R-CMD-check-os</code> lance macOS et Windows sur les runners, ce
+qui teste le cas d’un package sans <code>Dockerfile</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table des matières"><h2>Sur cette page</h2>
     </nav></aside>

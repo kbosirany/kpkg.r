@@ -37,8 +37,10 @@ The paths of the files written, invisibly.
 
 ## Détails
 
-- `R-CMD-check`: `R CMD check` with R release on macOS, Windows and
-  Ubuntu, on pushes to `main` and `dev` and on pull requests.
+- `R-CMD-check`: `R CMD check` with R release on Ubuntu, on pushes to
+  `main` and `dev` and on pull requests. With it, `R-CMD-check-os`: the
+  same on macOS and Windows, on pushes to `main` and `dev` only (or by
+  hand), whose minutes cost more for rare failures (#39).
 
 - `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
   branch, the site of `main` at the root and the site of `dev` in
@@ -54,12 +56,12 @@ The paths of the files written, invisibly.
 With `image = TRUE`, these jobs go into one workflow, `CI`, as a
 pipeline of GitLab: its job `image` builds the image of the `Dockerfile`
 of the package once with the reusable workflow `r-image`, then the jobs
-run in it (for `check`, Ubuntu only): the image holds the dependencies,
-see
+run in it: the image holds the dependencies, see
 [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md).
 One workflow, so that the image is built once by push (#32). The
 workflows written before from the other templates of kpkg.r are removed,
-and the other way round.
+and the other way round. `R-CMD-check-os` stays apart: it does not use
+the image.
 
 ## Voir également
 

@@ -32,6 +32,7 @@ Labels : ceux de GitHub par défaut.
 
 - 2026-12-05 (#10) : la CI n’est plus copiée, elle est appelée à une
   version fixée dans `ci_versions` (`R/templates.R`).
+
 - 2026-12-11 (#17, remplace le dépôt dédié `kbosirany/kworkflows` du
   2026-12-05) : trop de dépôts. Les workflows réutilisables GitHub sont
   dans `.github/workflows/` de kpkg.r, appelés au tag de kpkg.r ;
@@ -39,22 +40,27 @@ Labels : ceux de GitHub par défaut.
   le vérifie sur une version publiée). kpkg.r les teste sur lui-même au
   même commit (`uses: ./...`). Compromis accepté : un seul numéro de
   version pour les fonctions R et la CI.
+
 - 2026-12-11 (#24, suite de \#17) : kpkg.r ne garde que GitHub. La CI
   GitLab (composants de kci.inrae, `use_kpkg_gitlab()`) est dans
   `kpkg.r.inrae` ; `create_pkg(ci = "gitlab")` y renvoie. Les badges
   GitLab de
   [`use_kpkg_readme()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_readme.md)
   restent : ils ne sont pas de la CI.
+
 - 2026-12-11 (#24) : kpkg.r.inrae importe kpkg.r (depuis GitHub) et
   copie ses templates avec `copy_template(package = )`, exportée pour
   lui. Rejeté : une copie de la fonction dans kpkg.r.inrae (deux
   sources). Prix : un contrat de plus pour kpkg.r.
+
 - 2026-12-05 (#10) : plus de template `dev/build_site.R` ni
   `dev/render_reports.R` ; les fonctions sont dans `quarto.r`. Chaque
   package écrit son script ; sans script, la CI lance
   [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
+
 - 2026-12-05 (#9) : l’image de la CI GitHub est construite par `r-image`
   (comme `r-image` de kpkg.r.inrae).
+
 - 2026-12-11 (#20, remplace la pause du `Dockerfile` de \#9 et « pas
   maintenant » de \#20) :
   [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_docker.md)
@@ -63,6 +69,7 @@ Labels : ceux de GitHub par défaut.
   `install_deps`, à la différence de GitLab). Quarto seulement sur
   demande : tous les packages n’en ont pas besoin. Le devcontainer reste
   en pause (PR \#11).
+
 - 2026-12-11 (#32) : avec un `Dockerfile`, un seul workflow `CI` par
   package (comme un pipeline GitLab, sur le modèle d’OptirrigPTGE) :
   `image` puis les jobs qui l’attendent. `r-image` ne construit que si
@@ -71,11 +78,22 @@ Labels : ceux de GitHub par défaut.
   reprend l’image). Rejeté : trois workflows avec un hash ou un meneur
   (`concurrency` annule le job en attente). Prix : une nouvelle image de
   base ne reconstruit qu’à la main (`workflow_dispatch`).
+
 - 2026-12-11 (#39) : macOS et Windows dans leur propre workflow,
   `R-CMD-check-os`, sur push vers `main`/`dev` et à la main ; `CI` et
   `R-CMD-check` ne testent qu’Ubuntu. Même règle avec ou sans
   `Dockerfile`. Rejeté : deux jobs dans `CI` (mêmes déclencheurs). Prix
   : une PR vers `dev` n’est pas testée sur ces systèmes avant sa fusion.
+
+- 2026-12-11 (#23) : `r-image-cleanup` est un script `gh api`, pas
+  `snok/container-retention-policy` : avec le `GITHUB_TOKEN`, ses
+  filtres de tags (`!main`) ne marchent pas, il faudrait un token
+  personnel en secret dans chaque package.
+
+- 2026-12-11 (#43, remplace l’entrée `r` de \#6 et \#18) : `r-check` ne
+  teste que R release. Rejeté : garder l’option d’autres versions de R
+  (aucun appelant, aucun package sur CRAN). Prix : un package qui en a
+  besoin écrit son propre job.
 
 ## Contrat avec la CI partagée
 

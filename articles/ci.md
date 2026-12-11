@@ -31,7 +31,7 @@ dans le package :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
     with:
       os: '["ubuntu-latest"]'
 ```
@@ -45,19 +45,20 @@ plus (macOS : dix fois Linux sur un dépôt privé) pour des échecs rares ;
 une pull request vers `main` porte le commit de `dev`, déjà testé. Le
 prix : une pull request vers `dev` n’y est pas testée avant sa fusion.
 
-`r-check` prend deux listes JSON : `os`, les systèmes testés avec R
-release (par défaut macOS, Windows, Ubuntu), et `r`, les autres versions
-de R testées sur Ubuntu (par défaut aucune). Une liste vide saute ses
-jobs. Par exemple Linux et Windows seulement, plus R oldrel-1 :
+`r-check` ne teste que R release (#43). Son entrée `os` est la liste
+JSON des systèmes (par défaut macOS, Windows, Ubuntu) ; une liste vide
+saute le job. Par exemple Linux et Windows seulement :
 
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
-      r: '["oldrel-1"]'
 ```
+
+Les autres versions de R (devel, oldrel-1) servent surtout à un package
+publié sur CRAN : il écrit son propre job.
 
 ## Un package avec son image
 
@@ -111,18 +112,18 @@ commit d’un remote réinstalle les dépendances.
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.6.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.7.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0
     with:
       image: ${{ needs.image.outputs.image }}
   pkgdown:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.6.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.7.0
     with:
       image: ${{ needs.image.outputs.image }}
     permissions:
@@ -142,6 +143,23 @@ ARG QUARTO_VERSION=1.11.9
 La valeur doit être un numéro de version, sur une ligne. Un `Dockerfile`
 ailleurs qu’à la racine se donne par l’entrée `dockerfile` de `r-check`,
 `r-coverage` et `r-image`.
+
+### Nettoyer ghcr.io
+
+ghcr.io n’a pas de politique de nettoyage, à la différence du registre
+de GitLab : les images des branches supprimées restent. Avec l’image,
+[`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md)
+écrit aussi le workflow `image-cleanup`, qui appelle `r-image-cleanup`
+chaque lundi (ou à la main) (#23). Pour l’image et son cache, il garde
+les tags `main`, `dev` (entrée `keep`) et ceux des branches qui existent
+encore, avec les versions qu’ils référencent (image et attestation d’un
+index : les supprimer le casserait) ; il supprime les autres versions de
+plus de 24 h (entrée `min-age`). `dry-run: true` liste sans supprimer.
+Le dépôt doit avoir le rôle *Admin* sur les packages (**Package
+settings** \> **Manage Actions access**), ce qui est le cas quand
+`r-image` les a créés. Supprimer les branches fusionnées (**Settings**
+\> **General** \> *Automatically delete head branches*) laisse le
+nettoyage supprimer leurs images.
 
 ## Le site : `dev/build_site.R`
 
@@ -181,7 +199,7 @@ jobs:
     ...
   pkgdown:
     needs: render
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.6.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.7.0
     with:
       rendered: true
     permissions:

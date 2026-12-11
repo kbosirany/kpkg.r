@@ -11,7 +11,7 @@ of this version of kpkg.r (see vignette(&quot;ci&quot;)):"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -38,7 +38,7 @@ of this version of kpkg.r (see vignette(&quot;ci&quot;)):"></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Add the GitHub Actions workflows</h1>
-      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/main/R/templates.R" class="external-link"><code>R/templates.R</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.7.0/R/templates.R" class="external-link"><code>R/templates.R</code></a></small>
       <div class="d-none name"><code>use_kpkg_github.Rd</code></div>
     </div>
 
@@ -101,7 +101,8 @@ it: the image holds the dependencies, see <code><a href="use_kpkg_docker.html">u
 workflow, so that the image is built once by push (#32). The workflows
 written before from the other templates of kpkg.r are removed, and the
 other way round. <code>R-CMD-check-os</code> stays apart: it does not use the
-image.</p>
+image. With the image, <code>image-cleanup</code> deletes each week from ghcr.io
+the images of the deleted branches (#23).</p>
     </div>
     <div class="section level2">
     <h2 id="voir-galement">Voir également<a class="anchor" aria-label="anchor" href="#voir-galement"></a></h2>

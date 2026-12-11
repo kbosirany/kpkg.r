@@ -1,5 +1,23 @@
 # Changements
 
+## kpkg.r 0.7.0
+
+- Cassant : `r-check` ne teste que R release ; son entrée `r` et le job
+  des autres versions de R sur Ubuntu sont supprimés. Aucun modèle ne
+  s’en servait, et le job ignoré s’affichait dans chaque pull request
+  ([\#43](https://github.com/kbosirany/kpkg.r/issues/43)).
+- Nouveau workflow réutilisable `r-image-cleanup` : supprime de ghcr.io
+  les images des branches supprimées (et les versions sans tag laissées
+  par une reconstruction), en gardant `main`, `dev`, les branches
+  ouvertes et ce qu’elles référencent. Avec un `Dockerfile`,
+  [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md)
+  écrit `image-cleanup`, qui l’appelle chaque semaine
+  ([\#23](https://github.com/kbosirany/kpkg.r/issues/23)).
+- `r-check` et `r-coverage` installent Quarto depuis son archive sur les
+  runners, plus avec l’installeur de `quarto-actions/setup` : 3 s au
+  lieu de 62 s sur macOS, 10 s au lieu de 39 s sur Windows
+  ([\#22](https://github.com/kbosirany/kpkg.r/issues/22)).
+
 ## kpkg.r 0.6.0
 
 - Cassant pour un package avec `Dockerfile` :

@@ -28,11 +28,12 @@ kpkg_templates()
 #> 3              github/CI.yaml             .github/workflows/CI.yaml
 #> 4     github/R-CMD-check.yaml    .github/workflows/R-CMD-check.yaml
 #> 5  github/R-CMD-check-os.yaml .github/workflows/R-CMD-check-os.yaml
-#> 6         github/pkgdown.yaml        .github/workflows/pkgdown.yaml
-#> 7   github/test-coverage.yaml  .github/workflows/test-coverage.yaml
-#> 8        project/_pkgdown.yml                          _pkgdown.yml
-#> 9          project/README.Rmd                            README.Rmd
-#> 10              project/lintr                                .lintr
+#> 6   github/image-cleanup.yaml  .github/workflows/image-cleanup.yaml
+#> 7         github/pkgdown.yaml        .github/workflows/pkgdown.yaml
+#> 8   github/test-coverage.yaml  .github/workflows/test-coverage.yaml
+#> 9        project/_pkgdown.yml                          _pkgdown.yml
+#> 10         project/README.Rmd                            README.Rmd
+#> 11              project/lintr                                .lintr
 #>                 fun
 #> 1   use_kpkg_docker
 #> 2   use_kpkg_docker
@@ -41,7 +42,8 @@ kpkg_templates()
 #> 5   use_kpkg_github
 #> 6   use_kpkg_github
 #> 7   use_kpkg_github
-#> 8  use_kpkg_pkgdown
-#> 9   use_kpkg_readme
-#> 10   use_kpkg_lintr
+#> 8   use_kpkg_github
+#> 9  use_kpkg_pkgdown
+#> 10  use_kpkg_readme
+#> 11   use_kpkg_lintr
 ```

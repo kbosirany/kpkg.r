@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -59,7 +59,7 @@
       <h1>Intégration continue GitHub</h1>
             
       
-      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/main/vignettes/ci.Rmd" class="external-link"><code>vignettes/ci.Rmd</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.7.0/vignettes/ci.Rmd" class="external-link"><code>vignettes/ci.Rmd</code></a></small>
       <div class="d-none name"><code>ci.Rmd</code></div>
     </div>
 
@@ -114,7 +114,7 @@ référence.</p>
 :</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0</span></span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">      </span><span class="fu">os</span><span class="kw">:</span><span class="at"> </span><span class="st">'["ubuntu-latest"]'</span></span></code></pre></div>
 <p>Ubuntu tourne à chaque push et pull request. macOS et Windows ont
@@ -127,17 +127,17 @@ minutes coûtent plus (macOS : dix fois Linux sur un dépôt privé) pour
 des échecs rares ; une pull request vers <code>main</code> porte le
 commit de <code>dev</code>, déjà testé. Le prix : une pull request vers
 <code>dev</code> n’y est pas testée avant sa fusion.</p>
-<p><code>r-check</code> prend deux listes JSON : <code>os</code>, les
-systèmes testés avec R release (par défaut macOS, Windows, Ubuntu), et
-<code>r</code>, les autres versions de R testées sur Ubuntu (par défaut
-aucune). Une liste vide saute ses jobs. Par exemple Linux et Windows
-seulement, plus R oldrel-1 :</p>
+<p><code>r-check</code> ne teste que R release (#43). Son entrée
+<code>os</code> est la liste JSON des systèmes (par défaut macOS,
+Windows, Ubuntu) ; une liste vide saute le job. Par exemple Linux et
+Windows seulement :</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0</span></span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="at">      </span><span class="fu">os</span><span class="kw">:</span><span class="at"> </span><span class="st">'["ubuntu-latest", "windows-latest"]'</span></span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="at">      </span><span class="fu">r</span><span class="kw">:</span><span class="at"> </span><span class="st">'["oldrel-1"]'</span></span></code></pre></div>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="at">      </span><span class="fu">os</span><span class="kw">:</span><span class="at"> </span><span class="st">'["ubuntu-latest", "windows-latest"]'</span></span></code></pre></div>
+<p>Les autres versions de R (devel, oldrel-1) servent surtout à un
+package publié sur CRAN : il écrit son propre job.</p>
 </div>
 <div class="section level2">
 <h2 id="un-package-avec-son-image">Un package avec son image<a class="anchor" aria-label="anchor" href="#un-package-avec-son-image"></a>
@@ -224,18 +224,18 @@ construit l’image, il lui passe le hash des commits des remotes
 un nouveau commit d’un remote réinstalle les dépendances.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.6.0</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.7.0</span></span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> read</span></span>
 <span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="at">      </span><span class="fu">packages</span><span class="kw">:</span><span class="at"> write</span></span>
 <span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
 <span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.6.0</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.7.0</span></span>
 <span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
 <span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
 <span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
 <span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
-<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.6.0</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.7.0</span></span>
 <span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
 <span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
 <span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
@@ -251,6 +251,26 @@ un nouveau commit d’un remote réinstalle les dépendances.</p>
 <code>Dockerfile</code> ailleurs qu’à la racine se donne par l’entrée
 <code>dockerfile</code> de <code>r-check</code>, <code>r-coverage</code>
 et <code>r-image</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="nettoyer-ghcr-io">Nettoyer ghcr.io<a class="anchor" aria-label="anchor" href="#nettoyer-ghcr-io"></a>
+</h3>
+<p>ghcr.io n’a pas de politique de nettoyage, à la différence du
+registre de GitLab : les images des branches supprimées restent. Avec
+l’image, <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit aussi le workflow
+<code>image-cleanup</code>, qui appelle <code>r-image-cleanup</code>
+chaque lundi (ou à la main) (#23). Pour l’image et son cache, il garde
+les tags <code>main</code>, <code>dev</code> (entrée <code>keep</code>)
+et ceux des branches qui existent encore, avec les versions qu’ils
+référencent (image et attestation d’un index : les supprimer le
+casserait) ; il supprime les autres versions de plus de 24 h (entrée
+<code>min-age</code>). <code>dry-run: true</code> liste sans supprimer.
+Le dépôt doit avoir le rôle <em>Admin</em> sur les packages
+(<strong>Package settings</strong> &gt; <strong>Manage Actions
+access</strong>), ce qui est le cas quand <code>r-image</code> les a
+créés. Supprimer les branches fusionnées (<strong>Settings</strong> &gt;
+<strong>General</strong> &gt; <em>Automatically delete head
+branches</em>) laisse le nettoyage supprimer leurs images.</p>
 </div>
 </div>
 <div class="section level2">
@@ -301,7 +321,7 @@ la barre de navigation.</li>
 <span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="at">    ...</span></span>
 <span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
 <span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> render</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.6.0</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.7.0</span></span>
 <span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
 <span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="at">      </span><span class="fu">rendered</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
 <span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>

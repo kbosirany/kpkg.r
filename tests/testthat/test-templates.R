@@ -28,29 +28,38 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
   expect_true("^\\.github$" %in% read_file(file.path(path, ".Rbuildignore")))
 })
 
-test_that("the site scripts are added by the CI and pkgdown functions", {
+test_that("the CI templates call kpkg.r and kci.inrae, pinned", {
   path <- local_pkg()
-  scripts <- file.path(path, "dev", c("build_site.R", "render_reports.R"))
-
-  suppressMessages(use_kpkg_gitlab())
-  expect_true(all(file.exists(scripts)))
-  expect_match(read_file(scripts[1])[1], "^# Template kpkg.r")
-  expect_true("^dev$" %in% read_file(file.path(path, ".Rbuildignore")))
-
-  # a script that exists is kept
-  writeLines("custom", scripts[1])
   suppressMessages(use_kpkg_github())
-  expect_equal(read_file(scripts[1]), "custom")
+  suppressMessages(use_kpkg_gitlab())
+  for (w in c("R-CMD-check", "pkgdown", "test-coverage")) {
+    workflow <- read_file(
+      file.path(path, ".github", "workflows", paste0(w, ".yaml"))
+    )
+    expect_true(
+      any(grepl(
+        paste0("uses: kbosirany/kpkg.r/.*@", ci_versions[["kpkg"]]),
+        workflow
+      )),
+      label = w
+    )
+  }
+  gitlab <- read_file(file.path(path, ".gitlab-ci.yml"))
+  components <- grep("component:", gitlab, value = TRUE)
+  expect_length(components, 4)
+  expect_true(all(endsWith(components, paste0("@", ci_versions[["kci"]]))))
+  expect_false(any(grepl("{{", c(workflow, gitlab), fixed = TRUE)))
 
-  suppressMessages(use_kpkg_site_scripts(overwrite = TRUE))
-  expect_match(read_file(scripts[1])[1], "^# Template kpkg.r")
+  # the site scripts are no longer written
+  expect_false(dir.exists(file.path(path, "dev")))
 })
 
-test_that("the CI runs dev/build_site.R", {
-  for (template in c("github/pkgdown.yaml", "gitlab/gitlab-ci.yml")) {
-    src <- system.file("templates", template, package = "kpkg.r")
-    expect_true(any(grepl("dev/build_site.R", read_file(src), fixed = TRUE)))
-  }
+test_that("a released kpkg.r calls the workflows at its own tag", {
+  # In development (x.y.z.9000), ci_versions holds the tag of the next
+  # release: it can only be checked once the version is set for it.
+  version <- packageVersion("kpkg.r")
+  skip_if(length(unlist(version)) > 3, "development version")
+  expect_equal(ci_versions[["kpkg"]], paste0("v", version))
 })
 
 test_that("existing files are kept unless overwrite = TRUE", {
@@ -103,39 +112,4 @@ test_that("github_pages_url() handles missing URLs", {
     file.path(path, "DESCRIPTION")
   )
   expect_equal(github_pages_url(path), "https://a.github.io/x/")
-})
-
-test_that("report_packages() finds the packages used by the reports", {
-  env <- new.env()
-  sys.source(
-    system.file("templates/project/render_reports.R", package = "kpkg.r"),
-    envir = env
-  )
-  dir <- withr::local_tempdir()
-  withr::local_dir(dir)
-  writeLines(
-    c("Package: x", "Imports: pkgnotinstalledA", "Suggests: pkgnotinstalledB"),
-    "DESCRIPTION"
-  )
-  dir.create("reports/book", recursive = TRUE)
-  writeLines(
-    c(
-      "A text with prose::notcode and library(proseonly).", "",
-      "```{r}", "library(pkgnotinstalledC)", "pkgnotinstalledD::f()",
-      "# library(pkgnotinstalledcomment)", "library(pkgnotinstalledA)", "```",
-      "", "```{ojs}", "library(pkgnotinstalledojs)", "```", "",
-      "```{r, echo = FALSE}",
-      "requireNamespace(\"pkgnotinstalledE\", quietly = TRUE)", "```"
-    ),
-    "reports/book/index.qmd"
-  )
-  writeLines("pkgnotinstalledF::g()", "reports/book/helper.R")
-  expect_equal(
-    env$report_packages("reports"),
-    paste0("pkgnotinstalled", c("C", "D", "E", "F"))
-  )
-
-  # outside the CI, the missing packages are only reported
-  withr::local_envvar(CI = "false")
-  expect_warning(env$install_report_packages("reports"), "not installed")
 })

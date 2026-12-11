@@ -1,115 +1,27 @@
-# GitLab CI equivalent of the GitHub workflows R-CMD-check.yaml and
-# pkgdown.yaml.
+# GitLab CI of the package: the components of kci.inrae (forge INRAE), see
+# https://forge.inrae.fr/kevin.orlando/kci.inrae. Their version is the tag
+# after `@`.
 #
-# - check: R CMD check with the released and the development version of R,
-#   on every branch and tag.
-# - coverage: test coverage with covr (coverage badge of the README).
-# - pages: pkgdown site with GitLab Pages. GitLab Pages only keeps the last
-#   deployment, so the job builds both branches every time: main at the root
-#   of the site and dev in /dev (same layout as on GitHub Pages).
+# - check: R CMD check with the released version of R;
+# - check-devel: the same with R-devel, on main and dev, without blocking;
+# - coverage: test coverage with covr (coverage badge of the README);
+# - pages: pkgdown site with GitLab Pages, main at the root and dev in /dev.
+#   It runs dev/build_site.R when the package has it (folder of the site:
+#   KPKG_DEST), else pkgdown::build_site().
+#
+# The reports and presentations are rendered by the component quarto-render
+# of quarto.r: https://forge.inrae.fr/umr-g-eau/quarto.r
 
-stages:
-  - check
-  - deploy
+include:
+  - component: $CI_SERVER_FQDN/kevin.orlando/kci.inrae/r-check@{{kci}}
+  - component: $CI_SERVER_FQDN/kevin.orlando/kci.inrae/r-check@{{kci}}
+    inputs:
+      job_name: check-devel
+      image: rocker/r-ver:devel
+  - component: $CI_SERVER_FQDN/kevin.orlando/kci.inrae/r-coverage@{{kci}}
+  - component: $CI_SERVER_FQDN/kevin.orlando/kci.inrae/r-pkgdown@{{kci}}
 
-variables:
-  R_KEEP_PKG_SOURCE: "yes"
-  _R_CHECK_CRAN_INCOMING_: "false"
-  # pak installs the system requirements of the R packages (apt-get)
-  PKG_SYSREQS: "true"
-
-.r-setup:
-  image: rocker/r-ver:$R_VERSION
-  before_script:
-    - apt-get update -qq
-    - apt-get install -y -qq --no-install-recommends pandoc qpdf git
-        libcurl4-openssl-dev libssl-dev libxml2-dev pkg-config
-    - Rscript -e 'install.packages("pak")'
-
-check:
-  extends: .r-setup
-  stage: check
-  parallel:
-    matrix:
-      - R_VERSION: ["latest", "devel"]
-  script:
-    - Rscript -e 'pak::local_install_dev_deps(dependencies = TRUE)'
-    - Rscript -e 'pak::pkg_install("rcmdcheck")'
-    - |
-      Rscript -e 'rcmdcheck::rcmdcheck(
-        args = c("--no-manual", "--as-cran"),
-        build_args = "--no-manual",
-        error_on = "warning",
-        check_dir = "check"
-      )'
-  artifacts:
-    when: always
-    paths:
-      - check
-    expire_in: 1 week
-
-# Test coverage with covr. GitLab reads the percentage in the log (`coverage`
-# regex) for the badge of the README, and the cobertura report for the
-# coverage of the merge requests.
-coverage:
-  extends: .r-setup
-  stage: check
-  variables:
-    R_VERSION: "latest"
-  script:
-    - Rscript -e 'pak::local_install_dev_deps(dependencies = TRUE)'
-    # xml2 is needed by covr::to_cobertura()
-    - Rscript -e 'pak::pkg_install(c("covr", "xml2"))'
-    - |
-      Rscript -e '
-        cov <- covr::package_coverage()
-        print(cov)
-        covr::to_cobertura(cov, filename = "cobertura.xml")'
-  coverage: '/Coverage: \d+(?:\.\d+)?%/'
-  artifacts:
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: cobertura.xml
-
-pages:
-  extends: .r-setup
-  stage: deploy
-  variables:
-    R_VERSION: "latest"
-    GIT_DEPTH: "0"
+check-devel:
+  allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
-  script:
-    - Rscript -e 'pak::pkg_install(c("pkgdown", "quarto"))'
-    # Quarto CLI, to render the books of `reports/` (rocker images script)
-    - |
-      if ls reports/*/_quarto.yml > /dev/null 2>&1; then
-        /rocker_scripts/install_quarto.sh
-      fi
-    - git fetch --quiet origin main
-    - git fetch --quiet origin dev || echo "No dev branch"
-    - |
-      # $1: branch, $2: pkgdown mode ("release" or "devel")
-      build_branch() {
-        git worktree add --force "/tmp/src-$1" "origin/$1"
-        cd "/tmp/src-$1"
-        Rscript -e 'pak::local_install_dev_deps()'
-        # the reports may use the package of the branch
-        R CMD INSTALL .
-        # builds the site and renders the reports in it (dev/build_site.R of
-        # the pipeline, so that it also builds a branch that has no script)
-        PKGDOWN_DEV_MODE="$2" KPKG_DEST="/tmp/site-$1" \
-          Rscript "$CI_PROJECT_DIR/dev/build_site.R"
-        cd "$CI_PROJECT_DIR"
-      }
-      build_branch main release
-      cp -r /tmp/site-main public
-      if git rev-parse --verify --quiet origin/dev > /dev/null; then
-        build_branch dev devel
-        # In devel mode, pkgdown writes the site in <destination>/dev
-        cp -r /tmp/site-dev/dev public/dev
-      fi
-  artifacts:
-    paths:
-      - public

@@ -1,0 +1,32 @@
+# Self-test of the reusable workflow r-image: build the image of
+# .github/tests/Dockerfile, push it to ghcr.io, then run a job in it, as
+# r-check and r-coverage do. kpkg.r has no Dockerfile of its own.
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+name: test-image
+
+permissions: read-all
+
+jobs:
+  image:
+    uses: ./.github/workflows/r-image.yaml
+    with:
+      dockerfile: .github/tests/Dockerfile
+    permissions:
+      contents: read
+      packages: write
+
+  in-image:
+    needs: image
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.image.outputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: R of the image
+        run: Rscript -e 'cat(R.version.string, "\n")'

@@ -19,17 +19,19 @@ to the templates of the installed kpkg.r version.}
 The paths of the files written, invisibly.
 }
 \description{
-Copies the kpkg.r GitHub Actions workflows into \verb{.github/workflows/}:
+Writes into \verb{.github/workflows/} the workflows that call the reusable
+workflows of kpkg.r, in its own folder \verb{.github/workflows/}, at the tag
+of this version of kpkg.r (see \code{vignette("ci")}):
 }
 \details{
 \itemize{
-\item \code{R-CMD-check}: \verb{R CMD check} on macOS, Windows and Ubuntu (R devel,
-release and oldrel-1), on pushes to \code{main} and \code{dev} and on pull
-requests.
+\item \code{R-CMD-check}: \verb{R CMD check} with R release on macOS, Windows and
+Ubuntu, on pushes to \code{main} and \code{dev} and on pull requests.
 \item \code{pkgdown}: builds the pkgdown site and deploys it on the \code{gh-pages}
 branch, the site of \code{main} at the root and the site of \code{dev} in \verb{/dev}.
-It runs \code{dev/build_site.R}, see \code{\link[=use_kpkg_site_scripts]{use_kpkg_site_scripts()}}, which also
-renders the Quarto books of \verb{reports/} in the site.
+It runs \code{dev/build_site.R} when the package has it, for example to
+render the Quarto reports with \code{quarto.r::build_site()}; the script
+writes the site in the folder \code{KPKG_DEST}. Else \code{pkgdown::build_site()}.
 \item \code{test-coverage}: test coverage with covr, uploaded to Codecov (secret
 \code{CODECOV_TOKEN}), for the coverage badge of \code{\link[=use_kpkg_readme]{use_kpkg_readme()}}.
 }

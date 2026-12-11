@@ -14,21 +14,27 @@ to the templates of the installed kpkg.r version.}
 The path of the file written, invisibly.
 }
 \description{
-Copies the kpkg.r \code{.gitlab-ci.yml}, the GitLab CI equivalent of the
-workflows of \code{\link[=use_kpkg_github]{use_kpkg_github()}}:
+Writes a \code{.gitlab-ci.yml} that includes the CI/CD components of
+\href{https://forge.inrae.fr/kevin.orlando/kci.inrae}{kci.inrae} (forge
+INRAE), at the version that this version of kpkg.r pins. It is the GitLab
+CI equivalent of the workflows of \code{\link[=use_kpkg_github]{use_kpkg_github()}}:
 }
 \details{
 \itemize{
-\item \code{check}: \verb{R CMD check} with R release and R devel (Docker images
-\code{rocker/r-ver}), on every branch.
+\item \code{check}: \verb{R CMD check} with R release, on every branch, and
+\code{check-devel} with R devel, on \code{main} and \code{dev} without blocking the
+pipeline.
 \item \code{coverage}: test coverage with covr. GitLab reads the percentage in the
 log for the coverage badge of \code{\link[=use_kpkg_readme]{use_kpkg_readme()}}.
 \item \code{pages}: pkgdown site with GitLab Pages, the site of \code{main} at the root
-and the site of \code{dev} in \verb{/dev}. As GitLab Pages only keeps the last
-deployment, the job builds both branches every time. It runs
-\code{dev/build_site.R}, see \code{\link[=use_kpkg_site_scripts]{use_kpkg_site_scripts()}}, which also renders
-the Quarto books of \verb{reports/} in the site.
+and the site of \code{dev} in \verb{/dev}. It runs \code{dev/build_site.R} when the
+package has it (folder of the site: \code{KPKG_DEST}), else
+\code{pkgdown::build_site()}.
 }
+
+The reports and presentations are rendered by the component
+\code{quarto-render} of \href{https://forge.inrae.fr/umr-g-eau/quarto.r}{quarto.r},
+to add by hand (see its README).
 }
 \examples{
 \dontrun{

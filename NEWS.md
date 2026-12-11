@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 0.4.0
 
 * Cassant : la CI GitLab quitte kpkg.r pour kpkg.r.inrae (forge INRAE,

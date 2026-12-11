@@ -1,4 +1,4 @@
-# kpkg.r (development version)
+# kpkg.r 0.3.0
 
 * Les workflows réutilisables GitHub (`r-check`, `r-coverage`, `r-pkgdown`,
   `r-image`) sont dans kpkg.r, et non plus dans `kbosirany/kworkflows`
@@ -22,22 +22,11 @@
   Sans ce script, la CI lance `pkgdown::build_site()`. Les scripts déjà
   copiés dans un package continuent de fonctionner.
 
-* Template `gitlab/gitlab-ci.yml` : `pak` est installé depuis les binaires de
-  r-lib (`https://r-lib.github.io/p/pak/stable/...`) au lieu de
-  `install.packages("pak")`, avec repli sur CRAN. Avec R-devel, qui n'a pas de
-  binaires sur CRAN, `pak` était compilé depuis les sources (environ 3 minutes
-  par job `check`).
-
 * Template `gitlab/gitlab-ci.yml` : le job `check` ne teste plus que la version
   publiée de R sur toutes les branches. R-devel est dans un job `check-devel`
   (lent : sans binaires, les paquets sont compilés), qui ne tourne que sur
   `dev` et `main` et ne bloque pas le pipeline (`allow_failure`). Le job
   `coverage` est inchangé.
-
-* `dev/render_reports.R` : les rapports forment un seul menu `Reports` dans la
-  barre de navigation, avec un en-tête par langue (`English`, `Français`,
-  d'après le suffixe `-en`/`-fr` du dossier) quand il y a plusieurs langues,
-  sans en-tête sinon. Remplace les menus `reports_fr` et `reports_en`.
 
 # kpkg.r 0.2.0
 

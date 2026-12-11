@@ -15,7 +15,6 @@ INRAE).
 ## Installation
 
 ``` r
-
 # install.packages("pak")
 pak::pak("kbosirany/kpkg.r")
 ```
@@ -23,7 +22,6 @@ pak::pak("kbosirany/kpkg.r")
 ## Utilisation
 
 ``` r
-
 library(kpkg.r)
 
 # Nouveau package : DESCRIPTION, licence AGPL, tests, README, NEWS,
@@ -66,7 +64,6 @@ avec [quarto.r](https://forge.inrae.fr/umr-g-eau/quarto.r) et écrit le
 site dans le dossier `KPKG_DEST` :
 
 ``` r
-
 quarto.r::build_site(
   path_site = Sys.getenv("KPKG_DEST", "docs"),
   new_process = FALSE
@@ -79,7 +76,6 @@ L’auteur par défaut est donné par
 exemple dans `.Rprofile`) :
 
 ``` r
-
 options(
   kpkg.r.author = person("Jane", "Doe", role = c("aut", "cre")),
   kpkg.r.github_owner = "janedoe"

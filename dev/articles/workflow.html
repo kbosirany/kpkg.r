@@ -13,23 +13,23 @@
 <meta name="robots" content="noindex">
 </head>
 <body>
-    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+    <a href="#main" class="visually-hidden-focusable">Passer au contenu</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Navigation sur le site"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.5.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Version en développement">0.5.0.9000</small>
 
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Référence</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
@@ -37,11 +37,11 @@
     <li><a class="dropdown-item" href="../articles/workflow.html">Conventions de développement</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changements</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
- <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Rechercher sur le site" placeholder="Rechercher" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/kbosirany/kpkg.r/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
@@ -60,7 +60,7 @@
       <h1>Conventions de développement</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/kbosirany/kpkg.r/blob/dev/vignettes/workflow.Rmd" class="external-link"><code>vignettes/workflow.Rmd</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/dev/vignettes/workflow.Rmd" class="external-link"><code>vignettes/workflow.Rmd</code></a></small>
       <div class="d-none name"><code>workflow.Rmd</code></div>
     </div>
 
@@ -131,9 +131,9 @@ de l’URL de <code>DESCRIPTION</code> :</p>
 <tr class="odd">
 <td>GitHub</td>
 <td>
-<code>R-CMD-check</code>, Codecov</td>
-<td>workflows <code>R-CMD-check</code> et
-<code>test-coverage</code>
+<code>R-CMD-check</code> (ou <code>CI</code>), Codecov</td>
+<td>workflows <code>R-CMD-check</code> et <code>test-coverage</code>, ou
+<code>CI</code> avec un <code>Dockerfile</code>
 </td>
 </tr>
 <tr class="even">
@@ -231,7 +231,8 @@ commits</strong> coché.</li>
 <strong>New branch ruleset</strong> sur <code>main</code> (et
 <code>dev</code>) : <em>Require a pull request before merging</em> et
 <em>Require status checks to pass</em> (ajouter les jobs
-<code>R-CMD-check</code>).</li>
+<code>R-CMD-check</code>, ou <code>CI</code> avec un
+<code>Dockerfile</code>).</li>
 <li>Sur la page d’accueil du dépôt, roue dentée de
 <strong>About</strong> : cocher <strong>Use your GitHub Pages
 website</strong> pour afficher l’adresse du site.</li>
@@ -285,18 +286,18 @@ l’<code>url</code> de <code>_pkgdown.yml</code>.</li>
 <strong>Merge method</strong> : <strong>Merge commit</strong>.</li>
 </ol>
 </div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table des matières"><h2>Sur cette page</h2>
     </nav></aside>
 </div>
 
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Kevin Bosirany Orlando.</p>
+  <p>Développé par Kevin Bosirany Orlando.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+  <p>Site créé avec <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

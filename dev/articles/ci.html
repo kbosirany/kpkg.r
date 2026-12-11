@@ -13,23 +13,23 @@
 <meta name="robots" content="noindex">
 </head>
 <body>
-    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+    <a href="#main" class="visually-hidden-focusable">Passer au contenu</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Navigation sur le site"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.5.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Version en développement">0.5.0.9000</small>
 
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Référence</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
@@ -37,11 +37,11 @@
     <li><a class="dropdown-item" href="../articles/workflow.html">Conventions de développement</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changements</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
- <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Rechercher sur le site" placeholder="Rechercher" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/kbosirany/kpkg.r/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
@@ -60,7 +60,7 @@
       <h1>Intégration continue GitHub</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/kbosirany/kpkg.r/blob/dev/vignettes/ci.Rmd" class="external-link"><code>vignettes/ci.Rmd</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/dev/vignettes/ci.Rmd" class="external-link"><code>vignettes/ci.Rmd</code></a></small>
       <div class="d-none name"><code>ci.Rmd</code></div>
     </div>
 
@@ -140,33 +140,51 @@ cache de ses couches dans
 workflows : le job tourne dans l’image. Pour <code>r-check</code>, seul
 Ubuntu avec R release y tourne ; les autres systèmes restent sur les
 runners, pour vérifier que le package marche ailleurs.</p>
+<p>Comme un pipeline GitLab, un seul workflow, <code>CI</code>, appelle
+<code>r-image</code> puis les jobs qui l’attendent
+(<code>needs: image</code>) : l’image n’est construite qu’une fois par
+push (#32). Un workflow ne peut pas en attendre un autre : chaque
+workflow qui appelle <code>r-image</code> la construirait de son
+côté.</p>
 <table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
 <thead><tr class="header">
-<th>Branche</th>
-<th>Image</th>
+<th>Événement</th>
+<th>
+<code>DESCRIPTION</code> ou <code>Dockerfile</code> changé</th>
+<th>Sinon</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>
-<code>main</code>, <code>dev</code>
+<td>push sur <code>main</code> ou <code>dev</code>
 </td>
-<td>construite, tag <code>main</code>, <code>dev</code>
+<td>construite, tag <code>main</code> ou <code>dev</code>
 </td>
+<td>celle de la branche, telle quelle</td>
 </tr>
 <tr class="even">
-<td>autre, <code>DESCRIPTION</code> et <code>Dockerfile</code> comme
-<code>dev</code>
-</td>
-<td>celle de <code>dev</code>
-</td>
+<td>pull request</td>
+<td>construite, tag de sa branche</td>
+<td>celle de la branche cible (<code>main</code> ou
+<code>dev</code>)</td>
 </tr>
 <tr class="odd">
-<td>autre, <code>DESCRIPTION</code> ou <code>Dockerfile</code>
-changé</td>
-<td>construite, à son tag</td>
+<td>autre push (autre branche, release)</td>
+<td>construite, tag de sa branche</td>
+<td>celle de <code>dev</code> (<code>main</code> pour une release)</td>
 </tr>
 </tbody>
 </table>
+<p>Une nouvelle image de base (<code>rocker/r-ver:latest</code>) ou un
+nouveau commit d’un remote ne reconstruisent pas l’image d’eux-mêmes :
+lancer le workflow à la main (<strong>Actions</strong> &gt;
+<strong>CI</strong> &gt; <strong>Run workflow</strong>,
+<code>workflow_dispatch</code>) sur <code>main</code> ou
+<code>dev</code> la reconstruit.</p>
 <p>Le <code>Dockerfile</code> s’écrit avec
 <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code>, ou
 <code>use_kpkg_docker(quarto = TRUE)</code> pour un package qui rend des
@@ -175,19 +193,23 @@ quarto.org à l’écriture du fichier, y reste fixée pour que l’image et
 les runners aient la même.
 <code>use_kpkg_docker(quarto = TRUE, overwrite = TRUE)</code> passe à la
 dernière version. Ensuite,
-<code>use_kpkg_github(overwrite = TRUE)</code> écrit les workflows qui
-construisent l’image avec <code>r-image</code> et y lancent leurs jobs
-(par défaut dès que le package a un <code>Dockerfile</code>).</p>
+<code>use_kpkg_github(overwrite = TRUE)</code> écrit le workflow
+<code>CI</code> (par défaut dès que le package a un
+<code>Dockerfile</code>), et retire les workflows
+<code>R-CMD-check</code>, <code>pkgdown</code> et
+<code>test-coverage</code> écrits avant par kpkg.r.
+<code><a href="../reference/use_kpkg_readme.html">use_kpkg_badges()</a></code> met le badge du README sur
+<code>CI</code>.</p>
 <p>L’image contient R, pandoc, les dépendances de
 <code>DESCRIPTION</code> (avec <code>Suggests</code> et
 <code>Config/Needs</code>) et les packages des jobs : rcmdcheck, covr,
 xml2 et pkgdown. Les jobs dans l’image ne les installent donc pas :
 environ 50 s de moins par job (#20). Garder ces lignes en modifiant le
 fichier, par exemple pour ajouter des bibliothèques système ; sans
-elles, le job échoue sur un package absent. <code>r-image</code>
-reconstruit l’image quand <code>DESCRIPTION</code> change, et quand un
-commit d’un remote change (<code>ARG REMOTES_SHA</code>, avant
-l’installation des dépendances).</p>
+elles, le job échoue sur un package absent. Quand <code>r-image</code>
+construit l’image, il lui passe le hash des commits des remotes
+(<code>ARG REMOTES_SHA</code>, avant l’installation des dépendances) :
+un nouveau commit d’un remote réinstalle les dépendances.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.5.0</span></span>
@@ -198,7 +220,14 @@ l’installation des dépendances).</p>
 <span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
 <span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.5.0</span></span>
 <span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span></code></pre></div>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.5.0</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> write</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="quarto-sur-les-autres-systèmes">Quarto sur les autres systèmes<a class="anchor" aria-label="anchor" href="#quarto-sur-les-autres-syst%C3%A8mes"></a>
 </h3>
@@ -275,27 +304,27 @@ script rend tout.</p>
 <p>Le tag des workflows est celui de kpkg.r (<code>vX.Y.Z</code>) : une
 version de kpkg.r est aussi une version de sa CI. Changer le nom d’un
 job, d’un secret ou le contrat demande une version majeure. Les
-workflows de kpkg.r se testent sur kpkg.r lui-même : ses propres
-<code>R-CMD-check</code> et <code>pkgdown</code> les appellent au même
-commit (<code>uses: ./.github/workflows/...</code>), et
-<code>lint</code> les vérifie avec actionlint. <code>R-CMD-check</code>
-construit l’image du <code>Dockerfile</code> de kpkg.r avec
-<code>r-image</code> et y lance Ubuntu, comme le modèle ; macOS et
-Windows restent sur les runners, et <code>pkgdown</code> aussi, pour
-tester le cas d’un package sans <code>Dockerfile</code>.</p>
+workflows de kpkg.r se testent sur kpkg.r lui-même : son workflow
+<code>CI</code>, écrit comme le modèle pour un package avec
+<code>Dockerfile</code>, les appelle au même commit
+(<code>uses: ./.github/workflows/...</code>), et <code>lint</code> les
+vérifie avec actionlint. <code>CI</code> construit l’image du
+<code>Dockerfile</code> de kpkg.r et y lance le check Ubuntu et le site
+; macOS et Windows restent sur les runners, pour tester le cas d’un
+package sans <code>Dockerfile</code>.</p>
 </div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table des matières"><h2>Sur cette page</h2>
     </nav></aside>
 </div>
 
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Kevin Bosirany Orlando.</p>
+  <p>Développé par Kevin Bosirany Orlando.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+  <p>Site créé avec <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

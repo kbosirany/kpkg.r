@@ -1,13 +1,13 @@
-# Authors and Citation
+# Auteur·rice·s et Citation
 
-## Authors
+## Auteur·rice·s
 
-- **Kevin Bosirany Orlando**. Author, maintainer.
+- **Kevin Bosirany Orlando**. Auteur·rice, mainteneur·se.
   [](https://orcid.org/0009-0009-2784-3108)
 
 ## Citation
 
-Source:
+Source :
 [`DESCRIPTION`](https://github.com/kbosirany/kpkg.r/blob/dev/DESCRIPTION)
 
 Orlando KB (2026). *kpkg.r: Create R Packages with Personal

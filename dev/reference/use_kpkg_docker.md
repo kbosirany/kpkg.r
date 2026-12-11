@@ -10,7 +10,7 @@ The image holds R, pandoc, the dependencies of `DESCRIPTION` (with
 them again. Keep these lines when editing the file, e.g. to add system
 libraries.
 
-## Usage
+## Utilisation
 
 ``` r
 use_kpkg_docker(quarto = FALSE, quarto_version = NULL, overwrite = FALSE)
@@ -37,11 +37,11 @@ use_kpkg_docker(quarto = FALSE, quarto_version = NULL, overwrite = FALSE)
   Whether to replace existing files, e.g. to update them to the
   templates of the installed kpkg.r version.
 
-## Value
+## Valeur de retour
 
 The paths of the files written, invisibly.
 
-## Examples
+## Exemples
 
 ``` r
 if (FALSE) { # \dontrun{

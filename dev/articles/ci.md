@@ -57,11 +57,21 @@ jobs:
 `r-check`, seul Ubuntu avec R release y tourne ; les autres systèmes
 restent sur les runners, pour vérifier que le package marche ailleurs.
 
-| Branche | Image |
-|----|----|
-| `main`, `dev` | construite, tag `main`, `dev` |
-| autre, `DESCRIPTION` et `Dockerfile` comme `dev` | celle de `dev` |
-| autre, `DESCRIPTION` ou `Dockerfile` changé | construite, à son tag |
+Comme un pipeline GitLab, un seul workflow, `CI`, appelle `r-image` puis
+les jobs qui l’attendent (`needs: image`) : l’image n’est construite
+qu’une fois par push (#32). Un workflow ne peut pas en attendre un autre
+: chaque workflow qui appelle `r-image` la construirait de son côté.
+
+| Événement | `DESCRIPTION` ou `Dockerfile` changé | Sinon |
+|----|----|----|
+| push sur `main` ou `dev` | construite, tag `main` ou `dev` | celle de la branche, telle quelle |
+| pull request | construite, tag de sa branche | celle de la branche cible (`main` ou `dev`) |
+| autre push (autre branche, release) | construite, tag de sa branche | celle de `dev` (`main` pour une release) |
+
+Une nouvelle image de base (`rocker/r-ver:latest`) ou un nouveau commit
+d’un remote ne reconstruisent pas l’image d’eux-mêmes : lancer le
+workflow à la main (**Actions** \> **CI** \> **Run workflow**,
+`workflow_dispatch`) sur `main` ou `dev` la reconstruit.
 
 Le `Dockerfile` s’écrit avec
 [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md),
@@ -70,17 +80,21 @@ ou des présentations : la dernière version de Quarto, lue sur quarto.org
 à l’écriture du fichier, y reste fixée pour que l’image et les runners
 aient la même. `use_kpkg_docker(quarto = TRUE, overwrite = TRUE)` passe
 à la dernière version. Ensuite, `use_kpkg_github(overwrite = TRUE)`
-écrit les workflows qui construisent l’image avec `r-image` et y lancent
-leurs jobs (par défaut dès que le package a un `Dockerfile`).
+écrit le workflow `CI` (par défaut dès que le package a un
+`Dockerfile`), et retire les workflows `R-CMD-check`, `pkgdown` et
+`test-coverage` écrits avant par kpkg.r.
+[`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md)
+met le badge du README sur `CI`.
 
 L’image contient R, pandoc, les dépendances de `DESCRIPTION` (avec
 `Suggests` et `Config/Needs`) et les packages des jobs : rcmdcheck,
 covr, xml2 et pkgdown. Les jobs dans l’image ne les installent donc pas
 : environ 50 s de moins par job (#20). Garder ces lignes en modifiant le
 fichier, par exemple pour ajouter des bibliothèques système ; sans
-elles, le job échoue sur un package absent. `r-image` reconstruit
-l’image quand `DESCRIPTION` change, et quand un commit d’un remote
-change (`ARG REMOTES_SHA`, avant l’installation des dépendances).
+elles, le job échoue sur un package absent. Quand `r-image` construit
+l’image, il lui passe le hash des commits des remotes
+(`ARG REMOTES_SHA`, avant l’installation des dépendances) : un nouveau
+commit d’un remote réinstalle les dépendances.
 
 ``` yaml
 jobs:
@@ -94,6 +108,13 @@ jobs:
     uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.5.0
     with:
       image: ${{ needs.image.outputs.image }}
+  pkgdown:
+    needs: image
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.5.0
+    with:
+      image: ${{ needs.image.outputs.image }}
+    permissions:
+      contents: write
 ```
 
 ### Quarto sur les autres systèmes
@@ -163,10 +184,9 @@ tout.
 Le tag des workflows est celui de kpkg.r (`vX.Y.Z`) : une version de
 kpkg.r est aussi une version de sa CI. Changer le nom d’un job, d’un
 secret ou le contrat demande une version majeure. Les workflows de
-kpkg.r se testent sur kpkg.r lui-même : ses propres `R-CMD-check` et
-`pkgdown` les appellent au même commit
+kpkg.r se testent sur kpkg.r lui-même : son workflow `CI`, écrit comme
+le modèle pour un package avec `Dockerfile`, les appelle au même commit
 (`uses: ./.github/workflows/...`), et `lint` les vérifie avec
-actionlint. `R-CMD-check` construit l’image du `Dockerfile` de kpkg.r
-avec `r-image` et y lance Ubuntu, comme le modèle ; macOS et Windows
-restent sur les runners, et `pkgdown` aussi, pour tester le cas d’un
-package sans `Dockerfile`.
+actionlint. `CI` construit l’image du `Dockerfile` de kpkg.r et y lance
+le check Ubuntu et le site ; macOS et Windows restent sur les runners,
+pour tester le cas d’un package sans `Dockerfile`.

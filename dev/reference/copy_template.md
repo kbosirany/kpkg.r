@@ -7,7 +7,7 @@ It is the function behind the `use_kpkg_*()` functions, exported for the
 packages that ship templates of their own in the same way, such as
 kpkg.r.inrae (#24).
 
-## Usage
+## Utilisation
 
 ``` r
 copy_template(
@@ -51,19 +51,19 @@ copy_template(
 
   Package whose `templates` folder holds `template`.
 
-## Value
+## Valeur de retour
 
 The path of the file written, or `NA` if the file exists and `overwrite`
 is `FALSE`.
 
-## Details
+## Détails
 
 Unlike
 [`usethis::use_template()`](https://usethis.r-lib.org/reference/use_template.html),
 a `{{name}}` placeholder whose value is `NULL` drops its line (and the
 blank line after it), and `${{ }}` of GitHub Actions is left as is.
 
-## Examples
+## Exemples
 
 ``` r
 if (FALSE) { # \dontrun{

@@ -4,7 +4,7 @@ Writes a `_pkgdown.yml` with Bootstrap 5, the language of the site and
 the automatic development mode: a version such as `0.1.0.9000` (branch
 `dev`) is built into `docs/dev/`, a released version into `docs/`.
 
-## Usage
+## Utilisation
 
 ``` r
 use_kpkg_pkgdown(url = NULL, lang = "fr", overwrite = FALSE)
@@ -27,11 +27,11 @@ use_kpkg_pkgdown(url = NULL, lang = "fr", overwrite = FALSE)
   Whether to replace existing files, e.g. to update them to the
   templates of the installed kpkg.r version.
 
-## Value
+## Valeur de retour
 
 The path of the file written, invisibly.
 
-## Examples
+## Exemples
 
 ``` r
 if (FALSE) { # \dontrun{

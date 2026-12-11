@@ -2,10 +2,14 @@
 
 * L'intégration continue n'est plus copiée dans chaque package, elle est
   appelée (#10). `use_kpkg_github()` écrit des workflows qui appellent les
-  workflows réutilisables de `kbosirany/kworkflows` (`v1.0.0`) ;
+  workflows réutilisables de `kbosirany/kworkflows` (`v1.2.0`, #13) ;
   `use_kpkg_gitlab()` écrit un `.gitlab-ci.yml` qui inclut les composants de
   `kci.inrae` (`2.2.0`, forge INRAE). Pour passer un package existant :
   `use_kpkg_github(overwrite = TRUE)` ou `use_kpkg_gitlab(overwrite = TRUE)`.
+* `R-CMD-check` (GitHub) ne teste plus R devel, dont le job durait plus de
+  7 minutes : R release sur macOS, Windows et Ubuntu, R oldrel-1 sur Ubuntu.
+  Un package dont le `Dockerfile` déclare `ARG QUARTO_VERSION` a la même
+  version de Quarto sur tous les systèmes (kworkflows 1.2.0, #13).
 * Cassant : `use_kpkg_site_scripts()` et les templates `dev/build_site.R` et
   `dev/render_reports.R` sont retirés (#10). Les fonctions sont dans
   quarto.r : chaque package qui a des rapports écrit son `dev/build_site.R`,

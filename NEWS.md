@@ -5,6 +5,9 @@
   par une reconstruction), en gardant `main`, `dev`, les branches ouvertes
   et ce qu'elles référencent. Avec un `Dockerfile`, `use_kpkg_github()`
   écrit `image-cleanup`, qui l'appelle chaque semaine (#23).
+* `r-check` et `r-coverage` installent Quarto depuis son archive sur les
+  runners, plus avec l'installeur de `quarto-actions/setup` : 3 s au lieu
+  de 62 s sur macOS, 10 s au lieu de 39 s sur Windows (#22).
 
 # kpkg.r 0.6.0
 

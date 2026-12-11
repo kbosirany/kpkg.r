@@ -1,5 +1,20 @@
 # kpkg.r (development version)
 
+* Avec un `Dockerfile`, `use_kpkg_github()` écrit un seul workflow, `CI`,
+  comme un pipeline GitLab : le job `image` construit l'image une fois,
+  puis check, couverture et site l'attendent. Avant, chaque workflow
+  appelait `r-image` et l'image était construite trois fois par push
+  (#32). Les workflows `R-CMD-check`, `pkgdown` et `test-coverage` écrits
+  avant par kpkg.r sont retirés ; le badge du README suit le workflow.
+* `r-image` ne construit l'image que si `DESCRIPTION` ou le `Dockerfile`
+  changent : sur `main` et `dev`, par rapport au push précédent (ou à la
+  main, `workflow_dispatch`) ; dans une pull request, par rapport à la
+  branche cible, dont elle reprend l'image sinon (#32). Avant, `main` et
+  `dev` la reconstruisaient à chaque run, et une pull request se comparait
+  toujours à `dev`.
+* CI de kpkg.r : un seul workflow `CI`, comme le modèle, avec le check
+  Ubuntu et le site dans son image (#32, #35).
+
 # kpkg.r 0.5.0
 
 * Cassant : dans l'image du package (entrée `image`), `r-check`,

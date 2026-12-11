@@ -1,0 +1,143 @@
+# Image of the package, built from its Dockerfile and pushed to the GitHub
+# container registry: ghcr.io/<owner>/<repo>:<branch>. The GitHub
+# equivalent of the component r-image of kci.inrae.
+#
+# - main and dev: built on every run, tags `main` and `dev`.
+# - Another branch builds its own image (tag: slug of the branch) when its
+#   DESCRIPTION or Dockerfile differs from dev, or when dev has no image
+#   yet; else it uses the image of dev. On GitLab the workflow of the
+#   project chooses; here this workflow does, so the caller has nothing to
+#   set.
+# - The layers are reused (cache in the registry, one tag by branch:
+#   ghcr.io/<owner>/<repo>/cache:<slug>, a new branch starts from the one of
+#   dev): when nothing changed, the build only reads the cache.
+# - REMOTES_SHA: hash of the commits of the remotes of DESCRIPTION
+#   (`name=git::<url>[@<ref>]`), passed as a build argument: declare
+#   `ARG REMOTES_SHA` before the step that installs the remotes, so that
+#   they are installed again when one of their commits changes.
+#
+# Called by a workflow of the package, which grants the right to push to
+# the registry and gives the image to the other workflows:
+#   jobs:
+#     image:
+#       uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@<tag>
+#       permissions:
+#         contents: read
+#         packages: write
+#     check:
+#       needs: image
+#       uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@<tag>
+#       with:
+#         image: ${{ needs.image.outputs.image }}
+on:
+  workflow_call:
+    inputs:
+      dockerfile:
+        type: string
+        default: Dockerfile
+        description: Path of the Dockerfile, from the root of the package.
+    outputs:
+      image:
+        description: Name of the image to use, with its tag.
+        value: ${{ jobs.image.outputs.image }}
+
+name: r-image
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.choose.outputs.image }}
+    steps:
+      # The whole history, to compare the branch with dev
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # Before the choice: the image of dev may be private
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Names of the image and of its cache: ghcr.io only accepts lower case
+      - name: Choose the tag, and whether to build
+        id: choose
+        env:
+          # The branch of a pull request, else the pushed branch
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          DOCKERFILE: ${{ inputs.dockerfile }}
+        run: |
+          repo="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          slug=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' \
+            | sed 's/[^a-z0-9]/-/g' | cut -c 1-63)
+
+          build=true
+          if [ "$slug" != main ] && [ "$slug" != dev ]; then
+            # A branch with the dependencies of dev uses the image of dev
+            if git diff --quiet origin/dev -- DESCRIPTION "$DOCKERFILE" \
+              && docker manifest inspect "$repo:dev" > /dev/null 2>&1
+            then
+              build=false
+            fi
+          fi
+
+          if [ "$build" = true ]; then
+            image="$repo:$slug"
+          else
+            image="$repo:dev"
+          fi
+          echo "Image: $image (build: $build)"
+          {
+            echo "image=$image"
+            echo "build=$build"
+            echo "cache=$repo/cache:$slug"
+            echo "cache_dev=$repo/cache:dev"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Hash the commits of the remotes
+        id: remotes
+        if: steps.choose.outputs.build == 'true'
+        run: |
+          # The remotes `git::<url>[@<ref>]` of DESCRIPTION. `|| true`: the
+          # shell of GitHub runs with pipefail, and grep fails on a
+          # DESCRIPTION without remotes
+          specs=$(
+            sed -n '/^Remotes:/,/^[A-Za-z]/p' DESCRIPTION 2> /dev/null |
+              grep -o 'git::[^,[:space:]]*' | sed 's/^git:://' || true
+          )
+          # The SHA of the commit of each remote, together one short hash
+          sha=$(
+            for spec in $specs; do
+              case "$spec" in
+                *.git@*) url="${spec%@*}"; ref="${spec##*@}" ;;
+                *) url="$spec"; ref=HEAD ;;
+              esac
+              git ls-remote "$url" "$ref" | awk 'NR == 1 { print $1 }'
+            done | sha256sum | cut -c 1-16
+          )
+          echo "REMOTES_SHA: $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.choose.outputs.build == 'true'
+
+      # Cache of the branch, else the one of dev; export of the cache of
+      # every step (mode=max) to the tag of the branch
+      - uses: docker/build-push-action@v6
+        if: steps.choose.outputs.build == 'true'
+        with:
+          context: .
+          file: ${{ inputs.dockerfile }}
+          push: true
+          tags: ${{ steps.choose.outputs.image }}
+          build-args: REMOTES_SHA=${{ steps.remotes.outputs.sha }}
+          cache-from: |
+            type=registry,ref=${{ steps.choose.outputs.cache }}
+            type=registry,ref=${{ steps.choose.outputs.cache_dev }}
+          cache-to: >-
+            type=registry,ref=${{ steps.choose.outputs.cache }},mode=max

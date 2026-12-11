@@ -45,17 +45,20 @@ kpkg_templates <- function() {
   )
 }
 
-# Versions of the shared CI that the templates call: the tag of kworkflows
-# (GitHub) and of the components of kci.inrae (GitLab). A new version of
-# them reaches a package through a new version of kpkg.r, then
+# Versions of the shared CI that the templates call: the tag of kpkg.r
+# itself, whose `.github/workflows/` holds the reusable workflows (GitHub,
+# #17), and the version of the components of kci.inrae (GitLab). A new
+# version of them reaches a package through a new version of kpkg.r, then
 # `use_kpkg_github(overwrite = TRUE)` or `use_kpkg_gitlab(overwrite = TRUE)`.
-ci_versions <- c(kworkflows = "v1.3.0", kci = "2.2.0")
+# `kpkg` is the tag of the next release: set it before tagging (a test
+# checks it on a released version).
+ci_versions <- c(kpkg = "v0.3.0", kci = "2.2.0")
 
 #' Add the GitHub Actions workflows
 #'
 #' Writes into `.github/workflows/` the workflows that call the reusable
-#' workflows of [kworkflows](https://github.com/kbosirany/kworkflows), at
-#' the tag that this version of kpkg.r pins:
+#' workflows of kpkg.r, in its own folder `.github/workflows/`, at the tag
+#' of this version of kpkg.r (see `vignette("ci")`):
 #'
 #' * `R-CMD-check`: `R CMD check` with R release on macOS, Windows and
 #'   Ubuntu, on pushes to `main` and `dev` and on pull requests.
@@ -89,7 +92,7 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
     copy_template(
       file.path("github", paste0(w, ".yaml")),
       file.path(".github", "workflows", paste0(w, ".yaml")),
-      data = list(kworkflows = ci_versions[["kworkflows"]]),
+      data = list(kpkg = ci_versions[["kpkg"]]),
       overwrite = overwrite
     )
   }, character(1))

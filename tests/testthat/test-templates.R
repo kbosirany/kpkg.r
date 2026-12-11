@@ -28,7 +28,7 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
   expect_true("^\\.github$" %in% read_file(file.path(path, ".Rbuildignore")))
 })
 
-test_that("the CI templates call kworkflows and kci.inrae, pinned", {
+test_that("the CI templates call kpkg.r and kci.inrae, pinned", {
   path <- local_pkg()
   suppressMessages(use_kpkg_github())
   suppressMessages(use_kpkg_gitlab())
@@ -38,7 +38,7 @@ test_that("the CI templates call kworkflows and kci.inrae, pinned", {
     )
     expect_true(
       any(grepl(
-        paste0("uses: kbosirany/kworkflows/.*@", ci_versions[["kworkflows"]]),
+        paste0("uses: kbosirany/kpkg.r/.*@", ci_versions[["kpkg"]]),
         workflow
       )),
       label = w
@@ -52,6 +52,14 @@ test_that("the CI templates call kworkflows and kci.inrae, pinned", {
 
   # the site scripts are no longer written
   expect_false(dir.exists(file.path(path, "dev")))
+})
+
+test_that("a released kpkg.r calls the workflows at its own tag", {
+  # In development (x.y.z.9000), ci_versions holds the tag of the next
+  # release: it can only be checked once the version is set for it.
+  version <- packageVersion("kpkg.r")
+  skip_if(length(unlist(version)) > 3, "development version")
+  expect_equal(ci_versions[["kpkg"]], paste0("v", version))
 })
 
 test_that("existing files are kept unless overwrite = TRUE", {

@@ -30,9 +30,8 @@ The paths of the files written, invisibly.
 
 ## Details
 
-- `R-CMD-check`: `R CMD check` on macOS, Windows and Ubuntu (R devel,
-  release and oldrel-1), on pushes to `main` and `dev` and on pull
-  requests.
+- `R-CMD-check`: `R CMD check` with R release on macOS, Windows and
+  Ubuntu, on pushes to `main` and `dev` and on pull requests.
 
 - `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
   branch, the site of `main` at the root and the site of `dev` in

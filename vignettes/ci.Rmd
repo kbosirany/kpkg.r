@@ -144,6 +144,22 @@ La valeur doit être un numéro de version, sur une ligne. Un `Dockerfile`
 ailleurs qu'à la racine se donne par l'entrée `dockerfile` de `r-check`,
 `r-coverage` et `r-image`.
 
+### Nettoyer ghcr.io
+
+ghcr.io n'a pas de politique de nettoyage, à la différence du registre de
+GitLab : les images des branches supprimées restent. Avec l'image,
+`use_kpkg_github()` écrit aussi le workflow `image-cleanup`, qui appelle
+`r-image-cleanup` chaque lundi (ou à la main) (#23). Pour l'image et son
+cache, il garde les tags `main`, `dev` (entrée `keep`) et ceux des
+branches qui existent encore, avec les versions qu'ils référencent (image
+et attestation d'un index : les supprimer le casserait) ; il supprime les
+autres versions de plus de 24 h (entrée `min-age`). `dry-run: true` liste
+sans supprimer. Le dépôt doit avoir le rôle *Admin* sur les packages
+(**Package settings** > **Manage Actions access**), ce qui est le cas
+quand `r-image` les a créés. Supprimer les branches fusionnées
+(**Settings** > **General** > *Automatically delete head branches*) laisse
+le nettoyage supprimer leurs images.
+
 ## Le site : `dev/build_site.R`
 
 `r-pkgdown` lance `dev/build_site.R` quand le package en a un, sinon

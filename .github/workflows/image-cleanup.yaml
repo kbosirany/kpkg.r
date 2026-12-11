@@ -1,0 +1,18 @@
+# Deletes from ghcr.io the images of the deleted branches of kpkg.r, as the
+# template github/image-cleanup.yaml does for a package (#23). It calls
+# r-image-cleanup at the same commit (`./`). Weekly, or by hand.
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+name: image-cleanup
+
+permissions: read-all
+
+jobs:
+  cleanup:
+    uses: ./.github/workflows/r-image-cleanup.yaml
+    # To delete the versions of the image on ghcr.io
+    permissions:
+      packages: write

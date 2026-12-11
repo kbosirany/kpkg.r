@@ -69,6 +69,10 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   `R-CMD-check` ne testent qu'Ubuntu. Même règle avec ou sans
   `Dockerfile`. Rejeté : deux jobs dans `CI` (mêmes déclencheurs). Prix :
   une PR vers `dev` n'est pas testée sur ces systèmes avant sa fusion.
+- 2026-12-11 (#23) : `r-image-cleanup` est un script `gh api`, pas
+  `snok/container-retention-policy` : avec le `GITHUB_TOKEN`, ses filtres
+  de tags (`!main`) ne marchent pas, il faudrait un token personnel en
+  secret dans chaque package.
 
 - 2026-12-11 (#43, remplace l'entrée `r` de #6 et #18) : `r-check` ne
   teste que R release. Rejeté : garder l'option d'autres versions de R

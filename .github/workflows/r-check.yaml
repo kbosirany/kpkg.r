@@ -103,10 +103,38 @@ jobs:
           echo "Quarto: ${version:-none}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: quarto-dev/quarto-actions/setup@v2
+      # From the archive, not the installer of quarto-actions/setup: about
+      # 60 s on macOS and 40 s on Windows for the installer (#22). Same
+      # step in r-check (jobs os and r) and r-coverage
+      - name: Install Quarto
         if: steps.quarto.outputs.version != ''
-        with:
-          version: ${{ steps.quarto.outputs.version }}
+        shell: bash
+        env:
+          VERSION: ${{ steps.quarto.outputs.version }}
+        run: |
+          case "$RUNNER_OS" in
+            macOS) archive="quarto-$VERSION-macos.tar.gz" ;;
+            Windows) archive="quarto-$VERSION-win.zip" ;;
+            *) archive="quarto-$VERSION-linux-amd64.tar.gz" ;;
+          esac
+          url="https://github.com/quarto-dev/quarto-cli/releases/download"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "$url/v$VERSION/$archive"
+
+          # The layout differs by system: find bin/quarto in the archive
+          dir="$RUNNER_TEMP/quarto"
+          mkdir -p "$dir"
+          case "$archive" in
+            *.zip) unzip -q "$RUNNER_TEMP/$archive" -d "$dir" ;;
+            *) tar -xzf "$RUNNER_TEMP/$archive" -C "$dir" ;;
+          esac
+          quarto=$(
+            find "$dir" -path '*/bin/quarto' -o -path '*/bin/quarto.exe' \
+              | head -n 1
+          )
+          "$quarto" --version
+          bin=$(dirname "$quarto")
+          if [ "$RUNNER_OS" = Windows ]; then bin=$(cygpath -w "$bin"); fi
+          echo "$bin" >> "$GITHUB_PATH"
 
       # On the runners only: the image holds them
       - uses: r-lib/actions/setup-r-dependencies@v2

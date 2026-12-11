@@ -101,7 +101,8 @@ it: the image holds the dependencies, see <code><a href="use_kpkg_docker.html">u
 workflow, so that the image is built once by push (#32). The workflows
 written before from the other templates of kpkg.r are removed, and the
 other way round. <code>R-CMD-check-os</code> stays apart: it does not use the
-image.</p>
+image. With the image, <code>image-cleanup</code> deletes each week from ghcr.io
+the images of the deleted branches (#23).</p>
     </div>
     <div class="section level2">
     <h2 id="voir-galement">Voir également<a class="anchor" aria-label="anchor" href="#voir-galement"></a></h2>

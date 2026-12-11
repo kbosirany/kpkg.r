@@ -253,6 +253,26 @@ un nouveau commit d’un remote réinstalle les dépendances.</p>
 <code>dockerfile</code> de <code>r-check</code>, <code>r-coverage</code>
 et <code>r-image</code>.</p>
 </div>
+<div class="section level3">
+<h3 id="nettoyer-ghcr-io">Nettoyer ghcr.io<a class="anchor" aria-label="anchor" href="#nettoyer-ghcr-io"></a>
+</h3>
+<p>ghcr.io n’a pas de politique de nettoyage, à la différence du
+registre de GitLab : les images des branches supprimées restent. Avec
+l’image, <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit aussi le workflow
+<code>image-cleanup</code>, qui appelle <code>r-image-cleanup</code>
+chaque lundi (ou à la main) (#23). Pour l’image et son cache, il garde
+les tags <code>main</code>, <code>dev</code> (entrée <code>keep</code>)
+et ceux des branches qui existent encore, avec les versions qu’ils
+référencent (image et attestation d’un index : les supprimer le
+casserait) ; il supprime les autres versions de plus de 24 h (entrée
+<code>min-age</code>). <code>dry-run: true</code> liste sans supprimer.
+Le dépôt doit avoir le rôle <em>Admin</em> sur les packages
+(<strong>Package settings</strong> &gt; <strong>Manage Actions
+access</strong>), ce qui est le cas quand <code>r-image</code> les a
+créés. Supprimer les branches fusionnées (<strong>Settings</strong> &gt;
+<strong>General</strong> &gt; <em>Automatically delete head
+branches</em>) laisse le nettoyage supprimer leurs images.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="le-site-devbuild_site-r">Le site : <code>dev/build_site.R</code><a class="anchor" aria-label="anchor" href="#le-site-devbuild_site-r"></a>

@@ -61,7 +61,8 @@ run in it: the image holds the dependencies, see
 One workflow, so that the image is built once by push (#32). The
 workflows written before from the other templates of kpkg.r are removed,
 and the other way round. `R-CMD-check-os` stays apart: it does not use
-the image.
+the image. With the image, `image-cleanup` deletes each week from
+ghcr.io the images of the deleted branches (#23).
 
 ## Voir également
 

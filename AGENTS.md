@@ -55,7 +55,7 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   lignes de dépendances sont le contrat, et les workflows ne réinstallent
   rien dans l'image (pas d'entrée `install_deps`, à la différence de
   GitLab). Quarto seulement sur demande : tous les packages n'en ont pas
-  besoin. Le devcontainer reste en pause (PR #11).
+  besoin.
 - 2026-12-11 (#32) : avec un `Dockerfile`, un seul workflow `CI` par
   package (comme un pipeline GitLab, sur le modèle d'OptirrigPTGE) :
   `image` puis les jobs qui l'attendent. `r-image` ne construit que si
@@ -78,6 +78,14 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   teste que R release. Rejeté : garder l'option d'autres versions de R
   (aucun appelant, aucun package sur CRAN). Prix : un package qui en a
   besoin écrit son propre job.
+
+- 2026-12-11 (#9, remplace la pause du devcontainer, PR #11 fermée) :
+  `use_kpkg_docker()` écrit un `.devcontainer/devcontainer.json` minimal
+  qui construit le `Dockerfile` : en local, l'image de la CI, pour tester
+  avant un push, avec un utilisateur non root (feature `common-utils`)
+  pour que les fichiers écrits restent à l'utilisateur. Rien de plus (ni
+  extensions, ni devtools, ni git) : le travail courant reste sur la
+  machine.
 
 ## Contrat avec la CI partagée
 

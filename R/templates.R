@@ -17,6 +17,7 @@ kpkg_templates <- function() {
     template = c(
       "docker/Dockerfile",
       "docker/dockerignore",
+      "docker/devcontainer.json",
       "github/CI.yaml",
       "github/R-CMD-check.yaml",
       "github/R-CMD-check-os.yaml",
@@ -30,6 +31,7 @@ kpkg_templates <- function() {
     target = c(
       "Dockerfile",
       ".dockerignore",
+      ".devcontainer/devcontainer.json",
       ".github/workflows/CI.yaml",
       ".github/workflows/R-CMD-check.yaml",
       ".github/workflows/R-CMD-check-os.yaml",
@@ -41,6 +43,7 @@ kpkg_templates <- function() {
       ".lintr"
     ),
     fun = c(
+      "use_kpkg_docker",
       "use_kpkg_docker",
       "use_kpkg_docker",
       "use_kpkg_github",
@@ -210,6 +213,10 @@ remove_kpkg_workflows <- function(targets) {
 #' pkgdown): the jobs that run in it do not install them again. Keep these
 #' lines when editing the file, e.g. to add system libraries.
 #'
+#' Also writes `.devcontainer/devcontainer.json`, which builds the same
+#' image: VS Code, Positron or the `devcontainer` CLI open the package in
+#' it, to run the checks of the CI before a push (#9).
+#'
 #' @param quarto Whether to install the Quarto CLI, for a package that
 #'   renders books or presentations. The jobs on macOS and Windows install
 #'   the same version, read from `ARG QUARTO_VERSION`.
@@ -247,7 +254,7 @@ use_kpkg_docker <- function(quarto = FALSE, quarto_version = NULL,
     quarto_block <- paste(quarto_lines, collapse = "\n")
   }
 
-  usethis::use_build_ignore(c("Dockerfile", ".dockerignore"))
+  usethis::use_build_ignore(c("Dockerfile", ".dockerignore", ".devcontainer"))
   written <- c(
     copy_template(
       "docker/Dockerfile", "Dockerfile",
@@ -255,7 +262,13 @@ use_kpkg_docker <- function(quarto = FALSE, quarto_version = NULL,
       overwrite = overwrite
     ),
     copy_template("docker/dockerignore", ".dockerignore",
-                  overwrite = overwrite)
+                  overwrite = overwrite),
+    # No header: `#` is not a comment in JSON; the template has its own
+    copy_template(
+      "docker/devcontainer.json",
+      file.path(".devcontainer", "devcontainer.json"),
+      data = list(package = package), overwrite = overwrite, header = FALSE
+    )
   )
   message(
     "Call `use_kpkg_github(overwrite = TRUE)` to run the CI in the image."

@@ -1,8 +1,8 @@
 # Changements
 
-## kpkg.r (development version)
+## kpkg.r 0.6.0
 
-- Avec un `Dockerfile`,
+- Cassant pour un package avec `Dockerfile` :
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
   écrit un seul workflow, `CI`, comme un pipeline GitLab : le job
   `image` construit l’image une fois, puis check, couverture et site
@@ -10,14 +10,17 @@
   était construite trois fois par push
   ([\#32](https://github.com/kbosirany/kpkg.r/issues/32)). Les workflows
   `R-CMD-check`, `pkgdown` et `test-coverage` écrits avant par kpkg.r
-  sont retirés ; le badge du README suit le workflow.
+  sont retirés ; le badge du README suit le workflow. Les statuts requis
+  par les règles de branche sont à revoir (jobs de `CI`).
 - `r-image` ne construit l’image que si `DESCRIPTION` ou le `Dockerfile`
   changent : sur `main` et `dev`, par rapport au push précédent (ou à la
   main, `workflow_dispatch`) ; dans une pull request, par rapport à la
   branche cible, dont elle reprend l’image sinon
   ([\#32](https://github.com/kbosirany/kpkg.r/issues/32)). Avant, `main`
   et `dev` la reconstruisaient à chaque run, et une pull request se
-  comparait toujours à `dev`.
+  comparait toujours à `dev`. Une nouvelle image de base ou un nouveau
+  commit d’un remote ne la reconstruisent plus d’eux-mêmes : lancer `CI`
+  à la main.
 - CI de kpkg.r : un seul workflow `CI`, comme le modèle, avec le check
   Ubuntu et le site dans son image
   ([\#32](https://github.com/kbosirany/kpkg.r/issues/32),

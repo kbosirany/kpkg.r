@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Version en développement">0.5.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Version en développement">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -38,10 +38,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
-<ul><li>Avec un <code>Dockerfile</code>, <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit un seul workflow, <code>CI</code>, comme un pipeline GitLab : le job <code>image</code> construit l’image une fois, puis check, couverture et site l’attendent. Avant, chaque workflow appelait <code>r-image</code> et l’image était construite trois fois par push (<a href="https://github.com/kbosirany/kpkg.r/issues/32" class="external-link">#32</a>). Les workflows <code>R-CMD-check</code>, <code>pkgdown</code> et <code>test-coverage</code> écrits avant par kpkg.r sont retirés ; le badge du README suit le workflow.</li>
+<h2 class="pkg-version" data-toc-text="0.6.0" id="kpkgr-060">kpkg.r 0.6.0<a class="anchor" aria-label="anchor" href="#kpkgr-060"></a></h2>
+<ul><li>Cassant pour un package avec <code>Dockerfile</code> : <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit un seul workflow, <code>CI</code>, comme un pipeline GitLab : le job <code>image</code> construit l’image une fois, puis check, couverture et site l’attendent. Avant, chaque workflow appelait <code>r-image</code> et l’image était construite trois fois par push (<a href="https://github.com/kbosirany/kpkg.r/issues/32" class="external-link">#32</a>). Les workflows <code>R-CMD-check</code>, <code>pkgdown</code> et <code>test-coverage</code> écrits avant par kpkg.r sont retirés ; le badge du README suit le workflow. Les statuts requis par les règles de branche sont à revoir (jobs de <code>CI</code>).</li>
 <li>
-<code>r-image</code> ne construit l’image que si <code>DESCRIPTION</code> ou le <code>Dockerfile</code> changent : sur <code>main</code> et <code>dev</code>, par rapport au push précédent (ou à la main, <code>workflow_dispatch</code>) ; dans une pull request, par rapport à la branche cible, dont elle reprend l’image sinon (<a href="https://github.com/kbosirany/kpkg.r/issues/32" class="external-link">#32</a>). Avant, <code>main</code> et <code>dev</code> la reconstruisaient à chaque run, et une pull request se comparait toujours à <code>dev</code>.</li>
+<code>r-image</code> ne construit l’image que si <code>DESCRIPTION</code> ou le <code>Dockerfile</code> changent : sur <code>main</code> et <code>dev</code>, par rapport au push précédent (ou à la main, <code>workflow_dispatch</code>) ; dans une pull request, par rapport à la branche cible, dont elle reprend l’image sinon (<a href="https://github.com/kbosirany/kpkg.r/issues/32" class="external-link">#32</a>). Avant, <code>main</code> et <code>dev</code> la reconstruisaient à chaque run, et une pull request se comparait toujours à <code>dev</code>. Une nouvelle image de base ou un nouveau commit d’un remote ne la reconstruisent plus d’eux-mêmes : lancer <code>CI</code> à la main.</li>
 <li>CI de kpkg.r : un seul workflow <code>CI</code>, comme le modèle, avec le check Ubuntu et le site dans son image (<a href="https://github.com/kbosirany/kpkg.r/issues/32" class="external-link">#32</a>, <a href="https://github.com/kbosirany/kpkg.r/issues/35" class="external-link">#35</a>).</li>
 </ul></div>
     <div class="section level2">

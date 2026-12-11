@@ -1,4 +1,4 @@
-# kpkg.r (development version)
+# kpkg.r 0.8.0
 
 * `use_kpkg_docker()` écrit aussi `.devcontainer/devcontainer.json`, qui
   construit l'image du `Dockerfile` : VS Code, Positron ou la CLI

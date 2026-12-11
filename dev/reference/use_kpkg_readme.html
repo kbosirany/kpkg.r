@@ -83,7 +83,7 @@ created after the title if there is none. Without <code>README.Rmd</code>, the
 <code>README.md</code> is first converted to a <code>README.Rmd</code>. The badges depend on
 the repositories found in the <code>URL</code> field of <code>DESCRIPTION</code>:</p><ul><li><p>GitHub repository: <code>R-CMD-check</code> and coverage (<a href="https://codecov.io" class="external-link">Codecov</a>), see <code><a href="use_kpkg_github.html">use_kpkg_github()</a></code>;</p></li>
 <li><p>GitLab repository (any other host): pipeline and coverage, see
-<code><a href="use_kpkg_gitlab.html">use_kpkg_gitlab()</a></code>;</p></li>
+<code>kpkg.r.inrae::use_kpkg_gitlab()</code>;</p></li>
 <li><p>lifecycle and license.</p></li>
 </ul><p><code>README.md</code> is rebuilt with <code><a href="https://devtools.r-lib.org/reference/build_readme.html" class="external-link">devtools::build_readme()</a></code> when <code>README.Rmd</code>
 has R code, else with <code><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">rmarkdown::render()</a></code> when Pandoc is available.

@@ -10,8 +10,8 @@ dans un package par `use_kpkg_github(overwrite = TRUE)` après la mise à
 jour de kpkg.r.
 
 L’équivalent GitLab, ce sont les composants de
-[kci.inrae](https://forge.inrae.fr/kevin.orlando/kci.inrae), écrits par
-[`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md).
+[kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae),
+écrits par `kpkg.r.inrae::use_kpkg_gitlab()` (#24).
 
 | Workflow          | Rôle                        | Secrets / permissions |
 |-------------------|-----------------------------|-----------------------|

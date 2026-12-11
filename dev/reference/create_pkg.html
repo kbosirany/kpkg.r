@@ -49,7 +49,7 @@
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  description <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  github_owner <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"kpkg.r.github_owner"</span>, <span class="st">"kbosirany"</span><span class="op">)</span>,</span>
-<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"github"</span>, <span class="st">"gitlab"</span><span class="op">)</span>,</span>
+<span>  ci <span class="op">=</span> <span class="st">"github"</span>,</span>
 <span>  lang <span class="op">=</span> <span class="st">"fr"</span>,</span>
 <span>  git <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  rstudio <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -79,8 +79,8 @@ them out. Defaults to the option <code>kpkg.r.github_owner</code>, or
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>Continuous integration to add: <code>"github"</code>, <code>"gitlab"</code>, both or
-none (<code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code>).</p></dd>
+<dd><p>Continuous integration to add: <code>"github"</code> or none
+(<code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code>).</p></dd>
 
 
 <dt id="arg-lang">lang<a class="anchor" aria-label="anchor" href="#arg-lang"></a></dt>
@@ -114,8 +114,8 @@ possible.</p></dd>
 <li><p>a <code>README.Rmd</code> with the badges (<code><a href="use_kpkg_readme.html">use_kpkg_readme()</a></code>);</p></li>
 <li><p>a <code>.lintr</code> limiting lines to 80 characters (<code><a href="use_kpkg_lintr.html">use_kpkg_lintr()</a></code>);</p></li>
 <li><p>a <code>_pkgdown.yml</code> (<code><a href="use_kpkg_pkgdown.html">use_kpkg_pkgdown()</a></code>);</p></li>
-<li><p>the continuous integration for GitHub (<code><a href="use_kpkg_github.html">use_kpkg_github()</a></code>) and/or
-GitLab (<code><a href="use_kpkg_gitlab.html">use_kpkg_gitlab()</a></code>).</p></li>
+<li><p>the continuous integration for GitHub (<code><a href="use_kpkg_github.html">use_kpkg_github()</a></code>). For
+GitLab, call <code>kpkg.r.inrae::use_kpkg_gitlab()</code> after.</p></li>
 </ul><p>The version of a new package is <code>0.0.0.9000</code>. See
 <code><a href="../articles/workflow.html">vignette("workflow", package = "kpkg.r")</a></code> for the branch and version
 conventions.</p>
@@ -127,7 +127,8 @@ conventions.</p>
 <span class="r-in"><span><span class="fu">create_pkg</span><span class="op">(</span><span class="st">"~/projets/monpkg"</span>, title <span class="op">=</span> <span class="st">"Do Something Useful"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Package hosted on a GitLab forge only</span></span></span>
-<span class="r-in"><span><span class="fu">create_pkg</span><span class="op">(</span><span class="st">"~/projets/monpkg"</span>, github_owner <span class="op">=</span> <span class="cn">NULL</span>, ci <span class="op">=</span> <span class="st">"gitlab"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">create_pkg</span><span class="op">(</span><span class="st">"~/projets/monpkg"</span>, github_owner <span class="op">=</span> <span class="cn">NULL</span>, ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">kpkg.r.inrae</span><span class="fu">::</span><span class="fu">use_kpkg_gitlab</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

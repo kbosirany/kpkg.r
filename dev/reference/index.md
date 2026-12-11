@@ -12,8 +12,6 @@
   : Templates shipped with kpkg.r
 - [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
   : Add the GitHub Actions workflows
-- [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)
-  : Add the GitLab CI configuration
 - [`use_kpkg_license()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_license.md)
   : Set the kpkg.r license on a package
 - [`use_kpkg_lintr()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_lintr.md)

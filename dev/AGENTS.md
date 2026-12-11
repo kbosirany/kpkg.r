@@ -13,9 +13,9 @@ badges, `_pkgdown.yml`) et brancher l’intégration continue partagée.
 
 Test d’un ajout : sert-il à créer ou configurer un package ? La CI vit
 dans le package qui écrit les fichiers qui l’appellent : les workflows
-GitHub dans `.github/workflows/` de kpkg.r, les composants GitLab dans
-`kci.inrae` (puis `kpkg.r.inrae`, \#17) ; le rendu des rapports va dans
-`quarto.r` / `kquarto.r`.
+GitHub dans `.github/workflows/` de kpkg.r, les composants GitLab et
+`use_kpkg_gitlab()` dans `kpkg.r.inrae` (forge INRAE, \#24) ; le rendu
+des rapports va dans `quarto.r` / `kquarto.r`.
 
 Attributs de qualité, par ordre (proposés le 2026-12-05, **à valider**)
 : simplicité de maintenance, une seule source par fonction, stabilité
@@ -38,10 +38,13 @@ Labels : ceux de GitHub par défaut.
   `ci_versions[["kpkg"]]` donne le tag de la prochaine version (un test
   le vérifie sur une version publiée). kpkg.r les teste sur lui-même au
   même commit (`uses: ./...`). Compromis accepté : un seul numéro de
-  version pour les fonctions R et la CI. Prévu : kci.inrae devient
-  `kpkg.r.inrae` (forge INRAE), avec
-  [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)
-  ; kpkg.r ne garde que GitHub.
+  version pour les fonctions R et la CI.
+- 2026-12-11 (#24, suite de \#17) : kpkg.r ne garde que GitHub. La CI
+  GitLab (composants de kci.inrae, `use_kpkg_gitlab()`) est dans
+  `kpkg.r.inrae` ; `create_pkg(ci = "gitlab")` y renvoie. Les badges
+  GitLab de
+  [`use_kpkg_readme()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md)
+  restent : ils ne sont pas de la CI.
 - 2026-12-11 (#24) : kpkg.r.inrae importe kpkg.r (depuis GitHub) et
   copie ses templates avec `copy_template(package = )`, exportée pour
   lui. Rejeté : une copie de la fonction dans kpkg.r.inrae (deux
@@ -51,14 +54,15 @@ Labels : ceux de GitHub par défaut.
   package écrit son script ; sans script, la CI lance
   [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
 - 2026-12-05 (#9) : l’image de la CI GitHub est construite par `r-image`
-  (comme `r-image` de kci.inrae). Le `Dockerfile` et le devcontainer
+  (comme `r-image` de kpkg.r.inrae). Le `Dockerfile` et le devcontainer
   écrits par kpkg.r restent en pause (PR \#11 en brouillon).
 
 ## Contrat avec la CI partagée
 
 Les variables `KPKG_*` sont nées dans les scripts de kpkg.r ; elles
-relient aujourd’hui kci.inrae, les workflows de kpkg.r et quarto.r. Ne
-pas les renommer sans changer les trois.
+relient aujourd’hui kpkg.r.inrae (et kci.inrae jusqu’à son archivage),
+les workflows de kpkg.r et quarto.r. Ne pas les renommer sans changer
+les trois.
 
 - `KPKG_DEST` : dossier où `dev/build_site.R` écrit le site (`docs` sur
   GitHub, `public` sur GitLab) ;

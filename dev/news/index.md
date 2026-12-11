@@ -2,6 +2,17 @@
 
 ## kpkg.r (development version)
 
+- Cassant : la CI GitLab quitte kpkg.r pour kpkg.r.inrae (forge INRAE,
+  [\#24](https://github.com/kbosirany/kpkg.r/issues/24)), qui ne garde
+  que GitHub. `use_kpkg_gitlab()` et le template `gitlab/gitlab-ci.yml`
+  sont retirés : utiliser `kpkg.r.inrae::use_kpkg_gitlab()`, dont le
+  `.gitlab-ci.yml` appelle les mêmes composants (ceux de kci.inrae
+  2.2.0) sans `check-devel`.
+  [`create_pkg()`](https://kbosirany.github.io/kpkg.r/dev/reference/create_pkg.md)
+  n’écrit plus que la CI GitHub (`ci = "github"` par défaut) ;
+  `ci = "gitlab"` renvoie vers kpkg.r.inrae. Les badges GitLab de
+  [`use_kpkg_readme()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md)
+  restent.
 - [`copy_template()`](https://kbosirany.github.io/kpkg.r/dev/reference/copy_template.md)
   est exportée, avec un argument `package` : un autre package copie ses
   propres templates de la même façon, et l’en-tête donne son nom et sa
@@ -23,10 +34,9 @@
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
   écrit des workflows qui appellent les workflows réutilisables de
   kpkg.r ([\#17](https://github.com/kbosirany/kpkg.r/issues/17)) ;
-  [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)
-  écrit un `.gitlab-ci.yml` qui inclut les composants de `kci.inrae`
-  (`2.2.0`, forge INRAE). Pour passer un package existant :
-  `use_kpkg_github(overwrite = TRUE)` ou
+  `use_kpkg_gitlab()` écrit un `.gitlab-ci.yml` qui inclut les
+  composants de `kci.inrae` (`2.2.0`, forge INRAE). Pour passer un
+  package existant : `use_kpkg_github(overwrite = TRUE)` ou
   `use_kpkg_gitlab(overwrite = TRUE)`.
 
 - `R-CMD-check` (GitHub) ne teste plus que R release, sur macOS, Windows
@@ -81,8 +91,7 @@
   `dev/build_site.R` (et installent le CLI Quarto et le package quarto
   quand `reports/` contient un livre).
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md),
-  [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)
-  et
+  `use_kpkg_gitlab()` et
   [`use_kpkg_pkgdown()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_pkgdown.md)
   ajoutent les scripts.
 
@@ -112,11 +121,9 @@
   `NEWS.md`, un `.lintr` et un `_pkgdown.yml`, et ajoute l’intégration
   continue GitHub et/ou GitLab.
 - [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
-  et
-  [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)
-  ajoutent des templates d’intégration continue versionnés :
-  `R CMD check` et site pkgdown (branche `main` à la racine, branche
-  `dev` dans `/dev`).
+  et `use_kpkg_gitlab()` ajoutent des templates d’intégration continue
+  versionnés : `R CMD check` et site pkgdown (branche `main` à la
+  racine, branche `dev` dans `/dev`).
 - [`use_kpkg_pkgdown()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_pkgdown.md),
   [`use_kpkg_lintr()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_lintr.md)
   et

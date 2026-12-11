@@ -12,7 +12,7 @@ create_pkg(
   title = NULL,
   description = NULL,
   github_owner = getOption("kpkg.r.github_owner", "kbosirany"),
-  ci = c("github", "gitlab"),
+  ci = "github",
   lang = "fr",
   git = TRUE,
   rstudio = TRUE,
@@ -39,7 +39,7 @@ create_pkg(
 
 - ci:
 
-  Continuous integration to add: `"github"`, `"gitlab"`, both or none
+  Continuous integration to add: `"github"` or none
   ([`character()`](https://rdrr.io/r/base/character.html)).
 
 - lang:
@@ -85,9 +85,8 @@ The path of the package, invisibly.
   ([`use_kpkg_pkgdown()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_pkgdown.md));
 
 - the continuous integration for GitHub
-  ([`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md))
-  and/or GitLab
-  ([`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_gitlab.md)).
+  ([`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)).
+  For GitLab, call `kpkg.r.inrae::use_kpkg_gitlab()` after.
 
 The version of a new package is `0.0.0.9000`. See
 [`vignette("workflow", package = "kpkg.r")`](https://kbosirany.github.io/kpkg.r/dev/articles/workflow.md)
@@ -100,6 +99,7 @@ if (FALSE) { # \dontrun{
 create_pkg("~/projets/monpkg", title = "Do Something Useful")
 
 # Package hosted on a GitLab forge only
-create_pkg("~/projets/monpkg", github_owner = NULL, ci = "gitlab")
+create_pkg("~/projets/monpkg", github_owner = NULL, ci = character())
+kpkg.r.inrae::use_kpkg_gitlab()
 } # }
 ```

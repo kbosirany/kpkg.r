@@ -25,7 +25,7 @@ copy_template(
 - template:
 
   Path of the template in the `templates` folder of `package`, e.g.
-  `"gitlab/gitlab-ci.yml"`.
+  `"github/pkgdown.yaml"`.
 
 - target:
 
@@ -45,7 +45,7 @@ copy_template(
 
   If `TRUE`, the first line of the file written is a comment giving the
   package, its version and the template, e.g.
-  `# Template kpkg.r 0.4.0: gitlab/gitlab-ci.yml`.
+  `# Template kpkg.r 0.4.0: github/pkgdown.yaml`.
 
 - package:
 

@@ -3,7 +3,8 @@
 #' A wrapper around [usethis::create_package()] that also sets up:
 #'
 #' * the author ([kpkg_author()]) in `Authors@R`;
-#' * the `URL` and `BugReports` fields for a GitHub repository;
+#' * the `URL` and `BugReports` fields for a GitHub repository, or the
+#'   `URL` of a repository on another Git forge (`git_url`);
 #' * the AGPL (>= 3) license ([use_kpkg_license()]);
 #' * roxygen2 with markdown, testthat (3rd edition) and `NEWS.md`;
 #' * a `README.Rmd` with the badges ([use_kpkg_readme()]);
@@ -24,6 +25,10 @@
 #'   used for the `URL`, `BugReports` and pkgdown site URL. `NULL` to leave
 #'   them out. Defaults to the option `kpkg.r.github_owner`, or
 #'   `"kbosirany"`.
+#' @param git_url URL of the repository on another Git forge, e.g.
+#'   `"https://forge.inrae.fr/<group>/<package>"`, added to the `URL` field:
+#'   the README installs the package from it. `NULL` for none. Without
+#'   `github_owner` nor `git_url`, the README has no installation section.
 #' @param ci Continuous integration to add: `"github"` or none
 #'   (`character()`).
 #' @param lang Language of the pkgdown site.
@@ -39,7 +44,12 @@
 #' create_pkg("~/projets/monpkg", title = "Do Something Useful")
 #'
 #' # Package hosted on a GitLab forge only
-#' create_pkg("~/projets/monpkg", github_owner = NULL, ci = character())
+#' create_pkg(
+#'   "~/projets/monpkg",
+#'   github_owner = NULL,
+#'   git_url = "https://forge.inrae.fr/mon.groupe/monpkg",
+#'   ci = character()
+#' )
 #' kpkg.r.inrae::use_kpkg_gitlab()
 #' }
 create_pkg <- function(path,
@@ -48,6 +58,7 @@ create_pkg <- function(path,
                        github_owner = getOption(
                          "kpkg.r.github_owner", "kbosirany"
                        ),
+                       git_url = NULL,
                        ci = "github",
                        lang = "fr",
                        git = TRUE,
@@ -75,11 +86,18 @@ create_pkg <- function(path,
   if (!is.null(description)) {
     fields$Description <- description
   }
+  urls <- character()
   if (!is.null(github_owner)) {
     repo <- paste0("https://github.com/", github_owner, "/", name)
     site <- paste0("https://", tolower(github_owner), ".github.io/", name)
-    fields$URL <- paste0(repo, ", ", site, "/")
+    urls <- c(repo, paste0(site, "/"))
     fields$BugReports <- paste0(repo, "/issues")
+  }
+  if (!is.null(git_url)) {
+    urls <- c(urls, sub("/+$", "", git_url))
+  }
+  if (length(urls) > 0) {
+    fields$URL <- paste(urls, collapse = ", ")
   }
 
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
@@ -95,6 +113,7 @@ create_pkg <- function(path,
   use_kpkg_license()
   usethis::use_testthat(3)
   usethis::use_news_md(open = FALSE)
+  set_first_news(path)
   use_kpkg_lintr()
   use_kpkg_pkgdown(lang = lang)
   use_kpkg_readme()
@@ -116,4 +135,15 @@ create_pkg <- function(path,
     usethis::proj_activate(path)
   }
   invisible(path)
+}
+
+# NEWS.md of usethis::use_news_md() says "Initial CRAN submission.": false
+# for a package not on CRAN, which is the usual case here (#26)
+set_first_news <- function(path) {
+  news <- file.path(path, "NEWS.md")
+  lines <- readLines(news, encoding = "UTF-8", warn = FALSE)
+  lines <- sub(
+    "^\\* Initial CRAN submission\\.$", "* Initial version.", lines
+  )
+  writeLines(enc2utf8(lines), news, useBytes = TRUE)
 }

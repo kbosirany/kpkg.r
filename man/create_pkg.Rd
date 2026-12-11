@@ -9,6 +9,7 @@ create_pkg(
   title = NULL,
   description = NULL,
   github_owner = getOption("kpkg.r.github_owner", "kbosirany"),
+  git_url = NULL,
   ci = "github",
   lang = "fr",
   git = TRUE,
@@ -27,6 +28,11 @@ name.}
 used for the \code{URL}, \code{BugReports} and pkgdown site URL. \code{NULL} to leave
 them out. Defaults to the option \code{kpkg.r.github_owner}, or
 \code{"kbosirany"}.}
+
+\item{git_url}{URL of the repository on another Git forge, e.g.
+\code{"https://forge.inrae.fr/<group>/<package>"}, added to the \code{URL} field:
+the README installs the package from it. \code{NULL} for none. Without
+\code{github_owner} nor \code{git_url}, the README has no installation section.}
 
 \item{ci}{Continuous integration to add: \code{"github"} or none
 (\code{character()}).}
@@ -49,7 +55,8 @@ A wrapper around \code{\link[usethis:create_package]{usethis::create_package()}}
 \details{
 \itemize{
 \item the author (\code{\link[=kpkg_author]{kpkg_author()}}) in \code{Authors@R};
-\item the \code{URL} and \code{BugReports} fields for a GitHub repository;
+\item the \code{URL} and \code{BugReports} fields for a GitHub repository, or the
+\code{URL} of a repository on another Git forge (\code{git_url});
 \item the AGPL (>= 3) license (\code{\link[=use_kpkg_license]{use_kpkg_license()}});
 \item roxygen2 with markdown, testthat (3rd edition) and \code{NEWS.md};
 \item a \code{README.Rmd} with the badges (\code{\link[=use_kpkg_readme]{use_kpkg_readme()}});
@@ -68,7 +75,12 @@ conventions.
 create_pkg("~/projets/monpkg", title = "Do Something Useful")
 
 # Package hosted on a GitLab forge only
-create_pkg("~/projets/monpkg", github_owner = NULL, ci = character())
+create_pkg(
+  "~/projets/monpkg",
+  github_owner = NULL,
+  git_url = "https://forge.inrae.fr/mon.groupe/monpkg",
+  ci = character()
+)
 kpkg.r.inrae::use_kpkg_gitlab()
 }
 }

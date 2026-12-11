@@ -1,5 +1,13 @@
 # kpkg.r (development version)
 
+* `create_pkg()` a un argument `git_url`, l'URL du dépôt sur une autre
+  forge Git, ajoutée au champ `URL` : le README installe le package depuis
+  elle (`pak::pak("git::<url>.git")`). Sans `github_owner` ni `git_url`,
+  le README n'a plus de section Installation, au lieu d'un
+  `pak::pak("<package>")` qui supposait le package sur CRAN. Le `NEWS.md`
+  créé dit « Initial version. » et non « Initial CRAN submission. », et la
+  description du README est coupée à 80 caractères (#26).
+
 * Cassant : dans l'image du package (entrée `image`), `r-check`,
   `r-coverage` et `r-pkgdown` n'installent plus les dépendances : l'image
   les contient, avec rcmdcheck, covr, xml2 et pkgdown (#20). Environ 50 s

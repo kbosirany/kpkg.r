@@ -38,15 +38,17 @@ use_kpkg_readme <- function(lifecycle = "experimental", overwrite = FALSE) {
   path <- usethis::proj_get()
   info <- repo_info(path)
   description <- desc::desc_get_field("Description", file = path, default = "")
+  # One paragraph at 80 characters, as the rest of the README (#26)
   description <- gsub("\\s+", " ", trimws(description))
+  description <- paste(strwrap(description, width = 80), collapse = "\n")
+  # No repository known: no installation section rather than a wrong one,
+  # e.g. pak::pak("<package>") for a package not on CRAN (#26)
   install <- if (!is.null(info$github)) {
     sprintf('pak::pak("%s/%s")', info$github$owner, info$github$repo)
   } else if (!is.null(info$gitlab)) {
     sprintf(
       'pak::pak("git::https://%s/%s.git")', info$gitlab$host, info$gitlab$path
     )
-  } else {
-    sprintf('pak::pak("%s")', info$package)
   }
   usethis::use_build_ignore("^README\\.Rmd$", escape = FALSE)
   written <- copy_template(
@@ -54,6 +56,8 @@ use_kpkg_readme <- function(lifecycle = "experimental", overwrite = FALSE) {
     data = list(
       package = info$package,
       description = description,
+      # "" keeps the lines marked `{{installation}}`, NULL drops them
+      installation = if (!is.null(install)) "",
       install = install
     ),
     overwrite = overwrite, header = FALSE

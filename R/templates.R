@@ -189,14 +189,39 @@ use_kpkg_lintr <- function(overwrite = FALSE) {
   invisible(written[!is.na(written)])
 }
 
-# Copies a template into the active project. `{{name}}` placeholders are
-# replaced by `data$name`; a line whose placeholder is NULL is dropped.
-# Returns the path written, or NA if the file exists and is kept.
+#' Copy a template into the active project
+#'
+#' Copies a file of the `templates` folder of an installed package into the
+#' active project (see [usethis::proj_get()]). It is the function behind the
+#' `use_kpkg_*()` functions, exported for the packages that ship templates
+#' of their own in the same way, such as kpkg.r.inrae (#24).
+#'
+#' Unlike [usethis::use_template()], a `{{name}}` placeholder whose value is
+#' `NULL` drops its line (and the blank line after it), and `${{ }}` of
+#' GitHub Actions is left as is.
+#'
+#' @param template Path of the template in the `templates` folder of
+#'   `package`, e.g. `"gitlab/gitlab-ci.yml"`.
+#' @param target Path of the file to write, relative to the project.
+#' @param data Named list: each `{{name}}` placeholder is replaced by
+#'   `data$name`; a line whose placeholder is missing from `data` is dropped.
+#' @param header If `TRUE`, the first line of the file written is a comment
+#'   giving the package, its version and the template, e.g.
+#'   `# Template kpkg.r 0.4.0: gitlab/gitlab-ci.yml`.
+#' @param package Package whose `templates` folder holds `template`.
+#' @inheritParams use_kpkg_github
+#' @return The path of the file written, or `NA` if the file exists and
+#'   `overwrite` is `FALSE`.
+#' @export
+#' @examples
+#' \dontrun{
+#' copy_template("project/lintr", ".lintr", header = FALSE)
+#' }
 copy_template <- function(template, target, data = list(), overwrite = FALSE,
-                          header = TRUE) {
-  src <- system.file("templates", template, package = "kpkg.r")
+                          header = TRUE, package = "kpkg.r") {
+  src <- system.file("templates", template, package = package)
   if (!nzchar(src)) {
-    stop("Unknown template: ", template, call. = FALSE)
+    stop("Unknown template of ", package, ": ", template, call. = FALSE)
   }
   path <- file.path(usethis::proj_get(), target)
   if (file.exists(path) && !overwrite) {
@@ -210,7 +235,7 @@ copy_template <- function(template, target, data = list(), overwrite = FALSE,
   if (header) {
     lines <- c(
       paste0(
-        "# Template kpkg.r ", utils::packageVersion("kpkg.r"), ": ",
+        "# Template ", package, " ", utils::packageVersion(package), ": ",
         template
       ),
       lines

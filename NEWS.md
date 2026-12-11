@@ -1,5 +1,9 @@
 # kpkg.r (development version)
 
+* `copy_template()` est exportée, avec un argument `package` : un autre
+  package copie ses propres templates de la même façon, et l'en-tête
+  donne son nom et sa version (kpkg.r.inrae, #24).
+
 # kpkg.r 0.3.0
 
 * Les workflows réutilisables GitHub (`r-check`, `r-coverage`, `r-pkgdown`,

@@ -102,6 +102,23 @@ test_that("use_kpkg_lintr() writes a .lintr without header", {
   expect_match(lintr[1], "line_length_linter(80L)", fixed = TRUE)
 })
 
+test_that("copy_template() copies the template of another package", {
+  path <- local_pkg()
+
+  # A template of usethis without placeholders stands for kpkg.r.inrae
+  suppressMessages(copy_template("Makefile", "Makefile", package = "usethis"))
+  makefile <- read_file(file.path(path, "Makefile"))
+  expect_equal(
+    makefile[1],
+    paste0("# Template usethis ", packageVersion("usethis"), ": Makefile")
+  )
+
+  expect_error(
+    copy_template("no-such-file", "x", package = "usethis"),
+    "Unknown template of usethis: no-such-file"
+  )
+})
+
 test_that("github_pages_url() handles missing URLs", {
   path <- withr::local_tempdir()
   expect_null(github_pages_url(path))

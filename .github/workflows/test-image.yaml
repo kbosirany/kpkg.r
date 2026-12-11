@@ -1,6 +1,8 @@
-# Self-test of the reusable workflow r-image: build the image of
-# .github/tests/Dockerfile, push it to ghcr.io, then run a job in it, as
-# r-check and r-coverage do. kpkg.r has no Dockerfile of its own.
+# Self-test of the reusable workflow r-image and of the template of
+# use_kpkg_docker(): build the image of the Dockerfile of kpkg.r, written
+# by use_kpkg_docker(), push it to ghcr.io, then run R CMD check of kpkg.r
+# in it with r-check, which does not install the dependencies (#20).
+# R-CMD-check tests r-check on the runners.
 on:
   push:
     branches: [main, dev]
@@ -13,8 +15,6 @@ permissions: read-all
 jobs:
   image:
     uses: ./.github/workflows/r-image.yaml
-    with:
-      dockerfile: .github/tests/Dockerfile
     permissions:
       contents: read
       packages: write
@@ -30,3 +30,11 @@ jobs:
     steps:
       - name: R of the image
         run: Rscript -e 'cat(R.version.string, "\n")'
+
+  # R CMD check of kpkg.r in the image: the dependencies come from it
+  check-image:
+    needs: image
+    uses: ./.github/workflows/r-check.yaml
+    with:
+      os: '["ubuntu-latest"]'
+      image: ${{ needs.image.outputs.image }}

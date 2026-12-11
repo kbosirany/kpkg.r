@@ -27,8 +27,10 @@
 # of its KPKG_DEST (`path: docs`) as an artifact named `render-<item>`; the
 # job `build` merges them all in KPKG_DEST before the script.
 #
-# With `image` (see r-image), the site is built in the image of the package;
-# the deployment stays on the runner (it needs git and rsync).
+# With `image` (see r-image), the site is built in the image of the package,
+# which holds the dependencies and pkgdown (Dockerfile of
+# kpkg.r::use_kpkg_docker()): the job only installs the package (#20). The
+# deployment stays on the runner (it needs git and rsync).
 on:
   workflow_call:
     inputs:
@@ -89,10 +91,17 @@ jobs:
           hashFiles('reports/*/_quarto.yml',
                     'presentations/*/_quarto.yml') != ''
 
+      # On the runner only: the image holds them
       - uses: r-lib/actions/setup-r-dependencies@v2
+        if: inputs.image == ''
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
+
+      # In the image, the package of the branch, which the reports may load
+      - name: Install the package
+        if: inputs.image != ''
+        run: R CMD INSTALL .
 
       - name: Build site
         run: |

@@ -9,7 +9,9 @@
 #       uses: kbosirany/kpkg.r/.github/workflows/r-coverage.yaml@<tag>
 #       secrets: inherit
 #
-# With `image` (see r-image), the job runs in the image of the package.
+# With `image` (see r-image), the job runs in the image of the package,
+# which holds the dependencies, covr and xml2 (Dockerfile of
+# kpkg.r::use_kpkg_docker()): it does not install them (#20).
 # Without it, when the Dockerfile of the package (input `dockerfile`)
 # declares `ARG QUARTO_VERSION=<version>`, the job installs this version of
 # the Quarto CLI (#11).
@@ -79,7 +81,9 @@ jobs:
         with:
           version: ${{ steps.quarto.outputs.version }}
 
+      # On the runner only: the image holds them
       - uses: r-lib/actions/setup-r-dependencies@v2
+        if: inputs.image == ''
         with:
           extra-packages: any::covr, any::xml2
           needs: coverage

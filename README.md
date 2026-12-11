@@ -43,6 +43,7 @@ kpkg.r.inrae::use_kpkg_gitlab()  # .gitlab-ci.yml (forge INRAE)
 use_kpkg_github()   # .github/workflows/ : appels des workflows de kpkg.r
 use_kpkg_pkgdown()  # _pkgdown.yml (site main à la racine, dev dans /dev)
 use_kpkg_lintr()    # .lintr, lignes de 80 caractères au plus
+use_kpkg_docker()   # Dockerfile de l'image de la CI, avec les dépendances
 use_kpkg_license()  # licence AGPL (>= 3) : DESCRIPTION et LICENSE.md
 use_kpkg_readme()   # README.Rmd avec badges (pipeline, couverture, ...)
 use_kpkg_badges()   # met à jour les badges d'un README existant

@@ -15,6 +15,8 @@
 #
 # With `image` (see r-image), Ubuntu with R release runs in the image of the
 # package, job `ubuntu-latest (image)`; the other jobs stay on the runners.
+# The image holds the dependencies and rcmdcheck (Dockerfile of
+# kpkg.r::use_kpkg_docker()): this job does not install them (#20).
 #
 # Quarto: when the Dockerfile of the package (input `dockerfile`) declares
 # `ARG QUARTO_VERSION=<version>`, the jobs on the runners install this
@@ -113,7 +115,9 @@ jobs:
         with:
           version: ${{ steps.quarto.outputs.version }}
 
+      # On the runners only: the image holds them
       - uses: r-lib/actions/setup-r-dependencies@v2
+        if: matrix.os != 'ubuntu-latest' || inputs.image == ''
         with:
           extra-packages: any::rcmdcheck
           needs: check

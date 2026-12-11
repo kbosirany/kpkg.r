@@ -23,17 +23,21 @@ of the installed package), `target` (path in the package created) and
 ``` r
 kpkg_templates()
 #>                    template                               target
-#> 1   github/R-CMD-check.yaml   .github/workflows/R-CMD-check.yaml
-#> 2       github/pkgdown.yaml       .github/workflows/pkgdown.yaml
-#> 3 github/test-coverage.yaml .github/workflows/test-coverage.yaml
-#> 4      project/_pkgdown.yml                         _pkgdown.yml
-#> 5        project/README.Rmd                           README.Rmd
-#> 6             project/lintr                               .lintr
+#> 1         docker/Dockerfile                           Dockerfile
+#> 2       docker/dockerignore                        .dockerignore
+#> 3   github/R-CMD-check.yaml   .github/workflows/R-CMD-check.yaml
+#> 4       github/pkgdown.yaml       .github/workflows/pkgdown.yaml
+#> 5 github/test-coverage.yaml .github/workflows/test-coverage.yaml
+#> 6      project/_pkgdown.yml                         _pkgdown.yml
+#> 7        project/README.Rmd                           README.Rmd
+#> 8             project/lintr                               .lintr
 #>                fun
-#> 1  use_kpkg_github
-#> 2  use_kpkg_github
+#> 1  use_kpkg_docker
+#> 2  use_kpkg_docker
 #> 3  use_kpkg_github
-#> 4 use_kpkg_pkgdown
-#> 5  use_kpkg_readme
-#> 6   use_kpkg_lintr
+#> 4  use_kpkg_github
+#> 5  use_kpkg_github
+#> 6 use_kpkg_pkgdown
+#> 7  use_kpkg_readme
+#> 8   use_kpkg_lintr
 ```

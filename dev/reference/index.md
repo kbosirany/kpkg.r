@@ -10,6 +10,8 @@
   : Default package author
 - [`kpkg_templates()`](https://kbosirany.github.io/kpkg.r/dev/reference/kpkg_templates.md)
   : Templates shipped with kpkg.r
+- [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
+  : Add the Dockerfile of the CI image
 - [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
   : Add the GitHub Actions workflows
 - [`use_kpkg_license()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_license.md)

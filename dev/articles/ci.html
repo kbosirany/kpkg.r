@@ -167,10 +167,27 @@ changé</td>
 </tr>
 </tbody>
 </table>
-<p>L’image doit contenir R et pandoc, et Quarto pour les rapports.
-Déclarer <code>ARG REMOTES_SHA</code> avant l’étape qui installe les
-remotes de <code>DESCRIPTION</code> : l’argument change avec leurs
-commits.</p>
+<p>Le <code>Dockerfile</code> s’écrit avec
+<code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code>, ou
+<code>use_kpkg_docker(quarto = TRUE)</code> pour un package qui rend des
+livres ou des présentations : la dernière version de Quarto, lue sur
+quarto.org à l’écriture du fichier, y reste fixée pour que l’image et
+les runners aient la même.
+<code>use_kpkg_docker(quarto = TRUE, overwrite = TRUE)</code> passe à la
+dernière version. Ensuite,
+<code>use_kpkg_github(overwrite = TRUE)</code> écrit les workflows qui
+construisent l’image avec <code>r-image</code> et y lancent leurs jobs
+(par défaut dès que le package a un <code>Dockerfile</code>).</p>
+<p>L’image contient R, pandoc, les dépendances de
+<code>DESCRIPTION</code> (avec <code>Suggests</code> et
+<code>Config/Needs</code>) et les packages des jobs : rcmdcheck, covr,
+xml2 et pkgdown. Les jobs dans l’image ne les installent donc pas :
+environ 50 s de moins par job (#20). Garder ces lignes en modifiant le
+fichier, par exemple pour ajouter des bibliothèques système ; sans
+elles, le job échoue sur un package absent. <code>r-image</code>
+reconstruit l’image quand <code>DESCRIPTION</code> change, et quand un
+commit d’un remote change (<code>ARG REMOTES_SHA</code>, avant
+l’installation des dépendances).</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.3.0</span></span>

@@ -54,8 +54,15 @@ Labels : ceux de GitHub par défaut.
   package écrit son script ; sans script, la CI lance
   [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
 - 2026-12-05 (#9) : l’image de la CI GitHub est construite par `r-image`
-  (comme `r-image` de kpkg.r.inrae). Le `Dockerfile` et le devcontainer
-  écrits par kpkg.r restent en pause (PR \#11 en brouillon).
+  (comme `r-image` de kpkg.r.inrae).
+- 2026-12-11 (#20, remplace la pause du `Dockerfile` de \#9 et « pas
+  maintenant » de \#20) :
+  [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
+  écrit le `Dockerfile` ; ses lignes de dépendances sont le contrat, et
+  les workflows ne réinstallent rien dans l’image (pas d’entrée
+  `install_deps`, à la différence de GitLab). Quarto seulement sur
+  demande : tous les packages n’en ont pas besoin. Le devcontainer reste
+  en pause (PR \#11).
 
 ## Contrat avec la CI partagée
 

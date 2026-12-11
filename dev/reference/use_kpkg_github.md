@@ -10,7 +10,8 @@ of this version of kpkg.r (see
 ``` r
 use_kpkg_github(
   workflows = c("R-CMD-check", "pkgdown", "test-coverage"),
-  overwrite = FALSE
+  overwrite = FALSE,
+  image = file.exists(file.path(usethis::proj_get(), "Dockerfile"))
 )
 ```
 
@@ -24,6 +25,11 @@ use_kpkg_github(
 
   Whether to replace existing files, e.g. to update them to the
   templates of the installed kpkg.r version.
+
+- image:
+
+  Whether the jobs run in the image of the `Dockerfile` of the package.
+  By default, when the package has a `Dockerfile`.
 
 ## Value
 
@@ -44,6 +50,12 @@ The paths of the files written, invisibly.
 - `test-coverage`: test coverage with covr, uploaded to Codecov (secret
   `CODECOV_TOKEN`), for the coverage badge of
   [`use_kpkg_readme()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md).
+
+With `image = TRUE`, each workflow first builds the image of the
+`Dockerfile` of the package with the reusable workflow `r-image`, then
+runs its job in it (for `R-CMD-check`, Ubuntu only): the image holds the
+dependencies, see
+[`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md).
 
 ## See also
 

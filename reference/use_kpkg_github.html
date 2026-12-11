@@ -4,30 +4,30 @@ workflows of kpkg.r, in its own folder .github/workflows/, at the tag
 of this version of kpkg.r (see vignette(&quot;ci&quot;)):"><meta property="og:description" content="Writes into .github/workflows/ the workflows that call the reusable
 workflows of kpkg.r, in its own folder .github/workflows/, at the tag
 of this version of kpkg.r (see vignette(&quot;ci&quot;)):"></head><body>
-    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+    <a href="#main" class="visually-hidden-focusable">Passer au contenu</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Navigation sur le site"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.6.0</small>
 
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Référence</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ci.html">Intégration continue GitHub</a></li>
     <li><a class="dropdown-item" href="../articles/workflow.html">Conventions de développement</a></li>
   </ul></li>
-<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changements</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
- <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Rechercher sur le site" placeholder="Rechercher" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/kbosirany/kpkg.r/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
@@ -38,7 +38,7 @@ of this version of kpkg.r (see vignette(&quot;ci&quot;)):"></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Add the GitHub Actions workflows</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kbosirany/kpkg.r/blob/v0.5.0/R/templates.R" class="external-link"><code>R/templates.R</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.6.0/R/templates.R" class="external-link"><code>R/templates.R</code></a></small>
       <div class="d-none name"><code>use_kpkg_github.Rd</code></div>
     </div>
 
@@ -49,7 +49,7 @@ of this version of kpkg.r (see <code><a href="../articles/ci.html">vignette("ci"
     </div>
 
     <div class="section level2">
-    <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
+    <h2 id="ref-usage">Utilisation<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">use_kpkg_github</span><span class="op">(</span></span>
 <span>  workflows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R-CMD-check"</span>, <span class="st">"pkgdown"</span>, <span class="st">"test-coverage"</span><span class="op">)</span>,</span>
 <span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -62,7 +62,8 @@ of this version of kpkg.r (see <code><a href="../articles/ci.html">vignette("ci"
 
 
 <dl><dt id="arg-workflows">workflows<a class="anchor" aria-label="anchor" href="#arg-workflows"></a></dt>
-<dd><p>Workflows to add.</p></dd>
+<dd><p>Workflows to add (with <code>image = TRUE</code>, the jobs of
+<code>CI</code>).</p></dd>
 
 
 <dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
@@ -76,14 +77,16 @@ package. By default, when the package has a <code>Dockerfile</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
-    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <h2 id="valeur-de-retour">Valeur de retour<a class="anchor" aria-label="anchor" href="#valeur-de-retour"></a></h2>
     <p>The paths of the files written, invisibly.</p>
     </div>
     <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <h2 id="d-tails">Détails<a class="anchor" aria-label="anchor" href="#d-tails"></a></h2>
 
-<ul><li><p><code>R-CMD-check</code>: <code>R CMD check</code> with R release on macOS, Windows and
-Ubuntu, on pushes to <code>main</code> and <code>dev</code> and on pull requests.</p></li>
+<ul><li><p><code>R-CMD-check</code>: <code>R CMD check</code> with R release on Ubuntu, on pushes to
+<code>main</code> and <code>dev</code> and on pull requests. With it, <code>R-CMD-check-os</code>: the
+same on macOS and Windows, on pushes to <code>main</code> and <code>dev</code> only (or by
+hand), whose minutes cost more for rare failures (#39).</p></li>
 <li><p><code>pkgdown</code>: builds the pkgdown site and deploys it on the <code>gh-pages</code>
 branch, the site of <code>main</code> at the root and the site of <code>dev</code> in <code>/dev</code>.
 It runs <code>dev/build_site.R</code> when the package has it, for example to
@@ -91,19 +94,23 @@ render the Quarto reports with <code>quarto.r::build_site()</code>; the script
 writes the site in the folder <code>KPKG_DEST</code>. Else <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</p></li>
 <li><p><code>test-coverage</code>: test coverage with covr, uploaded to Codecov (secret
 <code>CODECOV_TOKEN</code>), for the coverage badge of <code><a href="use_kpkg_readme.html">use_kpkg_readme()</a></code>.</p></li>
-</ul><p>With <code>image = TRUE</code>, each workflow first builds the image of the
-<code>Dockerfile</code> of the package with the reusable workflow <code>r-image</code>, then
-runs its job in it (for <code>R-CMD-check</code>, Ubuntu only): the image holds the
-dependencies, see <code><a href="use_kpkg_docker.html">use_kpkg_docker()</a></code>.</p>
+</ul><p>With <code>image = TRUE</code>, these jobs go into one workflow, <code>CI</code>, as a pipeline
+of GitLab: its job <code>image</code> builds the image of the <code>Dockerfile</code> of the
+package once with the reusable workflow <code>r-image</code>, then the jobs run in
+it: the image holds the dependencies, see <code><a href="use_kpkg_docker.html">use_kpkg_docker()</a></code>. One
+workflow, so that the image is built once by push (#32). The workflows
+written before from the other templates of kpkg.r are removed, and the
+other way round. <code>R-CMD-check-os</code> stays apart: it does not use the
+image.</p>
     </div>
     <div class="section level2">
-    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <h2 id="voir-galement">Voir également<a class="anchor" aria-label="anchor" href="#voir-galement"></a></h2>
     <div class="dont-index"><p><code>kpkg.r.inrae::use_kpkg_gitlab()</code> for the GitLab CI
 equivalent, on the INRAE forge.</p></div>
     </div>
 
     <div class="section level2">
-    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <h2 id="ref-examples">Exemples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="fu">use_kpkg_github</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># Update the workflows after updating kpkg.r</span></span></span>
@@ -111,16 +118,16 @@ equivalent, on the INRAE forge.</p></div>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table des matières"><h2>Sur cette page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Kevin Bosirany Orlando.</p>
+  <p>Développé par Kevin Bosirany Orlando.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+  <p>Site créé avec <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

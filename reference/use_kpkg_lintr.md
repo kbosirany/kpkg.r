@@ -3,7 +3,7 @@
 Writes a `.lintr` with the default linters and a maximum line length of
 80 characters. Run `lintr::lint_package()` to check the code.
 
-## Usage
+## Utilisation
 
 ``` r
 use_kpkg_lintr(overwrite = FALSE)
@@ -16,11 +16,11 @@ use_kpkg_lintr(overwrite = FALSE)
   Whether to replace existing files, e.g. to update them to the
   templates of the installed kpkg.r version.
 
-## Value
+## Valeur de retour
 
 The path of the file written, invisibly.
 
-## Examples
+## Exemples
 
 ``` r
 if (FALSE) { # \dontrun{

@@ -5,7 +5,7 @@ author, license, tests and documentation setup, and add versioned
 continuous integration templates for 'GitHub Actions' (package check and
 'pkgdown' site with a released and a development version).
 
-## See also
+## Voir également
 
 Useful links:
 
@@ -15,7 +15,7 @@ Useful links:
 
 - Report bugs at <https://github.com/kbosirany/kpkg.r/issues>
 
-## Author
+## Auteur·rice
 
 **Maintainer**: Kevin Bosirany Orlando <kevinbosirany@gmail.com>
 ([ORCID](https://orcid.org/0009-0009-2784-3108))

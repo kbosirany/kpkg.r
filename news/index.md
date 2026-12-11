@@ -1,4 +1,39 @@
-# Changelog
+# Changements
+
+## kpkg.r 0.6.0
+
+- Cassant pour un package avec `Dockerfile` :
+  [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md)
+  écrit un seul workflow, `CI`, comme un pipeline GitLab : le job
+  `image` construit l’image une fois, puis check, couverture et site
+  l’attendent. Avant, chaque workflow appelait `r-image` et l’image
+  était construite trois fois par push
+  ([\#32](https://github.com/kbosirany/kpkg.r/issues/32)). Les workflows
+  `R-CMD-check`, `pkgdown` et `test-coverage` écrits avant par kpkg.r
+  sont retirés ; le badge du README suit le workflow. Les statuts requis
+  par les règles de branche sont à revoir (jobs de `CI`).
+- `r-image` ne construit l’image que si `DESCRIPTION` ou le `Dockerfile`
+  changent : sur `main` et `dev`, par rapport au push précédent (ou à la
+  main, `workflow_dispatch`) ; dans une pull request, par rapport à la
+  branche cible, dont elle reprend l’image sinon
+  ([\#32](https://github.com/kbosirany/kpkg.r/issues/32)). Avant, `main`
+  et `dev` la reconstruisaient à chaque run, et une pull request se
+  comparait toujours à `dev`. Une nouvelle image de base ou un nouveau
+  commit d’un remote ne la reconstruisent plus d’eux-mêmes : lancer `CI`
+  à la main.
+- Cassant : `R-CMD-check` (ou `CI`) ne teste plus qu’Ubuntu, à chaque
+  push et pull request. macOS et Windows passent dans un workflow à
+  part, `R-CMD-check-os`, lancé sur un push vers `main` ou `dev`, ou à
+  la main : ils n’attendent plus l’image, et ne coûtent plus de minutes
+  à chaque pull request
+  ([\#39](https://github.com/kbosirany/kpkg.r/issues/39)). Leurs jobs ne
+  doivent pas être des statuts requis sur les pull requests.
+- CI de kpkg.r : un seul workflow `CI`, comme le modèle, avec le check
+  Ubuntu et le site dans son image
+  ([\#32](https://github.com/kbosirany/kpkg.r/issues/32),
+  [\#35](https://github.com/kbosirany/kpkg.r/issues/35)) ; macOS et
+  Windows dans `R-CMD-check-os`
+  ([\#39](https://github.com/kbosirany/kpkg.r/issues/39)).
 
 ## kpkg.r 0.5.0
 

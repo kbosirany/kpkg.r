@@ -5,7 +5,7 @@ workflows of kpkg.r, in its own folder `.github/workflows/`, at the tag
 of this version of kpkg.r (see
 [`vignette("ci")`](https://kbosirany.github.io/kpkg.r/articles/ci.md)):
 
-## Usage
+## Utilisation
 
 ``` r
 use_kpkg_github(
@@ -19,7 +19,7 @@ use_kpkg_github(
 
 - workflows:
 
-  Workflows to add.
+  Workflows to add (with `image = TRUE`, the jobs of `CI`).
 
 - overwrite:
 
@@ -31,14 +31,16 @@ use_kpkg_github(
   Whether the jobs run in the image of the `Dockerfile` of the package.
   By default, when the package has a `Dockerfile`.
 
-## Value
+## Valeur de retour
 
 The paths of the files written, invisibly.
 
-## Details
+## Détails
 
-- `R-CMD-check`: `R CMD check` with R release on macOS, Windows and
-  Ubuntu, on pushes to `main` and `dev` and on pull requests.
+- `R-CMD-check`: `R CMD check` with R release on Ubuntu, on pushes to
+  `main` and `dev` and on pull requests. With it, `R-CMD-check-os`: the
+  same on macOS and Windows, on pushes to `main` and `dev` only (or by
+  hand), whose minutes cost more for rare failures (#39).
 
 - `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
   branch, the site of `main` at the root and the site of `dev` in
@@ -51,18 +53,22 @@ The paths of the files written, invisibly.
   `CODECOV_TOKEN`), for the coverage badge of
   [`use_kpkg_readme()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_readme.md).
 
-With `image = TRUE`, each workflow first builds the image of the
-`Dockerfile` of the package with the reusable workflow `r-image`, then
-runs its job in it (for `R-CMD-check`, Ubuntu only): the image holds the
-dependencies, see
+With `image = TRUE`, these jobs go into one workflow, `CI`, as a
+pipeline of GitLab: its job `image` builds the image of the `Dockerfile`
+of the package once with the reusable workflow `r-image`, then the jobs
+run in it: the image holds the dependencies, see
 [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_docker.md).
+One workflow, so that the image is built once by push (#32). The
+workflows written before from the other templates of kpkg.r are removed,
+and the other way round. `R-CMD-check-os` stays apart: it does not use
+the image.
 
-## See also
+## Voir également
 
 `kpkg.r.inrae::use_kpkg_gitlab()` for the GitLab CI equivalent, on the
 INRAE forge.
 
-## Examples
+## Exemples
 
 ``` r
 if (FALSE) { # \dontrun{

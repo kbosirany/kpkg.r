@@ -7,7 +7,6 @@ et les templates `use_kpkg_*()` supposent.
 ## Créer un package
 
 ``` r
-
 library(kpkg.r)
 create_pkg("~/projets/monpkg", title = "Do Something Useful")
 ```
@@ -31,7 +30,6 @@ mettent à jour avec les fonctions `use_kpkg_*()` (`overwrite = TRUE`
 pour remplacer un fichier existant). La licence suit la même logique :
 
 ``` r
-
 use_kpkg_license()
 ```
 
@@ -54,12 +52,11 @@ badges dépendent des dépôts de l’URL de `DESCRIPTION` :
 
 | Forge | Badges | Alimentés par |
 |----|----|----|
-| GitHub | `R-CMD-check`, Codecov | workflows `R-CMD-check` et `test-coverage` |
+| GitHub | `R-CMD-check` (ou `CI`), Codecov | workflows `R-CMD-check` et `test-coverage`, ou `CI` avec un `Dockerfile` |
 | GitLab (tout autre hôte) | pipeline, coverage | jobs `check` et `coverage` du `.gitlab-ci.yml` |
 | les deux | cycle de vie, licence | `lifecycle` et champ `License` |
 
 ``` r
-
 # Package existant : ajouter la couverture et mettre à jour les badges
 use_kpkg_github("test-coverage")
 use_kpkg_badges()
@@ -84,7 +81,6 @@ Les numéros de version se gèrent avec
 qui met à jour `DESCRIPTION` et `NEWS.md` :
 
 ``` r
-
 usethis::use_version("patch") # 0.1.0.9000 -> 0.1.1
 usethis::use_version("minor") # 0.1.0.9000 -> 0.2.0
 usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
@@ -121,7 +117,9 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 3.  Facultatif, **Settings** \> **Rules** \> **Rulesets** \> **New
     ruleset** \> **New branch ruleset** sur `main` (et `dev`) : *Require
     a pull request before merging* et *Require status checks to pass*
-    (ajouter les jobs `R-CMD-check`).
+    (ajouter les jobs `R-CMD-check`, ou `CI` avec un `Dockerfile` ; pas
+    ceux de `R-CMD-check-os`, qui ne tournent pas sur les pull requests
+    : ils bloqueraient la fusion).
 4.  Sur la page d’accueil du dépôt, roue dentée de **About** : cocher
     **Use your GitHub Pages website** pour afficher l’adresse du site.
 5.  Couverture de tests (badge Codecov) : se connecter à

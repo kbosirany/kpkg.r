@@ -4,7 +4,7 @@ A wrapper around
 [`usethis::create_package()`](https://usethis.r-lib.org/reference/create_package.html)
 that also sets up:
 
-## Usage
+## Utilisation
 
 ``` r
 create_pkg(
@@ -67,11 +67,11 @@ create_pkg(
 
   Whether to open the new package, in a new RStudio session if possible.
 
-## Value
+## Valeur de retour
 
 The path of the package, invisibly.
 
-## Details
+## Détails
 
 - the author
   ([`kpkg_author()`](https://kbosirany.github.io/kpkg.r/reference/kpkg_author.md))
@@ -102,7 +102,7 @@ The version of a new package is `0.0.0.9000`. See
 [`vignette("workflow", package = "kpkg.r")`](https://kbosirany.github.io/kpkg.r/articles/workflow.md)
 for the branch and version conventions.
 
-## Examples
+## Exemples
 
 ``` r
 if (FALSE) { # \dontrun{

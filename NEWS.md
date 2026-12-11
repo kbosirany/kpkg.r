@@ -1,5 +1,12 @@
 # kpkg.r (development version)
 
+* `r-pkgdown` a une entrée `rendered` (`false` par défaut) : les livres et
+  présentations rendus avant, en parallèle, par des jobs du workflow
+  appelant (artefacts `render-*`, par exemple `quarto-render` de
+  kquarto.r) sont fusionnés dans le site, et `KPKG_RENDERED=true` dit à
+  `dev/build_site.R` de ne pas les rendre à nouveau (#29). Sans l'entrée,
+  rien ne change.
+
 # kpkg.r 0.4.0
 
 * Cassant : la CI GitLab quitte kpkg.r pour kpkg.r.inrae (forge INRAE,

@@ -16,7 +16,16 @@
 # (kpkg.r.inrae, r-pkgdown):
 # - KPKG_DEST: folder where the site must be written (`docs`);
 # - PKGDOWN_DEV_MODE: "release" or "devel", read by pkgdown (the site of
-#   dev is written in `<KPKG_DEST>/dev`).
+#   dev is written in `<KPKG_DEST>/dev`);
+# - KPKG_RENDERED: "true" when the books and presentations are already
+#   rendered in KPKG_DEST (input `rendered`): the script must not render
+#   them again, e.g. kquarto.r::build_site(check_rendered = TRUE).
+#
+# With `rendered`, the books and presentations are rendered before, in jobs
+# of the caller (e.g. one job by item, workflow quarto-render of
+# kquarto.r), with the same PKGDOWN_DEV_MODE. Each job uploads the content
+# of its KPKG_DEST (`path: docs`) as an artifact named `render-<item>`; the
+# job `build` merges them all in KPKG_DEST before the script.
 #
 # With `image` (see r-image), the site is built in the image of the package;
 # the deployment stays on the runner (it needs git and rsync).
@@ -29,6 +38,13 @@ on:
         description: >-
           Image of the job (output of r-image). Empty: the runner, with R
           set up by r-lib/actions.
+      rendered:
+        type: boolean
+        default: false
+        description: >-
+          The books and presentations are rendered by jobs of the caller,
+          in the artifacts `render-*`: merged in the site, not rendered
+          again (KPKG_RENDERED). Needs dev/build_site.R.
 
 name: r-pkgdown
 
@@ -46,8 +62,17 @@ jobs:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       KPKG_DEST: docs
       PKGDOWN_DEV_MODE: ${{ github.ref_name == 'dev' && 'devel' || 'release' }}
+      KPKG_RENDERED: ${{ inputs.rendered }}
     steps:
       - uses: actions/checkout@v5
+
+      # Books and presentations rendered by the jobs of the caller
+      - uses: actions/download-artifact@v5
+        if: inputs.rendered
+        with:
+          pattern: render-*
+          merge-multiple: true
+          path: docs
 
       - uses: r-lib/actions/setup-pandoc@v2
         if: inputs.image == ''

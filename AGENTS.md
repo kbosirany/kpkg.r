@@ -62,4 +62,7 @@ trois.
 - `KPKG_DEST` : dossier où `dev/build_site.R` écrit le site (`docs` sur
   GitHub, `public` sur GitLab) ;
 - `KPKG_OUTPUT_FORMAT` : formats rendus en plus du HTML (`quarto-render`) ;
+- `KPKG_RENDERED` (GitHub, #29) : `true` quand `r-pkgdown` a reçu les
+  livres et présentations rendus (artefacts `render-*`) ; le script ne
+  les rend pas ;
 - `PKGDOWN_DEV_MODE` (pkgdown) : `release` sur `main`, `devel` sur `dev`.

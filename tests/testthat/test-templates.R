@@ -72,7 +72,7 @@ test_that("existing files are kept unless overwrite = TRUE", {
 test_that("use_kpkg_docker() installs the dependencies, Quarto on demand", {
   path <- local_pkg()
   suppressMessages(files <- use_kpkg_docker())
-  expect_length(files, 2)
+  expect_length(files, 3)
   docker <- read_file(file.path(path, "Dockerfile"))
   # The lines the CI jobs rely on: without them, a job in the image fails
   expect_true("COPY DESCRIPTION ./" %in% docker)
@@ -93,6 +93,22 @@ test_that("use_kpkg_docker() installs the dependencies, Quarto on demand", {
   # One line `ARG QUARTO_VERSION=<version>`: r-check reads it (#11)
   expect_equal(sum(docker == "ARG QUARTO_VERSION=1.2.3"), 1)
   expect_true(any(grepl("install_quarto.sh", docker, fixed = TRUE)))
+})
+
+test_that("use_kpkg_docker() writes a devcontainer on the Dockerfile", {
+  path <- local_pkg()
+  suppressMessages(use_kpkg_docker())
+  devcontainer <- file.path(path, ".devcontainer", "devcontainer.json")
+  # Built from the Dockerfile of the package, the image of the CI
+  lines <- read_file(devcontainer)
+  expect_true('    "dockerfile": "../Dockerfile",' %in% lines)
+  expect_true('    "context": ".."' %in% lines)
+  # Not root: the files written in the package belong to the host user
+  expect_true('  "remoteUser": "r"' %in% lines)
+  expect_false(any(grepl("{{", lines, fixed = TRUE)))
+  expect_true(
+    "^\\.devcontainer$" %in% read_file(file.path(path, ".Rbuildignore"))
+  )
 })
 
 test_that("use_kpkg_docker() writes the latest Quarto by default", {

@@ -1,3 +1,10 @@
+# kpkg.r 0.8.0
+
+* `use_kpkg_docker()` écrit aussi `.devcontainer/devcontainer.json`, qui
+  construit l'image du `Dockerfile` : VS Code, Positron ou la CLI
+  `devcontainer` ouvrent le package dans l'image de la CI, pour la tester
+  avant un push (#9). kpkg.r a le sien.
+
 # kpkg.r 0.7.0
 
 * Cassant : `r-check` ne teste que R release ; son entrée `r` et le job des

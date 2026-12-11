@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 0.7.0
 
 * Cassant : `r-check` ne teste que R release ; son entrée `r` et le job des

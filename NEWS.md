@@ -1,5 +1,9 @@
 # kpkg.r (development version)
 
+* Les workflows réutilisables passent aux actions sur Node 24
+  (`upload-artifact@v7`, `download-artifact@v8`, `docker/*` v4 et v7,
+  `codecov-action@v7`) : GitHub retire Node 20 des runners (#48).
+
 # kpkg.r 0.8.0
 
 * `use_kpkg_docker()` écrit aussi `.devcontainer/devcontainer.json`, qui

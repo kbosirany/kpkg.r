@@ -4,8 +4,8 @@
 # of GitLab, the job `image` runs first, once, and the others wait for it.
 # - image: r-image builds the image when DESCRIPTION or the Dockerfile
 #   change, else uses the one of main or dev;
-{{check}}# - check: R CMD check with R release, Ubuntu in the image, macOS and
-{{check}}#   Windows on the runners;
+{{check}}# - check: R CMD check with R release on Ubuntu, in the image (macOS
+{{check}}#   and Windows: workflow R-CMD-check-os, on main and dev only);
 {{cov}}# - coverage: test coverage with covr, uploaded to Codecov (secret
 {{cov}}#   CODECOV_TOKEN, see https://app.codecov.io);
 {{pkgdown}}# - pkgdown: site on the gh-pages branch, main at the root and dev in
@@ -35,6 +35,7 @@ jobs:
 {{check}}    needs: image
 {{check}}    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@{{kpkg}}
 {{check}}    with:
+{{check}}      os: '["ubuntu-latest"]'
 {{check}}      image: ${{ needs.image.outputs.image }}
 {{cov}}
 {{cov}}  coverage:

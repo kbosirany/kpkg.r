@@ -64,6 +64,11 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   reprend l'image). Rejeté : trois workflows avec un hash ou un meneur
   (`concurrency` annule le job en attente). Prix : une nouvelle image de
   base ne reconstruit qu'à la main (`workflow_dispatch`).
+- 2026-12-11 (#39) : macOS et Windows dans leur propre workflow,
+  `R-CMD-check-os`, sur push vers `main`/`dev` et à la main ; `CI` et
+  `R-CMD-check` ne testent qu'Ubuntu. Même règle avec ou sans
+  `Dockerfile`. Rejeté : deux jobs dans `CI` (mêmes déclencheurs). Prix :
+  une PR vers `dev` n'est pas testée sur ces systèmes avant sa fusion.
 
 ## Contrat avec la CI partagée
 

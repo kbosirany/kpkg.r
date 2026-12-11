@@ -1,6 +1,6 @@
-# R CMD check with R release on macOS, Windows and Ubuntu: the reusable
-# workflow r-check of https://github.com/kbosirany/kpkg.r. Its version
-# is the tag after `@`.
+# R CMD check with R release on Ubuntu: the reusable workflow r-check of
+# https://github.com/kbosirany/kpkg.r. Its version is the tag after `@`.
+# macOS and Windows: workflow R-CMD-check-os, on main and dev only.
 on:
   push:
     branches: [main, dev]
@@ -13,3 +13,5 @@ permissions: read-all
 jobs:
   check:
     uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@{{kpkg}}
+    with:
+      os: '["ubuntu-latest"]'

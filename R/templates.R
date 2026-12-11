@@ -19,6 +19,7 @@ kpkg_templates <- function() {
       "docker/dockerignore",
       "github/CI.yaml",
       "github/R-CMD-check.yaml",
+      "github/R-CMD-check-os.yaml",
       "github/pkgdown.yaml",
       "github/test-coverage.yaml",
       "project/_pkgdown.yml",
@@ -30,6 +31,7 @@ kpkg_templates <- function() {
       ".dockerignore",
       ".github/workflows/CI.yaml",
       ".github/workflows/R-CMD-check.yaml",
+      ".github/workflows/R-CMD-check-os.yaml",
       ".github/workflows/pkgdown.yaml",
       ".github/workflows/test-coverage.yaml",
       "_pkgdown.yml",
@@ -39,6 +41,7 @@ kpkg_templates <- function() {
     fun = c(
       "use_kpkg_docker",
       "use_kpkg_docker",
+      "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
@@ -66,8 +69,10 @@ ci_versions <- c(kpkg = "v0.6.0")
 #' workflows of kpkg.r, in its own folder `.github/workflows/`, at the tag
 #' of this version of kpkg.r (see `vignette("ci")`):
 #'
-#' * `R-CMD-check`: `R CMD check` with R release on macOS, Windows and
-#'   Ubuntu, on pushes to `main` and `dev` and on pull requests.
+#' * `R-CMD-check`: `R CMD check` with R release on Ubuntu, on pushes to
+#'   `main` and `dev` and on pull requests. With it, `R-CMD-check-os`: the
+#'   same on macOS and Windows, on pushes to `main` and `dev` only (or by
+#'   hand), whose minutes cost more for rare failures (#39).
 #' * `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
 #'   branch, the site of `main` at the root and the site of `dev` in `/dev`.
 #'   It runs `dev/build_site.R` when the package has it, for example to
@@ -79,10 +84,11 @@ ci_versions <- c(kpkg = "v0.6.0")
 #' With `image = TRUE`, these jobs go into one workflow, `CI`, as a pipeline
 #' of GitLab: its job `image` builds the image of the `Dockerfile` of the
 #' package once with the reusable workflow `r-image`, then the jobs run in
-#' it (for `check`, Ubuntu only): the image holds the dependencies, see
-#' [use_kpkg_docker()]. One workflow, so that the image is built once by
-#' push (#32). The workflows written before from the other templates of
-#' kpkg.r are removed, and the other way round.
+#' it: the image holds the dependencies, see [use_kpkg_docker()]. One
+#' workflow, so that the image is built once by push (#32). The workflows
+#' written before from the other templates of kpkg.r are removed, and the
+#' other way round. `R-CMD-check-os` stays apart: it does not use the
+#' image.
 #'
 #' @param workflows Workflows to add (with `image = TRUE`, the jobs of
 #'   `CI`).
@@ -114,6 +120,18 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
   ))
   single <- file.path(".github", "workflows", "CI.yaml")
 
+  # macOS and Windows: their own workflow, on main and dev only, with or
+  # without the image (#39)
+  os_written <- NULL
+  if ("R-CMD-check" %in% workflows) {
+    os_written <- copy_template(
+      "github/R-CMD-check-os.yaml",
+      file.path(".github", "workflows", "R-CMD-check-os.yaml"),
+      data = list(kpkg = ci_versions[["kpkg"]]),
+      overwrite = overwrite
+    )
+  }
+
   # With the image: one workflow, CI. "" keeps the lines of the jobs asked
   # for (marked `{{check}}`, `{{cov}}`, `{{pkgdown}}`), NULL drops them
   if (image) {
@@ -131,6 +149,7 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
     if (!is.na(written)) {
       remove_kpkg_workflows(separate)
     }
+    written <- c(written, os_written)
     return(invisible(written[!is.na(written)]))
   }
 
@@ -146,6 +165,7 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
   if (any(!is.na(written))) {
     remove_kpkg_workflows(single)
   }
+  written <- c(written, os_written)
   invisible(written[!is.na(written)])
 }
 

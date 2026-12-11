@@ -1,5 +1,5 @@
 # R CMD check with R release on macOS, Windows and Ubuntu: the reusable
-# workflow r-check of https://github.com/kbosirany/kworkflows. Its version
+# workflow r-check of https://github.com/kbosirany/kpkg.r. Its version
 # is the tag after `@`.
 on:
   push:
@@ -12,4 +12,4 @@ permissions: read-all
 
 jobs:
   check:
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@{{kworkflows}}
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@{{kpkg}}

@@ -20,8 +20,8 @@ The paths of the files written, invisibly.
 }
 \description{
 Writes into \verb{.github/workflows/} the workflows that call the reusable
-workflows of \href{https://github.com/kbosirany/kworkflows}{kworkflows}, at
-the tag that this version of kpkg.r pins:
+workflows of kpkg.r, in its own folder \verb{.github/workflows/}, at the tag
+of this version of kpkg.r (see \code{vignette("ci")}):
 }
 \details{
 \itemize{

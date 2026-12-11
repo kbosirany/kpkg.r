@@ -1,0 +1,18 @@
+# CI of kpkg.r: actionlint checks the syntax of the workflows, the
+# expressions and the inputs of the actions they use.
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+name: lint
+
+permissions: read-all
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: raven-actions/actionlint@v2

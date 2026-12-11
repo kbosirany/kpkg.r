@@ -1,0 +1,101 @@
+# Test coverage of an R package with covr, uploaded to Codecov (badge of
+# the README).
+# Adapted from https://github.com/r-lib/actions/tree/v2/examples
+#
+# Called by a workflow of the package, which passes its secrets (the token
+# of Codecov, CODECOV_TOKEN, see https://app.codecov.io):
+#   jobs:
+#     coverage:
+#       uses: kbosirany/kpkg.r/.github/workflows/r-coverage.yaml@<tag>
+#       secrets: inherit
+#
+# With `image` (see r-image), the job runs in the image of the package.
+# Without it, when the Dockerfile of the package (input `dockerfile`)
+# declares `ARG QUARTO_VERSION=<version>`, the job installs this version of
+# the Quarto CLI (#11).
+on:
+  workflow_call:
+    inputs:
+      image:
+        type: string
+        default: ""
+        description: >-
+          Image of the job (output of r-image). Empty: the runner, with R
+          set up by r-lib/actions.
+      dockerfile:
+        type: string
+        default: Dockerfile
+        description: >-
+          Path of the Dockerfile, from the root of the package. Its
+          `ARG QUARTO_VERSION=<version>` sets the Quarto CLI of the job on
+          the runner; without it, none is installed.
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+name: r-coverage
+
+jobs:
+  test-coverage:
+    runs-on: ubuntu-latest
+    # The image of the package when given, else the runner (an empty image
+    # runs the job on the runner). The credentials read ghcr.io
+    container:
+      image: ${{ inputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      # Set by setup-r on the runner, not in the image: without it,
+      # testthat::skip_on_cran() skips the tests (#13)
+      NOT_CRAN: "true"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: r-lib/actions/setup-r@v2
+        if: inputs.image == ''
+        with:
+          use-public-rspm: true
+
+      # Quarto CLI at the version of the Dockerfile, on the runner only: the
+      # image has its own. `|| true`: without Dockerfile, no Quarto
+      - name: Quarto version of the Dockerfile
+        id: quarto
+        if: inputs.image == ''
+        env:
+          DOCKERFILE: ${{ inputs.dockerfile }}
+        run: |
+          version=$(
+            sed -n 's/^ARG QUARTO_VERSION=\([^[:space:]]*\).*/\1/p' \
+              "$DOCKERFILE" 2> /dev/null | head -n 1 || true
+          )
+          echo "Quarto: ${version:-none}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        if: steps.quarto.outputs.version != ''
+        with:
+          version: ${{ steps.quarto.outputs.version }}
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::covr, any::xml2
+          needs: coverage
+
+      - name: Test coverage
+        run: |
+          cov <- covr::package_coverage(quiet = FALSE, clean = FALSE)
+          print(cov)
+          covr::to_cobertura(cov)
+        shell: Rscript {0}
+
+      - uses: codecov/codecov-action@v5
+        with:
+          # Fail the job only when the upload is expected to work
+          fail_ci_if_error: ${{ github.event_name != 'pull_request' }}
+          files: ./cobertura.xml
+          plugins: noop
+          disable_search: true
+          token: ${{ secrets.CODECOV_TOKEN }}

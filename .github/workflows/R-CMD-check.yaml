@@ -1,6 +1,6 @@
-# R CMD check with R release on macOS, Windows and Ubuntu: the reusable
-# workflow r-check of https://github.com/kbosirany/kworkflows. Its version
-# is the tag after `@`.
+# R CMD check of kpkg.r with R release on macOS, Windows and Ubuntu. It
+# calls the reusable workflow r-check of this repository at the same
+# commit (`./`): every change of r-check is tested on kpkg.r itself.
 on:
   push:
     branches: [main, dev]
@@ -12,4 +12,4 @@ permissions: read-all
 
 jobs:
   check:
-    uses: kbosirany/kworkflows/.github/workflows/r-check.yaml@v1.3.0
+    uses: ./.github/workflows/r-check.yaml

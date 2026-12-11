@@ -49,7 +49,7 @@ kpkg_templates <- function() {
 # (GitHub) and of the components of kci.inrae (GitLab). A new version of
 # them reaches a package through a new version of kpkg.r, then
 # `use_kpkg_github(overwrite = TRUE)` or `use_kpkg_gitlab(overwrite = TRUE)`.
-ci_versions <- c(kworkflows = "v1.2.0", kci = "2.2.0")
+ci_versions <- c(kworkflows = "v1.3.0", kci = "2.2.0")
 
 #' Add the GitHub Actions workflows
 #'
@@ -58,8 +58,7 @@ ci_versions <- c(kworkflows = "v1.2.0", kci = "2.2.0")
 #' the tag that this version of kpkg.r pins:
 #'
 #' * `R-CMD-check`: `R CMD check` with R release on macOS, Windows and
-#'   Ubuntu, and R oldrel-1 on Ubuntu, on pushes to `main` and `dev` and on
-#'   pull requests.
+#'   Ubuntu, on pushes to `main` and `dev` and on pull requests.
 #' * `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
 #'   branch, the site of `main` at the root and the site of `dev` in `/dev`.
 #'   It runs `dev/build_site.R` when the package has it, for example to

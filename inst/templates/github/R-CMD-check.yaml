@@ -1,6 +1,6 @@
-# R CMD check with R release on macOS, Windows and Ubuntu, and R oldrel-1
-# on Ubuntu: the reusable workflow r-check of
-# https://github.com/kbosirany/kworkflows. Its version is the tag after `@`.
+# R CMD check with R release on macOS, Windows and Ubuntu: the reusable
+# workflow r-check of https://github.com/kbosirany/kworkflows. Its version
+# is the tag after `@`.
 on:
   push:
     branches: [main, dev]

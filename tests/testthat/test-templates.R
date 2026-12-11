@@ -126,8 +126,14 @@ test_that("use_kpkg_github() writes one CI workflow with a Dockerfile", {
   writeLines("FROM rocker/r-ver:latest", file.path(path, "Dockerfile"))
   suppressMessages(use_kpkg_github(overwrite = TRUE))
   expect_setequal(
-    list.files(workflows), c("CI.yaml", "R-CMD-check-os.yaml")
+    list.files(workflows),
+    c("CI.yaml", "R-CMD-check-os.yaml", "image-cleanup.yaml")
   )
+  cleanup <- read_file(file.path(workflows, "image-cleanup.yaml"))
+  expect_true(any(grepl(
+    paste0("/r-image-cleanup.yaml@", ci_versions[["kpkg"]]), cleanup
+  )))
+  expect_true("      packages: write" %in% cleanup)
   ci <- read_file(file.path(workflows, "CI.yaml"))
   expect_true(any(grepl("/r-image.yaml@v", ci, fixed = TRUE)))
   for (job in c("check", "coverage", "pkgdown")) {

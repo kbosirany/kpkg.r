@@ -23,10 +23,11 @@ test_that("create_pkg() creates a package with the conventions", {
 
   files <- c(
     "README.md", "NEWS.md", ".lintr", "_pkgdown.yml", "tests/testthat.R",
-    ".github/workflows/R-CMD-check.yaml", ".github/workflows/pkgdown.yaml",
-    ".gitlab-ci.yml"
+    ".github/workflows/R-CMD-check.yaml", ".github/workflows/pkgdown.yaml"
   )
   expect_true(all(file.exists(file.path(path, files))))
+  # The GitLab CI is in kpkg.r.inrae (#24)
+  expect_false(file.exists(file.path(path, ".gitlab-ci.yml")))
   expect_true(
     "url: https://kbosirany.github.io/monpkg/" %in%
       read_file(file.path(path, "_pkgdown.yml"))
@@ -46,6 +47,16 @@ test_that("create_pkg() without GitHub nor CI", {
   expect_false("URL" %in% colnames(desc))
   expect_false(dir.exists(file.path(path, ".github")))
   expect_false(file.exists(file.path(path, ".gitlab-ci.yml")))
+})
+
+test_that("create_pkg() points to kpkg.r.inrae for the GitLab CI", {
+  dir <- withr::local_tempdir()
+  expect_error(
+    create_pkg(file.path(dir, "monpkg"), ci = "gitlab", open = FALSE),
+    "kpkg.r.inrae::use_kpkg_gitlab()",
+    fixed = TRUE
+  )
+  expect_false(dir.exists(file.path(dir, "monpkg")))
 })
 
 test_that("create_pkg() initialises a Git repository", {

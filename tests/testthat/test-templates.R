@@ -28,10 +28,9 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
   expect_true("^\\.github$" %in% read_file(file.path(path, ".Rbuildignore")))
 })
 
-test_that("the CI templates call kpkg.r and kci.inrae, pinned", {
+test_that("the CI templates call kpkg.r, pinned", {
   path <- local_pkg()
   suppressMessages(use_kpkg_github())
-  suppressMessages(use_kpkg_gitlab())
   for (w in c("R-CMD-check", "pkgdown", "test-coverage")) {
     workflow <- read_file(
       file.path(path, ".github", "workflows", paste0(w, ".yaml"))
@@ -43,12 +42,8 @@ test_that("the CI templates call kpkg.r and kci.inrae, pinned", {
       )),
       label = w
     )
+    expect_false(any(grepl("{{", workflow, fixed = TRUE)), label = w)
   }
-  gitlab <- read_file(file.path(path, ".gitlab-ci.yml"))
-  components <- grep("component:", gitlab, value = TRUE)
-  expect_length(components, 4)
-  expect_true(all(endsWith(components, paste0("@", ci_versions[["kci"]]))))
-  expect_false(any(grepl("{{", c(workflow, gitlab), fixed = TRUE)))
 
   # the site scripts are no longer written
   expect_false(dir.exists(file.path(path, "dev")))
@@ -64,16 +59,14 @@ test_that("a released kpkg.r calls the workflows at its own tag", {
 
 test_that("existing files are kept unless overwrite = TRUE", {
   path <- local_pkg()
-  target <- file.path(path, ".gitlab-ci.yml")
+  target <- file.path(path, ".github", "workflows", "pkgdown.yaml")
+  dir.create(dirname(target), recursive = TRUE)
   writeLines("custom", target)
-  expect_message(use_kpkg_gitlab(), "Kept existing")
+  expect_message(use_kpkg_github("pkgdown"), "Kept existing")
   expect_equal(read_file(target), "custom")
 
-  suppressMessages(use_kpkg_gitlab(overwrite = TRUE))
+  suppressMessages(use_kpkg_github("pkgdown", overwrite = TRUE))
   expect_match(read_file(target)[1], "^# Template kpkg.r")
-  expect_true(
-    "^\\.gitlab-ci\\.yml$" %in% read_file(file.path(path, ".Rbuildignore"))
-  )
 })
 
 test_that("use_kpkg_pkgdown() derives the site URL from DESCRIPTION", {

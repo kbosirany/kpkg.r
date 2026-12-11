@@ -35,7 +35,7 @@ the repositories found in the \code{URL} field of \code{DESCRIPTION}:
 \itemize{
 \item GitHub repository: \code{R-CMD-check} and coverage (\href{https://codecov.io}{Codecov}), see \code{\link[=use_kpkg_github]{use_kpkg_github()}};
 \item GitLab repository (any other host): pipeline and coverage, see
-\code{\link[=use_kpkg_gitlab]{use_kpkg_gitlab()}};
+\code{kpkg.r.inrae::use_kpkg_gitlab()};
 \item lifecycle and license.
 }
 

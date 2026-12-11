@@ -9,7 +9,7 @@ create_pkg(
   title = NULL,
   description = NULL,
   github_owner = getOption("kpkg.r.github_owner", "kbosirany"),
-  ci = c("github", "gitlab"),
+  ci = "github",
   lang = "fr",
   git = TRUE,
   rstudio = TRUE,
@@ -28,8 +28,8 @@ used for the \code{URL}, \code{BugReports} and pkgdown site URL. \code{NULL} to 
 them out. Defaults to the option \code{kpkg.r.github_owner}, or
 \code{"kbosirany"}.}
 
-\item{ci}{Continuous integration to add: \code{"github"}, \code{"gitlab"}, both or
-none (\code{character()}).}
+\item{ci}{Continuous integration to add: \code{"github"} or none
+(\code{character()}).}
 
 \item{lang}{Language of the pkgdown site.}
 
@@ -55,8 +55,8 @@ A wrapper around \code{\link[usethis:create_package]{usethis::create_package()}}
 \item a \code{README.Rmd} with the badges (\code{\link[=use_kpkg_readme]{use_kpkg_readme()}});
 \item a \code{.lintr} limiting lines to 80 characters (\code{\link[=use_kpkg_lintr]{use_kpkg_lintr()}});
 \item a \verb{_pkgdown.yml} (\code{\link[=use_kpkg_pkgdown]{use_kpkg_pkgdown()}});
-\item the continuous integration for GitHub (\code{\link[=use_kpkg_github]{use_kpkg_github()}}) and/or
-GitLab (\code{\link[=use_kpkg_gitlab]{use_kpkg_gitlab()}}).
+\item the continuous integration for GitHub (\code{\link[=use_kpkg_github]{use_kpkg_github()}}). For
+GitLab, call \code{kpkg.r.inrae::use_kpkg_gitlab()} after.
 }
 
 The version of a new package is \verb{0.0.0.9000}. See
@@ -68,6 +68,7 @@ conventions.
 create_pkg("~/projets/monpkg", title = "Do Something Useful")
 
 # Package hosted on a GitLab forge only
-create_pkg("~/projets/monpkg", github_owner = NULL, ci = "gitlab")
+create_pkg("~/projets/monpkg", github_owner = NULL, ci = character())
+kpkg.r.inrae::use_kpkg_gitlab()
 }
 }

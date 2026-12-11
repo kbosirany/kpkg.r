@@ -15,7 +15,7 @@ copy_template(
 }
 \arguments{
 \item{template}{Path of the template in the \code{templates} folder of
-\code{package}, e.g. \code{"gitlab/gitlab-ci.yml"}.}
+\code{package}, e.g. \code{"github/pkgdown.yaml"}.}
 
 \item{target}{Path of the file to write, relative to the project.}
 
@@ -27,7 +27,7 @@ to the templates of the installed kpkg.r version.}
 
 \item{header}{If \code{TRUE}, the first line of the file written is a comment
 giving the package, its version and the template, e.g.
-\verb{# Template kpkg.r 0.4.0: gitlab/gitlab-ci.yml}.}
+\verb{# Template kpkg.r 0.4.0: github/pkgdown.yaml}.}
 
 \item{package}{Package whose \code{templates} folder holds \code{template}.}
 }

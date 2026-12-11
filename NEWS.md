@@ -1,5 +1,8 @@
 # kpkg.r (development version)
 
+* CI de kpkg.r : son site pkgdown est construit dans son image, comme le
+  modèle, ce qui teste `r-pkgdown` dans une image (#35).
+
 # kpkg.r 0.5.0
 
 * Cassant : dans l'image du package (entrée `image`), `r-check`,

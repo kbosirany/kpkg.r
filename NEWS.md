@@ -1,5 +1,9 @@
 # kpkg.r (development version)
 
+* `r-check` et `r-coverage` installent Quarto depuis son archive sur les
+  runners, plus avec l'installeur de `quarto-actions/setup` : 3 s au lieu
+  de 62 s sur macOS, 10 s au lieu de 39 s sur Windows (#22).
+
 # kpkg.r 0.6.0
 
 * Cassant pour un package avec `Dockerfile` : `use_kpkg_github()` écrit un

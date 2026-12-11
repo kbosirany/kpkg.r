@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Create a package with the kpkg.r conventions</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kbosirany/kpkg.r/blob/v0.4.0/R/create_pkg.R" class="external-link"><code>R/create_pkg.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kbosirany/kpkg.r/blob/main/R/create_pkg.R" class="external-link"><code>R/create_pkg.R</code></a></small>
       <div class="d-none name"><code>create_pkg.Rd</code></div>
     </div>
 
@@ -49,6 +49,7 @@
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  description <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  github_owner <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"kpkg.r.github_owner"</span>, <span class="st">"kbosirany"</span><span class="op">)</span>,</span>
+<span>  git_url <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci <span class="op">=</span> <span class="st">"github"</span>,</span>
 <span>  lang <span class="op">=</span> <span class="st">"fr"</span>,</span>
 <span>  git <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -76,6 +77,13 @@ name.</p></dd>
 used for the <code>URL</code>, <code>BugReports</code> and pkgdown site URL. <code>NULL</code> to leave
 them out. Defaults to the option <code>kpkg.r.github_owner</code>, or
 <code>"kbosirany"</code>.</p></dd>
+
+
+<dt id="arg-git-url">git_url<a class="anchor" aria-label="anchor" href="#arg-git-url"></a></dt>
+<dd><p>URL of the repository on another Git forge, e.g.
+<code>"https://forge.inrae.fr/&lt;group&gt;/&lt;package&gt;"</code>, added to the <code>URL</code> field:
+the README installs the package from it. <code>NULL</code> for none. Without
+<code>github_owner</code> nor <code>git_url</code>, the README has no installation section.</p></dd>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
@@ -108,7 +116,8 @@ possible.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <ul><li><p>the author (<code><a href="kpkg_author.html">kpkg_author()</a></code>) in <code>Authors@R</code>;</p></li>
-<li><p>the <code>URL</code> and <code>BugReports</code> fields for a GitHub repository;</p></li>
+<li><p>the <code>URL</code> and <code>BugReports</code> fields for a GitHub repository, or the
+<code>URL</code> of a repository on another Git forge (<code>git_url</code>);</p></li>
 <li><p>the AGPL (&gt;= 3) license (<code><a href="use_kpkg_license.html">use_kpkg_license()</a></code>);</p></li>
 <li><p>roxygen2 with markdown, testthat (3rd edition) and <code>NEWS.md</code>;</p></li>
 <li><p>a <code>README.Rmd</code> with the badges (<code><a href="use_kpkg_readme.html">use_kpkg_readme()</a></code>);</p></li>
@@ -127,7 +136,12 @@ conventions.</p>
 <span class="r-in"><span><span class="fu">create_pkg</span><span class="op">(</span><span class="st">"~/projets/monpkg"</span>, title <span class="op">=</span> <span class="st">"Do Something Useful"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Package hosted on a GitLab forge only</span></span></span>
-<span class="r-in"><span><span class="fu">create_pkg</span><span class="op">(</span><span class="st">"~/projets/monpkg"</span>, github_owner <span class="op">=</span> <span class="cn">NULL</span>, ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">create_pkg</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"~/projets/monpkg"</span>,</span></span>
+<span class="r-in"><span>  github_owner <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
+<span class="r-in"><span>  git_url <span class="op">=</span> <span class="st">"https://forge.inrae.fr/mon.groupe/monpkg"</span>,</span></span>
+<span class="r-in"><span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">kpkg.r.inrae</span><span class="fu">::</span><span class="fu">use_kpkg_gitlab</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>

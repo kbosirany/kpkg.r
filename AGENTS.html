@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>kpkg.r : contexte du projet</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kbosirany/kpkg.r/blob/v0.4.0/AGENTS.md" class="external-link"><code>AGENTS.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kbosirany/kpkg.r/blob/main/AGENTS.md" class="external-link"><code>AGENTS.md</code></a></small>
     </div>
 
 <div id="kpkgr--contexte-du-projet" class="section level1">
@@ -57,7 +57,8 @@
 <li>2026-12-11 (#24, suite de #17) : kpkg.r ne garde que GitHub. La CI GitLab (composants de kci.inrae, <code>use_kpkg_gitlab()</code>) est dans <code>kpkg.r.inrae</code> ; <code>create_pkg(ci = "gitlab")</code> y renvoie. Les badges GitLab de <code><a href="reference/use_kpkg_readme.html">use_kpkg_readme()</a></code> restent : ils ne sont pas de la CI.</li>
 <li>2026-12-11 (#24) : kpkg.r.inrae importe kpkg.r (depuis GitHub) et copie ses templates avec <code>copy_template(package = )</code>, exportée pour lui. Rejeté : une copie de la fonction dans kpkg.r.inrae (deux sources). Prix : un contrat de plus pour kpkg.r.</li>
 <li>2026-12-05 (#10) : plus de template <code>dev/build_site.R</code> ni <code>dev/render_reports.R</code> ; les fonctions sont dans <code>quarto.r</code>. Chaque package écrit son script ; sans script, la CI lance <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</li>
-<li>2026-12-05 (#9) : l’image de la CI GitHub est construite par <code>r-image</code> (comme <code>r-image</code> de kpkg.r.inrae). Le <code>Dockerfile</code> et le devcontainer écrits par kpkg.r restent en pause (PR #11 en brouillon).</li>
+<li>2026-12-05 (#9) : l’image de la CI GitHub est construite par <code>r-image</code> (comme <code>r-image</code> de kpkg.r.inrae).</li>
+<li>2026-12-11 (#20, remplace la pause du <code>Dockerfile</code> de #9 et « pas maintenant » de #20) : <code><a href="reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> écrit le <code>Dockerfile</code> ; ses lignes de dépendances sont le contrat, et les workflows ne réinstallent rien dans l’image (pas d’entrée <code>install_deps</code>, à la différence de GitLab). Quarto seulement sur demande : tous les packages n’en ont pas besoin. Le devcontainer reste en pause (PR #11).</li>
 </ul></div>
 <div class="section level2">
 <h2 id="contrat-avec-la-ci-partagée">Contrat avec la CI partagée<a class="anchor" aria-label="anchor" href="#contrat-avec-la-ci-partag%C3%A9e"></a></h2>
@@ -66,6 +67,8 @@
 <code>KPKG_DEST</code> : dossier où <code>dev/build_site.R</code> écrit le site (<code>docs</code> sur GitHub, <code>public</code> sur GitLab) ;</li>
 <li>
 <code>KPKG_OUTPUT_FORMAT</code> : formats rendus en plus du HTML (<code>quarto-render</code>) ;</li>
+<li>
+<code>KPKG_RENDERED</code> (GitHub, #29) : <code>true</code> quand <code>r-pkgdown</code> a reçu les livres et présentations rendus (artefacts <code>render-*</code>) ; le script ne les rend pas ;</li>
 <li>
 <code>PKGDOWN_DEV_MODE</code> (pkgdown) : <code>release</code> sur <code>main</code>, <code>devel</code> sur <code>dev</code>.</li>
 </ul></div>

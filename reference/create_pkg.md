@@ -12,6 +12,7 @@ create_pkg(
   title = NULL,
   description = NULL,
   github_owner = getOption("kpkg.r.github_owner", "kbosirany"),
+  git_url = NULL,
   ci = "github",
   lang = "fr",
   git = TRUE,
@@ -36,6 +37,14 @@ create_pkg(
   GitHub user or organisation hosting the package, used for the `URL`,
   `BugReports` and pkgdown site URL. `NULL` to leave them out. Defaults
   to the option `kpkg.r.github_owner`, or `"kbosirany"`.
+
+- git_url:
+
+  URL of the repository on another Git forge, e.g.
+  `"https://forge.inrae.fr/<group>/<package>"`, added to the `URL`
+  field: the README installs the package from it. `NULL` for none.
+  Without `github_owner` nor `git_url`, the README has no installation
+  section.
 
 - ci:
 
@@ -68,7 +77,8 @@ The path of the package, invisibly.
   ([`kpkg_author()`](https://kbosirany.github.io/kpkg.r/reference/kpkg_author.md))
   in `Authors@R`;
 
-- the `URL` and `BugReports` fields for a GitHub repository;
+- the `URL` and `BugReports` fields for a GitHub repository, or the
+  `URL` of a repository on another Git forge (`git_url`);
 
 - the AGPL (\>= 3) license
   ([`use_kpkg_license()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_license.md));
@@ -99,7 +109,12 @@ if (FALSE) { # \dontrun{
 create_pkg("~/projets/monpkg", title = "Do Something Useful")
 
 # Package hosted on a GitLab forge only
-create_pkg("~/projets/monpkg", github_owner = NULL, ci = character())
+create_pkg(
+  "~/projets/monpkg",
+  github_owner = NULL,
+  git_url = "https://forge.inrae.fr/mon.groupe/monpkg",
+  ci = character()
+)
 kpkg.r.inrae::use_kpkg_gitlab()
 } # }
 ```

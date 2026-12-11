@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,13 +78,17 @@
 <span><span class="fu"><a href="reference/create_pkg.html">create_pkg</a></span><span class="op">(</span><span class="st">"~/projets/monpkg"</span>, title <span class="op">=</span> <span class="st">"Do Something Useful"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Package hébergé uniquement sur une forge GitLab</span></span>
-<span><span class="fu"><a href="reference/create_pkg.html">create_pkg</a></span><span class="op">(</span><span class="st">"~/projets/monpkg"</span>, github_owner <span class="op">=</span> <span class="cn">NULL</span>, ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/create_pkg.html">create_pkg</a></span><span class="op">(</span></span>
+<span>  <span class="st">"~/projets/monpkg"</span>, github_owner <span class="op">=</span> <span class="cn">NULL</span>, ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  git_url <span class="op">=</span> <span class="st">"https://forge.inrae.fr/mon.groupe/monpkg"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu">kpkg.r.inrae</span><span class="fu">::</span><span class="fu">use_kpkg_gitlab</span><span class="op">(</span><span class="op">)</span>  <span class="co"># .gitlab-ci.yml (forge INRAE)</span></span>
 <span></span>
 <span><span class="co"># Dans un package existant</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_github.html">use_kpkg_github</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># .github/workflows/ : appels des workflows de kpkg.r</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_pkgdown.html">use_kpkg_pkgdown</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># _pkgdown.yml (site main à la racine, dev dans /dev)</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_lintr.html">use_kpkg_lintr</a></span><span class="op">(</span><span class="op">)</span>    <span class="co"># .lintr, lignes de 80 caractères au plus</span></span>
+<span><span class="fu"><a href="reference/use_kpkg_docker.html">use_kpkg_docker</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># Dockerfile de l'image de la CI, avec les dépendances</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_license.html">use_kpkg_license</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># licence AGPL (&gt;= 3) : DESCRIPTION et LICENSE.md</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_readme.html">use_kpkg_readme</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># README.Rmd avec badges (pipeline, couverture, ...)</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_readme.html">use_kpkg_badges</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># met à jour les badges d'un README existant</span></span>

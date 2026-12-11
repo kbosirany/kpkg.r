@@ -74,6 +74,11 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   de tags (`!main`) ne marchent pas, il faudrait un token personnel en
   secret dans chaque package.
 
+- 2026-12-11 (#43, remplace l'entrée `r` de #6 et #18) : `r-check` ne
+  teste que R release. Rejeté : garder l'option d'autres versions de R
+  (aucun appelant, aucun package sur CRAN). Prix : un package qui en a
+  besoin écrit son propre job.
+
 ## Contrat avec la CI partagée
 
 Les variables `KPKG_*` sont nées dans les scripts de kpkg.r ; elles relient

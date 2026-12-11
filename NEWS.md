@@ -1,5 +1,8 @@
 # kpkg.r (development version)
 
+* Cassant : `r-check` ne teste que R release ; son entrée `r` et le job des
+  autres versions de R sur Ubuntu sont supprimés. Aucun modèle ne s'en
+  servait, et le job ignoré s'affichait dans chaque pull request (#43).
 * Nouveau workflow réutilisable `r-image-cleanup` : supprime de ghcr.io
   les images des branches supprimées (et les versions sans tag laissées
   par une reconstruction), en gardant `main`, `dev`, les branches ouvertes

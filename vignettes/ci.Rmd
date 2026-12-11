@@ -1,0 +1,117 @@
+---
+title: "Intégration continue GitHub"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intégration continue GitHub}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+kpkg.r porte les workflows réutilisables GitHub Actions de ses packages,
+dans son dossier `.github/workflows/` (#17, autrefois dans le dépôt
+`kbosirany/kworkflows`). `use_kpkg_github()` écrit dans un package des
+workflows qui ne font que les appeler, au tag de la version de kpkg.r
+installée : une nouvelle version de la CI arrive dans un package par
+`use_kpkg_github(overwrite = TRUE)` après la mise à jour de kpkg.r.
+
+L'équivalent GitLab, ce sont les composants de
+[kci.inrae](https://forge.inrae.fr/kevin.orlando/kci.inrae), écrits par
+`use_kpkg_gitlab()`.
+
+| Workflow | Rôle | Secrets / permissions |
+|---|---|---|
+| `r-check.yaml` | `R CMD check` | aucun |
+| `r-coverage.yaml` | covr, envoi à Codecov | `secrets: inherit` |
+| `r-pkgdown.yaml` | site pkgdown sur `gh-pages` | `contents: write` |
+| `r-image.yaml` | image Docker du package | `packages: write` |
+
+L'en-tête de chaque workflow décrit ses entrées : c'est la référence.
+
+## Appeler un workflow
+
+Le fichier écrit par `use_kpkg_github()` dans le package :
+
+```yaml
+jobs:
+  check:
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+```
+
+`r-check` prend deux listes JSON : `os`, les systèmes testés avec R release
+(par défaut macOS, Windows, Ubuntu), et `r`, les autres versions de R
+testées sur Ubuntu (par défaut aucune). Une liste vide saute ses jobs. Par
+exemple Linux et Windows seulement, plus R oldrel-1 :
+
+```yaml
+jobs:
+  check:
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+    with:
+      os: '["ubuntu-latest", "windows-latest"]'
+      r: '["oldrel-1"]'
+```
+
+## Un package avec son image
+
+`r-image` construit l'image du `Dockerfile` du package et la pousse dans
+`ghcr.io/<owner>/<repo>:<branche>`, avec le cache de ses couches dans
+`ghcr.io/<owner>/<repo>/cache`. Sa sortie `image` va dans l'entrée `image`
+des autres workflows : le job tourne dans l'image. Pour `r-check`, seul
+Ubuntu avec R release y tourne ; les autres systèmes restent sur les
+runners, pour vérifier que le package marche ailleurs.
+
+| Branche | Image |
+|---|---|
+| `main`, `dev` | construite, tag `main`, `dev` |
+| autre, `DESCRIPTION` et `Dockerfile` comme `dev` | celle de `dev` |
+| autre, `DESCRIPTION` ou `Dockerfile` changé | construite, à son tag |
+
+L'image doit contenir R et pandoc, et Quarto pour les rapports. Déclarer
+`ARG REMOTES_SHA` avant l'étape qui installe les remotes de `DESCRIPTION` :
+l'argument change avec leurs commits.
+
+```yaml
+jobs:
+  image:
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.3.0
+    permissions:
+      contents: read
+      packages: write
+  check:
+    needs: image
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+    with:
+      image: ${{ needs.image.outputs.image }}
+```
+
+### Quarto sur les autres systèmes
+
+Les jobs sur les runners (macOS, Windows, autres versions de R,
+`r-coverage` sans image) n'ont pas Quarto. Quand le `Dockerfile` déclare sa
+version, ils installent la même :
+
+```dockerfile
+ARG QUARTO_VERSION=1.11.9
+```
+
+La valeur doit être un numéro de version, sur une ligne. Un `Dockerfile`
+ailleurs qu'à la racine se donne par l'entrée `dockerfile` de `r-check`,
+`r-coverage` et `r-image`.
+
+## Le site : `dev/build_site.R`
+
+`r-pkgdown` lance `dev/build_site.R` quand le package en a un, sinon
+`pkgdown::build_site()`. Contrat avec le script, le même que sur GitLab :
+
+- `KPKG_DEST` : dossier où le script écrit le site (`docs`) ;
+- `PKGDOWN_DEV_MODE` : `release` sur `main`, `devel` sur `dev`, lu par
+  pkgdown (le site de `dev` va dans `<KPKG_DEST>/dev`).
+
+## Versions
+
+Le tag des workflows est celui de kpkg.r (`vX.Y.Z`) : une version de kpkg.r
+est aussi une version de sa CI. Changer le nom d'un job, d'un secret ou le
+contrat demande une version majeure. Les workflows de kpkg.r se testent sur
+kpkg.r lui-même : ses propres `R-CMD-check` et `pkgdown` les appellent au
+même commit (`uses: ./.github/workflows/...`), `test-image` teste
+`r-image` et `lint` les vérifie avec actionlint.

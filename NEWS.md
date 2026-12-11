@@ -16,8 +16,9 @@
 * `use_kpkg_docker()` écrit le `Dockerfile` de l'image de la CI et son
   `.dockerignore` ; `quarto = TRUE` y ajoute Quarto, à la dernière version
   lue sur quarto.org (ou `quarto_version`), fixée dans le fichier. kpkg.r
-  construit sa propre image avec, et y lance son `R CMD check`
-  (`test-image`).
+  construit sa propre image avec, et y lance le `R CMD check` Ubuntu de
+  son workflow `R-CMD-check`, comme le modèle (#26). Le workflow
+  `test-image` est retiré.
 * `use_kpkg_github()` : avec un `Dockerfile` (`image = TRUE` par défaut
   dans ce cas), chaque workflow construit l'image avec `r-image` et y lance
   son job (#20).

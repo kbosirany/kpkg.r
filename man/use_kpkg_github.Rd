@@ -50,7 +50,8 @@ it: the image holds the dependencies, see \code{\link[=use_kpkg_docker]{use_kpkg
 workflow, so that the image is built once by push (#32). The workflows
 written before from the other templates of kpkg.r are removed, and the
 other way round. \code{R-CMD-check-os} stays apart: it does not use the
-image.
+image. With the image, \code{image-cleanup} deletes each week from ghcr.io
+the images of the deleted branches (#23).
 }
 \examples{
 \dontrun{

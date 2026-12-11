@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 0.6.0
 
 * Cassant pour un package avec `Dockerfile` : `use_kpkg_github()` écrit un

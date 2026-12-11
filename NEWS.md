@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 0.8.0
 
 * `use_kpkg_docker()` écrit aussi `.devcontainer/devcontainer.json`, qui

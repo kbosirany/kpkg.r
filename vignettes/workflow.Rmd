@@ -57,7 +57,7 @@ dépôts de l'URL de `DESCRIPTION` :
 
 | Forge | Badges | Alimentés par |
 |---|---|---|
-| GitHub | `R-CMD-check`, Codecov | workflows `R-CMD-check` et `test-coverage` |
+| GitHub | `R-CMD-check` (ou `CI`), Codecov | workflows `R-CMD-check` et `test-coverage`, ou `CI` avec un `Dockerfile` |
 | GitLab (tout autre hôte) | pipeline, coverage | jobs `check` et `coverage` du `.gitlab-ci.yml` |
 | les deux | cycle de vie, licence | `lifecycle` et champ `License` |
 
@@ -119,7 +119,7 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 3. Facultatif, **Settings** > **Rules** > **Rulesets** > **New ruleset** >
    **New branch ruleset** sur `main` (et `dev`) : *Require a pull request
    before merging* et *Require status checks to pass* (ajouter les jobs
-   `R-CMD-check`).
+   `R-CMD-check`, ou `CI` avec un `Dockerfile`).
 4. Sur la page d'accueil du dépôt, roue dentée de **About** : cocher
    **Use your GitHub Pages website** pour afficher l'adresse du site.
 5. Couverture de tests (badge Codecov) : se connecter à

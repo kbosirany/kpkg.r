@@ -1,12 +1,12 @@
 # kpkg.r
 
 <!-- badges: start -->
-[![R-CMD-check][check-badge]][check]
+[![CI][check-badge]][check]
 
 [check-badge]:
-https://github.com/kbosirany/kpkg.r/actions/workflows/R-CMD-check.yaml/badge.svg
+https://github.com/kbosirany/kpkg.r/actions/workflows/CI.yaml/badge.svg
 [check]:
-https://github.com/kbosirany/kpkg.r/actions/workflows/R-CMD-check.yaml
+https://github.com/kbosirany/kpkg.r/actions/workflows/CI.yaml
 <!-- badges: end -->
 
 Site : <https://kbosirany.github.io/kpkg.r/> (version en développement :

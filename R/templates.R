@@ -17,6 +17,7 @@ kpkg_templates <- function() {
     template = c(
       "docker/Dockerfile",
       "docker/dockerignore",
+      "github/CI.yaml",
       "github/R-CMD-check.yaml",
       "github/pkgdown.yaml",
       "github/test-coverage.yaml",
@@ -27,6 +28,7 @@ kpkg_templates <- function() {
     target = c(
       "Dockerfile",
       ".dockerignore",
+      ".github/workflows/CI.yaml",
       ".github/workflows/R-CMD-check.yaml",
       ".github/workflows/pkgdown.yaml",
       ".github/workflows/test-coverage.yaml",
@@ -37,6 +39,7 @@ kpkg_templates <- function() {
     fun = c(
       "use_kpkg_docker",
       "use_kpkg_docker",
+      "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
@@ -73,12 +76,16 @@ ci_versions <- c(kpkg = "v0.5.0")
 #' * `test-coverage`: test coverage with covr, uploaded to Codecov (secret
 #'   `CODECOV_TOKEN`), for the coverage badge of [use_kpkg_readme()].
 #'
-#' With `image = TRUE`, each workflow first builds the image of the
-#' `Dockerfile` of the package with the reusable workflow `r-image`, then
-#' runs its job in it (for `R-CMD-check`, Ubuntu only): the image holds the
-#' dependencies, see [use_kpkg_docker()].
+#' With `image = TRUE`, these jobs go into one workflow, `CI`, as a pipeline
+#' of GitLab: its job `image` builds the image of the `Dockerfile` of the
+#' package once with the reusable workflow `r-image`, then the jobs run in
+#' it (for `check`, Ubuntu only): the image holds the dependencies, see
+#' [use_kpkg_docker()]. One workflow, so that the image is built once by
+#' push (#32). The workflows written before from the other templates of
+#' kpkg.r are removed, and the other way round.
 #'
-#' @param workflows Workflows to add.
+#' @param workflows Workflows to add (with `image = TRUE`, the jobs of
+#'   `CI`).
 #' @param image Whether the jobs run in the image of the `Dockerfile` of the
 #'   package. By default, when the package has a `Dockerfile`.
 #' @param overwrite Whether to replace existing files, e.g. to update them
@@ -102,18 +109,63 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
                             )) {
   workflows <- match.arg(workflows, several.ok = TRUE)
   usethis::use_build_ignore("^\\.github$", escape = FALSE)
-  # "" keeps the lines marked `{{image}}` (the job r-image and its use),
-  # NULL drops them
-  image_lines <- if (image) "" else NULL
+  separate <- file.path(".github", "workflows", paste0(
+    c("R-CMD-check", "pkgdown", "test-coverage"), ".yaml"
+  ))
+  single <- file.path(".github", "workflows", "CI.yaml")
+
+  # With the image: one workflow, CI. "" keeps the lines of the jobs asked
+  # for (marked `{{check}}`, `{{cov}}`, `{{pkgdown}}`), NULL drops them
+  if (image) {
+    keep <- function(w) if (w %in% workflows) ""
+    written <- copy_template(
+      "github/CI.yaml", single,
+      data = list(
+        kpkg = ci_versions[["kpkg"]],
+        check = keep("R-CMD-check"),
+        cov = keep("test-coverage"),
+        pkgdown = keep("pkgdown")
+      ),
+      overwrite = overwrite
+    )
+    if (!is.na(written)) {
+      remove_kpkg_workflows(separate)
+    }
+    return(invisible(written[!is.na(written)]))
+  }
+
+  # Without the image: one workflow by job
   written <- vapply(workflows, function(w) {
     copy_template(
       file.path("github", paste0(w, ".yaml")),
       file.path(".github", "workflows", paste0(w, ".yaml")),
-      data = list(kpkg = ci_versions[["kpkg"]], image = image_lines),
+      data = list(kpkg = ci_versions[["kpkg"]]),
       overwrite = overwrite
     )
   }, character(1))
+  if (any(!is.na(written))) {
+    remove_kpkg_workflows(single)
+  }
   invisible(written[!is.na(written)])
+}
+
+# Removes the workflows written from a template of kpkg.r (first line
+# `# Template kpkg.r`), which the workflows just written replace: both would
+# run the same jobs. A workflow edited without this line is kept.
+remove_kpkg_workflows <- function(targets) {
+  for (target in targets) {
+    path <- file.path(usethis::proj_get(), target)
+    if (!file.exists(path)) {
+      next
+    }
+    first <- readLines(path, n = 1, warn = FALSE)
+    if (length(first) == 1 && startsWith(first, "# Template kpkg.r")) {
+      file.remove(path)
+      message("Removed ", target, " (replaced)")
+    } else {
+      message("Kept ", target, ", not from kpkg.r: remove it if it is replaced")
+    }
+  }
 }
 
 #' Add the Dockerfile of the CI image

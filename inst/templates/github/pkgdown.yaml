@@ -2,8 +2,6 @@
 # reusable workflow r-pkgdown of https://github.com/kbosirany/kpkg.r. It
 # runs dev/build_site.R when the package has it (folder of the site:
 # KPKG_DEST), else pkgdown::build_site().
-{{image}}# The site is built in the image of the Dockerfile (r-image), which
-{{image}}# holds the dependencies (kpkg.r::use_kpkg_docker()).
 on:
   push:
     branches: [main, dev]
@@ -17,18 +15,8 @@ name: pkgdown
 permissions: read-all
 
 jobs:
-{{image}}  image:
-{{image}}    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@{{kpkg}}
-{{image}}    # To push the image to ghcr.io
-{{image}}    permissions:
-{{image}}      contents: read
-{{image}}      packages: write
-{{image}}
   pkgdown:
-{{image}}    needs: image
     uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@{{kpkg}}
-{{image}}    with:
-{{image}}      image: ${{ needs.image.outputs.image }}
     # To push the site to the gh-pages branch
     permissions:
       contents: write

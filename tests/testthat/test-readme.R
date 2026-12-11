@@ -49,6 +49,19 @@ test_that("readme_badges() depends on the repositories", {
   expect_false(any(grepl("lifecycle", readme_badges(gitlab, lifecycle = NULL))))
 })
 
+test_that("the check badge follows the CI workflow of the package", {
+  path <- local_pkg(fields = list(URL = "https://github.com/owner/testpkg"))
+  info <- repo_info(path)
+  expect_equal(info$ci, "R-CMD-check")
+
+  dir.create(file.path(path, ".github", "workflows"), recursive = TRUE)
+  file.create(file.path(path, ".github", "workflows", "CI.yaml"))
+  badges <- readme_badges(repo_info(path))
+  expect_true(any(grepl("^\\[!\\[CI\\]", badges)))
+  expect_true(any(grepl("actions/workflows/CI.yaml/badge.svg", badges,
+                        fixed = TRUE)))
+})
+
 test_that("set_badges() replaces the block or adds it after the title", {
   badges <- c("[![A][a-badge]][a]")
   lines <- c("# x", "", "<!-- badges: start -->", "old", "<!-- badges: end -->",

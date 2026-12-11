@@ -1,0 +1,46 @@
+# Continuous integration of kpkg.r, as the template github/CI.yaml writes it
+# for a package with a Dockerfile (without coverage). It calls the reusable
+# workflows of this repository at the same commit (`./`): every change of
+# r-image, r-check and r-pkgdown is tested on kpkg.r itself.
+# - image: the image of the Dockerfile of kpkg.r, written by
+#   use_kpkg_docker(); it tests the template. Built once by run, only when
+#   DESCRIPTION or the Dockerfile change (#32).
+# - check: Ubuntu in the image, without installing the dependencies (#20);
+#   macOS and Windows on the runners, with them: the case of a package
+#   without Dockerfile.
+# - pkgdown: the site in the image, with pkgdown::build_site() (no
+#   dev/build_site.R here).
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+name: CI
+
+permissions: read-all
+
+jobs:
+  image:
+    uses: ./.github/workflows/r-image.yaml
+    # To push the image to ghcr.io
+    permissions:
+      contents: read
+      packages: write
+
+  check:
+    needs: image
+    uses: ./.github/workflows/r-check.yaml
+    with:
+      image: ${{ needs.image.outputs.image }}
+
+  pkgdown:
+    needs: image
+    uses: ./.github/workflows/r-pkgdown.yaml
+    with:
+      image: ${{ needs.image.outputs.image }}
+    # To push the site to the gh-pages branch
+    permissions:
+      contents: write

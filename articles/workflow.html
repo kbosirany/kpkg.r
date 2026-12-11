@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,7 +82,9 @@ et les templates <code>use_kpkg_*()</code> supposent.</p>
 <li>un <code>.lintr</code> qui limite les lignes à 80 caractères
 (<code>lintr::lint_package()</code> pour vérifier) ;</li>
 <li>un <code>_pkgdown.yml</code> ;</li>
-<li>les workflows GitHub Actions et le <code>.gitlab-ci.yml</code>.</li>
+<li>les workflows GitHub Actions. Le <code>.gitlab-ci.yml</code> est
+écrit par <code>kpkg.r.inrae::use_kpkg_gitlab()</code> (forge
+INRAE).</li>
 </ul>
 </div>
 <div class="section level2">
@@ -246,16 +248,16 @@ et le badge reste vide.</li>
 <h2 id="réglages-manuels-côté-gitlab">Réglages manuels côté GitLab<a class="anchor" aria-label="anchor" href="#r%C3%A9glages-manuels-c%C3%B4t%C3%A9-gitlab"></a>
 </h2>
 <p>Le <code>.gitlab-ci.yml</code> fait le même travail sur une forge
-GitLab (par exemple après import du dépôt GitHub). Il inclut les
-composants de <a href="https://forge.inrae.fr/kevin.orlando/kci.inrae" class="external-link">kci.inrae</a> par
-<code>$CI_SERVER_FQDN</code> : il ne fonctionne donc que sur la forge
-INRAE, où ces composants sont publiés. Leur README décrit les entrées et
-les jobs.</p>
+GitLab (par exemple après import du dépôt GitHub). Il est écrit par
+<code>kpkg.r.inrae::use_kpkg_gitlab()</code> et inclut les composants de
+<a href="https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae" class="external-link">kpkg.r.inrae</a>
+par <code>$CI_SERVER_FQDN</code> : il ne fonctionne donc que sur la
+forge INRAE, où ces composants sont publiés. Leur README décrit les
+entrées et les jobs.</p>
 <ul>
 <li>le job <code>check</code> lance <code>R CMD check</code> avec R
-release, et <code>check-devel</code> avec R devel sur <code>main</code>
-et <code>dev</code>, dans les images Docker <code>rocker/r-ver</code> ;
-il demande donc un runner avec l’exécuteur Docker ;</li>
+release, dans l’image Docker <code>rocker/r-ver</code> ; il demande donc
+un runner avec l’exécuteur Docker ;</li>
 <li>le job <code>pages</code> construit le site de la branche et reprend
 celui de l’autre branche (GitLab Pages ne garde que le dernier
 déploiement), puis le publie avec GitLab Pages, <code>main</code> à la

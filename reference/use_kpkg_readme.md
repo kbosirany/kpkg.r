@@ -44,7 +44,7 @@ the repositories found in the `URL` field of `DESCRIPTION`:
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md);
 
 - GitLab repository (any other host): pipeline and coverage, see
-  [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_gitlab.md);
+  `kpkg.r.inrae::use_kpkg_gitlab()`;
 
 - lifecycle and license.
 

@@ -2,6 +2,8 @@
 
 ## All functions
 
+- [`copy_template()`](https://kbosirany.github.io/kpkg.r/reference/copy_template.md)
+  : Copy a template into the active project
 - [`create_pkg()`](https://kbosirany.github.io/kpkg.r/reference/create_pkg.md)
   : Create a package with the kpkg.r conventions
 - [`kpkg_author()`](https://kbosirany.github.io/kpkg.r/reference/kpkg_author.md)
@@ -10,8 +12,6 @@
   : Templates shipped with kpkg.r
 - [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md)
   : Add the GitHub Actions workflows
-- [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_gitlab.md)
-  : Add the GitLab CI configuration
 - [`use_kpkg_license()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_license.md)
   : Set the kpkg.r license on a package
 - [`use_kpkg_lintr()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_lintr.md)

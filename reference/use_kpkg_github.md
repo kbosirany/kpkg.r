@@ -47,8 +47,8 @@ The paths of the files written, invisibly.
 
 ## See also
 
-[`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_gitlab.md)
-for the GitLab CI equivalent.
+`kpkg.r.inrae::use_kpkg_gitlab()` for the GitLab CI equivalent, on the
+INRAE forge.
 
 ## Examples
 

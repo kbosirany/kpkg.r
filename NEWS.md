@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 0.5.0
 
 * Cassant : dans l'image du package (entrée `image`), `r-check`,

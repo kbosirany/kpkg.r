@@ -1,12 +1,4 @@
-# kpkg.r (development version)
-
-* `create_pkg()` a un argument `git_url`, l'URL du dépôt sur une autre
-  forge Git, ajoutée au champ `URL` : le README installe le package depuis
-  elle (`pak::pak("git::<url>.git")`). Sans `github_owner` ni `git_url`,
-  le README n'a plus de section Installation, au lieu d'un
-  `pak::pak("<package>")` qui supposait le package sur CRAN. Le `NEWS.md`
-  créé dit « Initial version. » et non « Initial CRAN submission. », et la
-  description du README est coupée à 80 caractères (#26).
+# kpkg.r 0.5.0
 
 * Cassant : dans l'image du package (entrée `image`), `r-check`,
   `r-coverage` et `r-pkgdown` n'installent plus les dépendances : l'image
@@ -15,20 +7,26 @@
   lignes avant de passer à cette version : voir `use_kpkg_docker()`.
 * `use_kpkg_docker()` écrit le `Dockerfile` de l'image de la CI et son
   `.dockerignore` ; `quarto = TRUE` y ajoute Quarto, à la dernière version
-  lue sur quarto.org (ou `quarto_version`), fixée dans le fichier. kpkg.r
-  construit sa propre image avec, et y lance le `R CMD check` Ubuntu de
-  son workflow `R-CMD-check`, comme le modèle (#26). Le workflow
-  `test-image` est retiré.
+  lue sur quarto.org (ou `quarto_version`), fixée dans le fichier (#20).
 * `use_kpkg_github()` : avec un `Dockerfile` (`image = TRUE` par défaut
   dans ce cas), chaque workflow construit l'image avec `r-image` et y lance
   son job (#20).
-
 * `r-pkgdown` a une entrée `rendered` (`false` par défaut) : les livres et
   présentations rendus avant, en parallèle, par des jobs du workflow
   appelant (artefacts `render-*`, par exemple `quarto-render` de
   kquarto.r) sont fusionnés dans le site, et `KPKG_RENDERED=true` dit à
   `dev/build_site.R` de ne pas les rendre à nouveau (#29). Sans l'entrée,
   rien ne change.
+* `create_pkg()` a un argument `git_url`, l'URL du dépôt sur une autre
+  forge Git, ajoutée au champ `URL` : le README installe le package depuis
+  elle (`pak::pak("git::<url>.git")`). Sans `github_owner` ni `git_url`,
+  le README n'a plus de section Installation, au lieu d'un
+  `pak::pak("<package>")` qui supposait le package sur CRAN. Le `NEWS.md`
+  créé dit « Initial version. » et non « Initial CRAN submission. », et la
+  description du README est coupée à 80 caractères (#26).
+* CI de kpkg.r : il construit sa propre image avec `use_kpkg_docker()` et
+  y lance le `R CMD check` Ubuntu de son workflow `R-CMD-check`, comme le
+  modèle ; le workflow `test-image` est retiré.
 
 # kpkg.r 0.4.0
 

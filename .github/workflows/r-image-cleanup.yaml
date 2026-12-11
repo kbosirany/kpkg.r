@@ -1,0 +1,117 @@
+# Deletes from ghcr.io the images that r-image left behind (#23): ghcr.io
+# has no cleanup policy, unlike the registry of GitLab. For the image
+# ghcr.io/<owner>/<repo> and its cache ghcr.io/<owner>/<repo>/cache:
+# - kept: the versions tagged `main`, `dev` (input `keep`) or the slug of a
+#   branch that still exists, and the versions they reference (the image
+#   and attestation of a multi-platform index: deleting them breaks it);
+# - deleted: the others, i.e. the tags of deleted branches and the
+#   untagged versions left by a rebuild, once older than `min-age`
+#   (an r-image run may be pushing them).
+#
+# Called on a schedule by a workflow of the package, which grants
+# `packages: write`. The repository needs the Admin role on the packages
+# (Package settings > Manage Actions access): the default when r-image
+# created them with GITHUB_TOKEN.
+on:
+  workflow_call:
+    inputs:
+      keep:
+        type: string
+        default: main dev
+        description: Tags always kept, separated by spaces.
+      min-age:
+        type: number
+        default: 24
+        description: Hours since its last update before a version is deleted.
+      dry-run:
+        type: boolean
+        default: false
+        description: List the versions to delete without deleting them.
+
+name: r-image-cleanup
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      # To read the manifests of the kept tags, private images included
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Delete the versions no branch uses
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: ${{ inputs.keep }}
+          MIN_AGE: ${{ inputs.min-age }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          lower=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+          owner=${GITHUB_REPOSITORY%%/*}
+          if [ "$(gh api "users/$owner" --jq .type)" = Organization ]; then
+            base="orgs/$owner"
+          else
+            base="users/$owner"
+          fi
+
+          # Tags kept: `keep` and the slugs of the branches, as in r-image
+          slugify() {
+            echo "$1" | tr '[:upper:]' '[:lower:]' \
+              | sed 's/[^a-z0-9]/-/g' | cut -c 1-63
+          }
+          keep=" $KEEP "
+          for branch in $(
+            gh api --paginate "repos/$GITHUB_REPOSITORY/branches" \
+              --jq '.[].name'
+          ); do
+            keep="$keep$(slugify "$branch") "
+          done
+          echo "Tags kept:$keep"
+          cutoff=$(date -u -d "-$MIN_AGE hours" +%Y-%m-%dT%H:%M:%SZ)
+
+          for package in "${lower#*/}" "${lower#*/}/cache"; do
+            # id, digest, last update, tags (comma-separated)
+            if ! versions=$(
+              gh api --paginate \
+                "$base/packages/container/${package//\//%2F}/versions" \
+                --jq '.[] | [.id, .name, .updated_at,
+                  (.metadata.container.tags | join(","))] | @tsv'
+            ); then
+              echo "$package: no package"
+              continue
+            fi
+
+            # Digests kept: the kept tags and what their manifests reference
+            protected=""
+            while IFS=$'\t' read -r id digest updated tags; do
+              [ -n "$id" ] || continue
+              for tag in ${tags//,/ }; do
+                case "$keep" in *" $tag "*)
+                  protected="$protected $digest $(
+                    docker buildx imagetools inspect --raw \
+                      "ghcr.io/${lower%%/*}/$package:$tag" \
+                      | jq -r '.manifests[]?.digest' | tr '\n' ' '
+                  )"
+                ;; esac
+              done
+            done <<< "$versions"
+
+            # Delete the others, once old enough
+            deleted=0
+            while IFS=$'\t' read -r id digest updated tags; do
+              [ -n "$id" ] || continue
+              case " $protected " in *" $digest "*) continue ;; esac
+              if [[ "$updated" > "$cutoff" ]]; then
+                continue
+              fi
+              echo "$package: delete $digest (${tags:-untagged}, $updated)"
+              if [ "$DRY_RUN" != true ]; then
+                gh api -X DELETE --silent \
+                  "$base/packages/container/${package//\//%2F}/versions/$id"
+              fi
+              deleted=$((deleted + 1))
+            done <<< "$versions"
+            echo "$package: $deleted version(s) deleted (dry run: $DRY_RUN)"
+          done

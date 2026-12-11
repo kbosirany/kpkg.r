@@ -1,4 +1,4 @@
-# R CMD check of an R package, on several systems and versions of R.
+# R CMD check of an R package, on several systems, with R release.
 # Adapted from https://github.com/r-lib/actions/tree/v2/examples
 #
 # Called by a workflow of the package:
@@ -6,15 +6,12 @@
 #     check:
 #       uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@<tag>
 #
-# Two lists, two jobs:
-# - `os`: the systems, each with R release;
-# - `r`: the other versions of R, on Ubuntu.
-# By default, R release only: `r` is empty (#6, #18). Add other versions
-# with `r: '["oldrel-1"]'` or `r: '["devel"]'`. An empty list (`'[]'`)
-# skips its job.
+# R release only (#43): other versions of R (devel, oldrel-1) matter for a
+# package on CRAN, which none is. Such a package writes its own job.
 #
 # With `image` (see r-image), Ubuntu with R release runs in the image of the
-# package, job `ubuntu-latest (image)`; the other jobs stay on the runners.
+# package, job `ubuntu-latest (image)`; the other systems stay on the
+# runners.
 # The image holds the dependencies and rcmdcheck (Dockerfile of
 # kpkg.r::use_kpkg_docker()): this job does not install them (#20).
 #
@@ -31,10 +28,6 @@ on:
         type: string
         default: '["macos-latest", "windows-latest", "ubuntu-latest"]'
         description: Systems tested with R release, as a JSON array.
-      r:
-        type: string
-        default: '[]'
-        description: Other versions of R tested on Ubuntu, as a JSON array.
       image:
         type: string
         default: ""
@@ -110,71 +103,42 @@ jobs:
           echo "Quarto: ${version:-none}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: quarto-dev/quarto-actions/setup@v2
+      # From the archive, not the installer of quarto-actions/setup: about
+      # 60 s on macOS and 40 s on Windows for the installer (#22). Same
+      # step in r-check (jobs os and r) and r-coverage
+      - name: Install Quarto
         if: steps.quarto.outputs.version != ''
-        with:
-          version: ${{ steps.quarto.outputs.version }}
+        shell: bash
+        env:
+          VERSION: ${{ steps.quarto.outputs.version }}
+        run: |
+          case "$RUNNER_OS" in
+            macOS) archive="quarto-$VERSION-macos.tar.gz" ;;
+            Windows) archive="quarto-$VERSION-win.zip" ;;
+            *) archive="quarto-$VERSION-linux-amd64.tar.gz" ;;
+          esac
+          url="https://github.com/quarto-dev/quarto-cli/releases/download"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "$url/v$VERSION/$archive"
+
+          # The layout differs by system: find bin/quarto in the archive
+          dir="$RUNNER_TEMP/quarto"
+          mkdir -p "$dir"
+          case "$archive" in
+            *.zip) unzip -q "$RUNNER_TEMP/$archive" -d "$dir" ;;
+            *) tar -xzf "$RUNNER_TEMP/$archive" -C "$dir" ;;
+          esac
+          quarto=$(
+            find "$dir" -path '*/bin/quarto' -o -path '*/bin/quarto.exe' \
+              | head -n 1
+          )
+          "$quarto" --version
+          bin=$(dirname "$quarto")
+          if [ "$RUNNER_OS" = Windows ]; then bin=$(cygpath -w "$bin"); fi
+          echo "$bin" >> "$GITHUB_PATH"
 
       # On the runners only: the image holds them
       - uses: r-lib/actions/setup-r-dependencies@v2
         if: matrix.os != 'ubuntu-latest' || inputs.image == ''
-        with:
-          extra-packages: any::rcmdcheck
-          needs: check
-
-      - uses: r-lib/actions/check-r-package@v2
-        with:
-          upload-snapshots: true
-          build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
-
-  # The other versions of R, on Ubuntu runners
-  r:
-    if: inputs.r != '[]'
-    runs-on: ubuntu-latest
-
-    name: ubuntu-latest (${{ matrix.r }})
-
-    strategy:
-      fail-fast: false
-      matrix:
-        r: ${{ fromJSON(inputs.r) }}
-
-    env:
-      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      R_KEEP_PKG_SOURCE: yes
-
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: r-lib/actions/setup-pandoc@v2
-
-      # R devel: the user agent of release, to get binary packages from
-      # Posit Package Manager
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          r-version: ${{ matrix.r }}
-          http-user-agent: ${{ matrix.r == 'devel' && 'release' || '' }}
-          use-public-rspm: true
-
-      # Quarto CLI at the version of the Dockerfile, as in the job `os`
-      - name: Quarto version of the Dockerfile
-        id: quarto
-        env:
-          DOCKERFILE: ${{ inputs.dockerfile }}
-        run: |
-          version=$(
-            sed -n 's/^ARG QUARTO_VERSION=\([^[:space:]]*\).*/\1/p' \
-              "$DOCKERFILE" 2> /dev/null | head -n 1 || true
-          )
-          echo "Quarto: ${version:-none}"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - uses: quarto-dev/quarto-actions/setup@v2
-        if: steps.quarto.outputs.version != ''
-        with:
-          version: ${{ steps.quarto.outputs.version }}
-
-      - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
           needs: check

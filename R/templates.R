@@ -20,6 +20,7 @@ kpkg_templates <- function() {
       "github/CI.yaml",
       "github/R-CMD-check.yaml",
       "github/R-CMD-check-os.yaml",
+      "github/image-cleanup.yaml",
       "github/pkgdown.yaml",
       "github/test-coverage.yaml",
       "project/_pkgdown.yml",
@@ -32,6 +33,7 @@ kpkg_templates <- function() {
       ".github/workflows/CI.yaml",
       ".github/workflows/R-CMD-check.yaml",
       ".github/workflows/R-CMD-check-os.yaml",
+      ".github/workflows/image-cleanup.yaml",
       ".github/workflows/pkgdown.yaml",
       ".github/workflows/test-coverage.yaml",
       "_pkgdown.yml",
@@ -41,6 +43,7 @@ kpkg_templates <- function() {
     fun = c(
       "use_kpkg_docker",
       "use_kpkg_docker",
+      "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
@@ -61,7 +64,7 @@ kpkg_templates <- function() {
 # (#24).
 # `kpkg` is the tag of the next release: set it before tagging (a test
 # checks it on a released version).
-ci_versions <- c(kpkg = "v0.6.0")
+ci_versions <- c(kpkg = "v0.7.0")
 
 #' Add the GitHub Actions workflows
 #'
@@ -88,7 +91,8 @@ ci_versions <- c(kpkg = "v0.6.0")
 #' workflow, so that the image is built once by push (#32). The workflows
 #' written before from the other templates of kpkg.r are removed, and the
 #' other way round. `R-CMD-check-os` stays apart: it does not use the
-#' image.
+#' image. With the image, `image-cleanup` deletes each week from ghcr.io
+#' the images of the deleted branches (#23).
 #'
 #' @param workflows Workflows to add (with `image = TRUE`, the jobs of
 #'   `CI`).
@@ -119,6 +123,7 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
     c("R-CMD-check", "pkgdown", "test-coverage"), ".yaml"
   ))
   single <- file.path(".github", "workflows", "CI.yaml")
+  cleanup <- file.path(".github", "workflows", "image-cleanup.yaml")
 
   # macOS and Windows: their own workflow, on main and dev only, with or
   # without the image (#39)
@@ -149,7 +154,14 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
     if (!is.na(written)) {
       remove_kpkg_workflows(separate)
     }
-    written <- c(written, os_written)
+
+    # ghcr.io keeps the images of the deleted branches: delete them (#23)
+    cleanup_written <- copy_template(
+      "github/image-cleanup.yaml", cleanup,
+      data = list(kpkg = ci_versions[["kpkg"]]),
+      overwrite = overwrite
+    )
+    written <- c(written, os_written, cleanup_written)
     return(invisible(written[!is.na(written)]))
   }
 
@@ -163,7 +175,7 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
     )
   }, character(1))
   if (any(!is.na(written))) {
-    remove_kpkg_workflows(single)
+    remove_kpkg_workflows(c(single, cleanup))
   }
   written <- c(written, os_written)
   invisible(written[!is.na(written)])

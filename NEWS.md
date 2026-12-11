@@ -1,5 +1,9 @@
 # kpkg.r (development version)
 
+* Cassant : `r-check` ne teste que R release ; son entrée `r` et le job des
+  autres versions de R sur Ubuntu sont supprimés. Aucun modèle ne s'en
+  servait, et le job ignoré s'affichait dans chaque pull request (#43).
+
 # kpkg.r 0.6.0
 
 * Cassant pour un package avec `Dockerfile` : `use_kpkg_github()` écrit un

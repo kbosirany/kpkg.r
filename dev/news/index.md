@@ -1,5 +1,7 @@
 # Changelog
 
+## kpkg.r (development version)
+
 ## kpkg.r 0.3.0
 
 - Les workflows réutilisables GitHub (`r-check`, `r-coverage`,

@@ -209,8 +209,48 @@ le script, le même que sur GitLab :</p>
 <code>PKGDOWN_DEV_MODE</code> : <code>release</code> sur
 <code>main</code>, <code>devel</code> sur <code>dev</code>, lu par
 pkgdown (le site de <code>dev</code> va dans
-<code>&lt;KPKG_DEST&gt;/dev</code>).</li>
+<code>&lt;KPKG_DEST&gt;/dev</code>) ;</li>
+<li>
+<code>KPKG_RENDERED</code> : <code>true</code> quand les livres et
+présentations sont déjà rendus dans <code>KPKG_DEST</code> (entrée
+<code>rendered</code>, ci-dessous) ; le script ne les rend pas une
+seconde fois, par exemple avec
+<code>kquarto.r::build_site(check_rendered = TRUE)</code>.</li>
 </ul>
+<div class="section level3">
+<h3 id="livres-et-présentations-rendus-en-parallèle">Livres et présentations rendus en parallèle<a class="anchor" aria-label="anchor" href="#livres-et-pr%C3%A9sentations-rendus-en-parall%C3%A8le"></a>
+</h3>
+<p>Avec <code>rendered: true</code>, <code>r-pkgdown</code> ne rend pas
+les livres et les présentations : des jobs du workflow appelant l’ont
+fait avant, par exemple un job par élément (workflow
+<code>quarto-render</code> de kquarto.r). Contrat avec ces jobs :</p>
+<ul>
+<li>chacun écrit son rendu dans <code>docs</code>, avec le même
+<code>PKGDOWN_DEV_MODE</code> (le rendu de <code>dev</code> va donc dans
+<code>docs/dev</code>) ;</li>
+<li>chacun dépose le contenu de <code>docs</code>
+(<code>path: docs</code>) dans un artefact nommé
+<code>render-&lt;élément&gt;</code> ;</li>
+<li>le job <code>build</code> de <code>r-pkgdown</code> fusionne tous
+les artefacts <code>render-*</code> dans <code>docs</code>, puis lance
+<code>dev/build_site.R</code> avec <code>KPKG_RENDERED=true</code>. Sans
+ce script, <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code> ne met pas les rendus dans
+la barre de navigation.</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="at">  </span><span class="fu">render</span><span class="kw">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">    # Un job par élément, qui dépose l'artefact render-&lt;élément&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="at">    ...</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> render</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.5.0</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="at">      </span><span class="fu">rendered</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> write</span></span></code></pre></div>
+<p>Sans l’entrée (<code>false</code> par défaut), rien ne change : le
+script rend tout.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="versions">Versions<a class="anchor" aria-label="anchor" href="#versions"></a>

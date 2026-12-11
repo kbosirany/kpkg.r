@@ -31,7 +31,10 @@ library(kpkg.r)
 create_pkg("~/projets/monpkg", title = "Do Something Useful")
 
 # Package hébergé uniquement sur une forge GitLab
-create_pkg("~/projets/monpkg", github_owner = NULL, ci = character())
+create_pkg(
+  "~/projets/monpkg", github_owner = NULL, ci = character(),
+  git_url = "https://forge.inrae.fr/mon.groupe/monpkg"
+)
 kpkg.r.inrae::use_kpkg_gitlab()  # .gitlab-ci.yml (forge INRAE)
 
 # Dans un package existant

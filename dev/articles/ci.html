@@ -277,9 +277,12 @@ version de kpkg.r est aussi une version de sa CI. Changer le nom d’un
 job, d’un secret ou le contrat demande une version majeure. Les
 workflows de kpkg.r se testent sur kpkg.r lui-même : ses propres
 <code>R-CMD-check</code> et <code>pkgdown</code> les appellent au même
-commit (<code>uses: ./.github/workflows/...</code>),
-<code>test-image</code> teste <code>r-image</code> et <code>lint</code>
-les vérifie avec actionlint.</p>
+commit (<code>uses: ./.github/workflows/...</code>), et
+<code>lint</code> les vérifie avec actionlint. <code>R-CMD-check</code>
+construit l’image du <code>Dockerfile</code> de kpkg.r avec
+<code>r-image</code> et y lance Ubuntu, comme le modèle ; macOS et
+Windows restent sur les runners, et <code>pkgdown</code> aussi, pour
+tester le cas d’un package sans <code>Dockerfile</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

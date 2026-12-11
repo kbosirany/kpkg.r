@@ -2,15 +2,25 @@
 # container registry: ghcr.io/<owner>/<repo>:<branch>. The GitHub
 # equivalent of the component r-image of kpkg.r.inrae.
 #
-# - main and dev: built on every run, tags `main` and `dev`.
-# - Another branch builds its own image (tag: slug of the branch) when its
-#   DESCRIPTION or Dockerfile differs from dev, or when dev has no image
-#   yet; else it uses the image of dev. On GitLab the workflow of the
-#   project chooses; here this workflow does, so the caller has nothing to
-#   set.
+# Built only when DESCRIPTION or the Dockerfile change (#32): one image by
+# branch, `main` and `dev`, plus one for a branch that changes them.
+# - Push to main or dev: built, tag `main` or `dev`, when the push changes
+#   DESCRIPTION or the Dockerfile, when the image does not exist yet, or by
+#   hand (workflow_dispatch: e.g. for a new base image or a new commit of a
+#   remote, which do not build it on their own). Else the image of the
+#   branch, as it is.
+# - Pull request: the image of its target branch (`main` or `dev`) when
+#   DESCRIPTION and the Dockerfile are those of the target; else built, tag:
+#   slug of the branch of the pull request.
+# - Other push (another branch, a release tag): the same, with `dev` as
+#   target (`main` for a release).
 # - The layers are reused (cache in the registry, one tag by branch:
 #   ghcr.io/<owner>/<repo>/cache:<slug>, a new branch starts from the one of
-#   dev): when nothing changed, the build only reads the cache.
+#   its target).
+#
+# Call it once by run, in the same workflow as the jobs that use the image
+# (`needs: image`): each workflow that calls it builds the image on its own
+# (#32). The template github/CI.yaml of kpkg.r does so.
 # - REMOTES_SHA: hash of the commits of the remotes of DESCRIPTION
 #   (`name=git::<url>[@<ref>]`), passed as a build argument: declare
 #   `ARG REMOTES_SHA` before the step that installs the remotes, so that
@@ -29,6 +39,9 @@
 #       uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@<tag>
 #       with:
 #         image: ${{ needs.image.outputs.image }}
+#     pkgdown:
+#       needs: image
+#       ...
 on:
   workflow_call:
     inputs:
@@ -68,35 +81,61 @@ jobs:
       - name: Choose the tag, and whether to build
         id: choose
         env:
-          # The branch of a pull request, else the pushed branch
+          EVENT: ${{ github.event_name }}
+          # The branch of a pull request, else the pushed branch (or tag)
           BRANCH: ${{ github.head_ref || github.ref_name }}
+          # The target branch of a pull request
+          BASE: ${{ github.base_ref }}
+          # The last commit before the push (zeros for a new branch)
+          BEFORE: ${{ github.event.before }}
           DOCKERFILE: ${{ inputs.dockerfile }}
         run: |
           repo="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
-          slug=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' \
-            | sed 's/[^a-z0-9]/-/g' | cut -c 1-63)
+          slugify() {
+            echo "$1" | tr '[:upper:]' '[:lower:]' \
+              | sed 's/[^a-z0-9]/-/g' | cut -c 1-63
+          }
+          slug=$(slugify "$BRANCH")
 
-          build=true
-          if [ "$slug" != main ] && [ "$slug" != dev ]; then
-            # A branch with the dependencies of dev uses the image of dev
-            if git diff --quiet origin/dev -- DESCRIPTION "$DOCKERFILE" \
-              && docker manifest inspect "$repo:dev" > /dev/null 2>&1
+          # The branch whose image this run uses when nothing changed
+          if [ "$EVENT" = pull_request ]; then
+            target=$(slugify "$BASE")
+          elif [ "$slug" = main ] || [ "$slug" = dev ]; then
+            target=$slug
+          elif [ "$EVENT" = release ]; then
+            target=main
+          else
+            target=dev
+          fi
+          exists() { docker manifest inspect "$1" > /dev/null 2>&1; }
+
+          if [ "$slug" = "$target" ]; then
+            # main or dev: its own image, built again only on a change
+            build=true
+            if [ "$EVENT" != workflow_dispatch ] && exists "$repo:$slug" \
+              && git cat-file -e "$BEFORE^{commit}" 2> /dev/null \
+              && git diff --quiet "$BEFORE" HEAD -- DESCRIPTION "$DOCKERFILE"
             then
               build=false
             fi
+            image="$repo:$slug"
+          elif git diff --quiet "origin/$target" -- DESCRIPTION "$DOCKERFILE" \
+            && exists "$repo:$target"
+          then
+            # Same DESCRIPTION and Dockerfile as the target: its image
+            build=false
+            image="$repo:$target"
+          else
+            build=true
+            image="$repo:$slug"
           fi
 
-          if [ "$build" = true ]; then
-            image="$repo:$slug"
-          else
-            image="$repo:dev"
-          fi
-          echo "Image: $image (build: $build)"
+          echo "Image: $image (build: $build, target: $target)"
           {
             echo "image=$image"
             echo "build=$build"
             echo "cache=$repo/cache:$slug"
-            echo "cache_dev=$repo/cache:dev"
+            echo "cache_target=$repo/cache:$target"
           } >> "$GITHUB_OUTPUT"
 
       - name: Hash the commits of the remotes
@@ -126,7 +165,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
         if: steps.choose.outputs.build == 'true'
 
-      # Cache of the branch, else the one of dev; export of the cache of
+      # Cache of the branch, else the one of its target; export of the cache of
       # every step (mode=max) to the tag of the branch
       - uses: docker/build-push-action@v6
         if: steps.choose.outputs.build == 'true'
@@ -138,6 +177,6 @@ jobs:
           build-args: REMOTES_SHA=${{ steps.remotes.outputs.sha }}
           cache-from: |
             type=registry,ref=${{ steps.choose.outputs.cache }}
-            type=registry,ref=${{ steps.choose.outputs.cache_dev }}
+            type=registry,ref=${{ steps.choose.outputs.cache_target }}
           cache-to: >-
             type=registry,ref=${{ steps.choose.outputs.cache }},mode=max

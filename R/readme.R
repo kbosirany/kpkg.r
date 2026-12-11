@@ -11,8 +11,9 @@
 #' `README.md` is first converted to a `README.Rmd`. The badges depend on
 #' the repositories found in the `URL` field of `DESCRIPTION`:
 #'
-#' * GitHub repository: `R-CMD-check` and coverage ([Codecov](
-#'   https://codecov.io)), see [use_kpkg_github()];
+#' * GitHub repository: `R-CMD-check` (or `CI`, the workflow of a package
+#'   with a `Dockerfile`) and coverage ([Codecov](https://codecov.io)), see
+#'   [use_kpkg_github()];
 #' * GitLab repository (any other host): pipeline and coverage, see
 #'   `kpkg.r.inrae::use_kpkg_gitlab()`;
 #' * lifecycle and license.
@@ -153,13 +154,15 @@ readme_badges <- function(info, lifecycle = "experimental") {
   gh <- info$github
   if (!is.null(gh)) {
     repo <- paste0(gh$owner, "/", gh$repo)
+    # The workflow that runs R CMD check: CI with the image (#32)
+    workflow <- if (is.null(info$ci)) "R-CMD-check" else info$ci
     add(
-      "github-check", "R-CMD-check",
+      "github-check", workflow,
       sprintf(
-        "https://github.com/%s/actions/workflows/R-CMD-check.yaml/badge.svg",
-        repo
+        "https://github.com/%s/actions/workflows/%s.yaml/badge.svg",
+        repo, workflow
       ),
-      sprintf("https://github.com/%s/actions/workflows/R-CMD-check.yaml", repo)
+      sprintf("https://github.com/%s/actions/workflows/%s.yaml", repo, workflow)
     )
     add(
       "codecov", "Codecov test coverage",
@@ -248,7 +251,13 @@ repo_info <- function(path) {
   urls <- trimws(strsplit(gsub("\\s+", " ", urls), "[, ]+")[[1]])
   info <- list(
     package = desc::desc_get_field("Package", file = desc_file),
-    license = desc::desc_get_field("License", file = desc_file, default = NA)
+    license = desc::desc_get_field("License", file = desc_file, default = NA),
+    # Name of the GitHub workflow that runs R CMD check
+    ci = if (file.exists(file.path(path, ".github", "workflows", "CI.yaml"))) {
+      "CI"
+    } else {
+      "R-CMD-check"
+    }
   )
   pattern <- "^https://([^/]+)/([^/]+(?:/[^/]+)*?)/?$"
   for (url in grep(pattern, urls, value = TRUE, perl = TRUE)) {

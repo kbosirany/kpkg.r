@@ -15,7 +15,7 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
   path <- local_pkg()
   msgs <- capture_messages(files <- use_kpkg_github())
   expect_match(msgs, "R-CMD-check.yaml", all = FALSE)
-  expect_length(files, 3)
+  expect_length(files, 4)
   check <- read_file(file.path(path, ".github/workflows/R-CMD-check.yaml"))
   expect_match(
     check[1],
@@ -31,7 +31,7 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
 test_that("the CI templates call kpkg.r, pinned", {
   path <- local_pkg()
   suppressMessages(use_kpkg_github())
-  for (w in c("R-CMD-check", "pkgdown", "test-coverage")) {
+  for (w in c("R-CMD-check", "R-CMD-check-os", "pkgdown", "test-coverage")) {
     workflow <- read_file(
       file.path(path, ".github", "workflows", paste0(w, ".yaml"))
     )
@@ -114,31 +114,83 @@ test_that("latest_quarto_version() reads the download file of quarto.org", {
   )
 })
 
-test_that("use_kpkg_github() runs the jobs in the image of a Dockerfile", {
+test_that("use_kpkg_github() writes one CI workflow with a Dockerfile", {
   path <- local_pkg()
+  workflows <- file.path(path, ".github", "workflows")
   suppressMessages(use_kpkg_github())
-  check <- read_file(file.path(path, ".github/workflows/R-CMD-check.yaml"))
-  expect_false(any(grepl("r-image", check, fixed = TRUE)))
-  expect_false(any(grepl("{{", check, fixed = TRUE)))
+  expect_true(file.exists(file.path(workflows, "R-CMD-check.yaml")))
+  expect_false(file.exists(file.path(workflows, "CI.yaml")))
 
-  # With a Dockerfile, image = TRUE by default
+  # With a Dockerfile, image = TRUE by default: one workflow, the image
+  # built once and the jobs waiting for it (#32); the others are removed
   writeLines("FROM rocker/r-ver:latest", file.path(path, "Dockerfile"))
   suppressMessages(use_kpkg_github(overwrite = TRUE))
-  for (w in c("R-CMD-check", "pkgdown", "test-coverage")) {
-    workflow <- read_file(
-      file.path(path, ".github", "workflows", paste0(w, ".yaml"))
-    )
-    expect_true("  image:" %in% workflow, label = w)
-    expect_true(any(grepl("/r-image.yaml@v", workflow, fixed = TRUE)),
-                label = w)
-    expect_true("    needs: image" %in% workflow, label = w)
-    expect_true(
-      "      image: ${{ needs.image.outputs.image }}" %in% workflow,
-      label = w
-    )
-    # No placeholder left; `${{ }}` of GitHub Actions stays
-    expect_false(any(grepl("\\{\\{\\w+\\}\\}", workflow)), label = w)
+  expect_setequal(
+    list.files(workflows), c("CI.yaml", "R-CMD-check-os.yaml")
+  )
+  ci <- read_file(file.path(workflows, "CI.yaml"))
+  expect_true(any(grepl("/r-image.yaml@v", ci, fixed = TRUE)))
+  for (job in c("check", "coverage", "pkgdown")) {
+    expect_true(paste0("  ", job, ":") %in% ci, label = job)
   }
+  expect_equal(sum(ci == "    needs: image"), 3)
+  expect_equal(sum(ci == "      image: ${{ needs.image.outputs.image }}"), 3)
+  # No placeholder left; `${{ }}` of GitHub Actions stays
+  expect_false(any(grepl("\\{\\{\\w+\\}\\}", ci)))
+
+  # Only the jobs asked for
+  suppressMessages(use_kpkg_github("R-CMD-check", overwrite = TRUE))
+  ci <- read_file(file.path(workflows, "CI.yaml"))
+  expect_true("  check:" %in% ci)
+  expect_false(any(c("  coverage:", "  pkgdown:", "  release:") %in% ci))
+
+  # Back to one workflow by job without the image
+  suppressMessages(use_kpkg_github(overwrite = TRUE, image = FALSE))
+  expect_setequal(
+    list.files(workflows),
+    c(
+      "R-CMD-check.yaml", "R-CMD-check-os.yaml", "pkgdown.yaml",
+      "test-coverage.yaml"
+    )
+  )
+})
+
+test_that("macOS and Windows run apart, on main and dev only", {
+  path <- local_pkg()
+  workflows <- file.path(path, ".github", "workflows")
+  suppressMessages(use_kpkg_github())
+
+  # Ubuntu on each push and pull request
+  check <- read_file(file.path(workflows, "R-CMD-check.yaml"))
+  expect_true("  pull_request:" %in% check)
+  expect_true("      os: '[\"ubuntu-latest\"]'" %in% check)
+
+  # macOS and Windows: no pull request, by hand otherwise (#39)
+  os <- read_file(file.path(workflows, "R-CMD-check-os.yaml"))
+  expect_false("  pull_request:" %in% os)
+  expect_true(all(
+    c("    branches: [main, dev]", "  workflow_dispatch:") %in% os
+  ))
+  expect_true(
+    "      os: '[\"macos-latest\", \"windows-latest\"]'" %in% os
+  )
+
+  # Not written without the check
+  unlink(workflows, recursive = TRUE)
+  suppressMessages(use_kpkg_github("pkgdown"))
+  expect_equal(list.files(workflows), "pkgdown.yaml")
+})
+
+test_that("use_kpkg_github() keeps a workflow edited by hand", {
+  path <- local_pkg()
+  workflows <- file.path(path, ".github", "workflows")
+  dir.create(workflows, recursive = TRUE)
+  writeLines("# my own check", file.path(workflows, "R-CMD-check.yaml"))
+  expect_message(
+    use_kpkg_github(image = TRUE),
+    "Kept .github/workflows/R-CMD-check.yaml"
+  )
+  expect_true(file.exists(file.path(workflows, "R-CMD-check.yaml")))
 })
 
 test_that("the Dockerfile of kpkg.r is the one of use_kpkg_docker()", {

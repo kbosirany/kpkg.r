@@ -5,9 +5,11 @@ Site : <https://kbosirany.github.io/kpkg.r/> (version en développement :
 
 Un compagnon personnel de [usethis](https://usethis.r-lib.org) : créer
 des packages R avec mes conventions (auteur, licence AGPL, roxygen2,
-testthat, lignes de 80 caractères) et ajouter des templates
-d’intégration continue versionnés, pour GitHub Actions comme pour GitLab
-CI.
+testthat, lignes de 80 caractères) et brancher l’intégration continue
+partagée : les workflows réutilisables de kpkg.r lui-même sur GitHub
+([`vignette("ci")`](https://kbosirany.github.io/kpkg.r/articles/ci.md)),
+les composants de
+[kci.inrae](https://forge.inrae.fr/kevin.orlando/kci.inrae) sur GitLab.
 
 ## Installation
 
@@ -31,17 +33,13 @@ create_pkg("~/projets/monpkg", title = "Do Something Useful")
 create_pkg("~/projets/monpkg", github_owner = NULL, ci = "gitlab")
 
 # Dans un package existant
-use_kpkg_github()   # .github/workflows/R-CMD-check.yaml et pkgdown.yaml
-use_kpkg_gitlab()   # .gitlab-ci.yml
+use_kpkg_github()   # .github/workflows/ : appels des workflows de kpkg.r
+use_kpkg_gitlab()   # .gitlab-ci.yml : include des composants kci.inrae
 use_kpkg_pkgdown()  # _pkgdown.yml (site main à la racine, dev dans /dev)
 use_kpkg_lintr()    # .lintr, lignes de 80 caractères au plus
 use_kpkg_license()  # licence AGPL (>= 3) : DESCRIPTION et LICENSE.md
 use_kpkg_readme()   # README.Rmd avec badges (pipeline, couverture, ...)
 use_kpkg_badges()   # met à jour les badges d'un README existant
-# dev/build_site.R et dev/render_reports.R : site pkgdown et livres Quarto
-# de reports/ (liens vers les rapports)
-use_kpkg_site_scripts()
-
 # Mettre à jour les fichiers après une mise à jour de kpkg.r
 use_kpkg_github(overwrite = TRUE)
 use_kpkg_gitlab(overwrite = TRUE)
@@ -51,9 +49,26 @@ use_kpkg_license()
 ```
 
 Chaque fichier d’intégration continue copié commence par la version de
-kpkg.r dont il provient (`# Template kpkg.r 0.1.0: ...`).
+kpkg.r dont il provient (`# Template kpkg.r 0.1.0: ...`) et appelle la
+version de ses workflows ou de kci.inrae que cette version de kpkg.r
+fixe.
 [`kpkg_templates()`](https://kbosirany.github.io/kpkg.r/reference/kpkg_templates.md)
 liste les templates disponibles.
+
+Le site pkgdown est construit par `dev/build_site.R` quand le package en
+a un, sinon par
+[`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
+Ce script, propre à chaque package, rend par exemple les rapports Quarto
+avec [quarto.r](https://forge.inrae.fr/umr-g-eau/quarto.r) et écrit le
+site dans le dossier `KPKG_DEST` :
+
+``` r
+
+quarto.r::build_site(
+  path_site = Sys.getenv("KPKG_DEST", "docs"),
+  new_process = FALSE
+)
+```
 
 L’auteur par défaut est donné par
 [`kpkg_author()`](https://kbosirany.github.io/kpkg.r/reference/kpkg_author.md)
@@ -95,12 +110,12 @@ dans
 - [`use_kpkg_readme()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_readme.md)
   [`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_readme.md)
   : Add a README with badges
-- [`use_kpkg_site_scripts()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_site_scripts.md)
-  : Add the scripts that build the pkgdown site
 
 # Articles
 
 ### All vignettes
 
+- [Intégration continue
+  GitHub](https://kbosirany.github.io/kpkg.r/articles/ci.md):
 - [Conventions de
   développement](https://kbosirany.github.io/kpkg.r/articles/workflow.md):

@@ -1,5 +1,47 @@
 # Changelog
 
+## kpkg.r 0.3.0
+
+- Les workflows réutilisables GitHub (`r-check`, `r-coverage`,
+  `r-pkgdown`, `r-image`) sont dans kpkg.r, et non plus dans
+  `kbosirany/kworkflows` (repris de sa version 1.3.0,
+  [\#17](https://github.com/kbosirany/kpkg.r/issues/17)). Ils sont
+  appelés au tag de kpkg.r : une version de kpkg.r est aussi une version
+  de sa CI. Nouvelle vignette
+  [`vignette("ci")`](https://kbosirany.github.io/kpkg.r/articles/ci.md).
+
+- L’intégration continue n’est plus copiée dans chaque package, elle est
+  appelée ([\#10](https://github.com/kbosirany/kpkg.r/issues/10)).
+  [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md)
+  écrit des workflows qui appellent les workflows réutilisables de
+  kpkg.r ([\#17](https://github.com/kbosirany/kpkg.r/issues/17)) ;
+  [`use_kpkg_gitlab()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_gitlab.md)
+  écrit un `.gitlab-ci.yml` qui inclut les composants de `kci.inrae`
+  (`2.2.0`, forge INRAE). Pour passer un package existant :
+  `use_kpkg_github(overwrite = TRUE)` ou
+  `use_kpkg_gitlab(overwrite = TRUE)`.
+
+- `R-CMD-check` (GitHub) ne teste plus que R release, sur macOS, Windows
+  et Ubuntu : ni R devel, dont le job durait plus de 7 minutes, ni R
+  oldrel-1. Un package dont le `Dockerfile` déclare `ARG QUARTO_VERSION`
+  a la même version de Quarto sur tous les systèmes
+  ([\#13](https://github.com/kbosirany/kpkg.r/issues/13)).
+
+- Cassant : `use_kpkg_site_scripts()` et les templates
+  `dev/build_site.R` et `dev/render_reports.R` sont retirés
+  ([\#10](https://github.com/kbosirany/kpkg.r/issues/10)). Les fonctions
+  sont dans quarto.r : chaque package qui a des rapports écrit son
+  `dev/build_site.R`, qui appelle `quarto.r::build_site()` et écrit le
+  site dans `KPKG_DEST`. Sans ce script, la CI lance
+  [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
+  Les scripts déjà copiés dans un package continuent de fonctionner.
+
+- Template `gitlab/gitlab-ci.yml` : le job `check` ne teste plus que la
+  version publiée de R sur toutes les branches. R-devel est dans un job
+  `check-devel` (lent : sans binaires, les paquets sont compilés), qui
+  ne tourne que sur `dev` et `main` et ne bloque pas le pipeline
+  (`allow_failure`). Le job `coverage` est inchangé.
+
 ## kpkg.r 0.2.0
 
 - `dev/render_reports.R` installe, en CI, les paquets utilisés par le
@@ -20,12 +62,12 @@
 - Couverture de tests avec covr : workflow GitHub `test-coverage`
   (Codecov) et job GitLab `coverage` (badge `coverage.svg` de GitLab).
 
-- [`use_kpkg_site_scripts()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_site_scripts.md)
-  ajoute `dev/build_site.R` et `dev/render_reports.R` : le site pkgdown
-  est construit, puis les livres Quarto de `reports/` sont rendus dans
-  `<site>/reports/<livre>/` (chemin absolu) avec l’entrée `Reports [fr]`
-  dans la navbar. Cela corrige les liens vers les rapports qui donnaient
-  une erreur 404 sur le site du package.
+- `use_kpkg_site_scripts()` ajoute `dev/build_site.R` et
+  `dev/render_reports.R` : le site pkgdown est construit, puis les
+  livres Quarto de `reports/` sont rendus dans `<site>/reports/<livre>/`
+  (chemin absolu) avec l’entrée `Reports [fr]` dans la navbar. Cela
+  corrige les liens vers les rapports qui donnaient une erreur 404 sur
+  le site du package.
 
 - Le workflow GitHub `pkgdown` et le job GitLab `pages` lancent
   `dev/build_site.R` (et installent le CLI Quarto et le package quarto

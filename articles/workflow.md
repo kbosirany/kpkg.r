@@ -92,7 +92,11 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 ## Publier une version
 
 1.  Sur `dev`, `usethis::use_version("patch")` (ou `"minor"`,
-    `"major"`), compléter `NEWS.md`, commit et push.
+    `"major"`), compléter `NEWS.md`, commit et push. Pour kpkg.r,
+    `ci_versions` de `R/templates.R` doit donner le tag de cette version
+    (`vX.Y.Z`) : les workflows écrits par
+    [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md)
+    l’appellent, et un test le vérifie.
 2.  Ouvrir une pull request `dev` -\> `main` et la fusionner avec
     **Create a merge commit** (jamais *squash* ni *rebase*, pour que
     `main` et `dev` gardent un historique commun).
@@ -130,24 +134,27 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 ## Réglages manuels côté GitLab
 
 Le `.gitlab-ci.yml` fait le même travail sur une forge GitLab (par
-exemple après import du dépôt GitHub) :
+exemple après import du dépôt GitHub). Il inclut les composants de
+[kci.inrae](https://forge.inrae.fr/kevin.orlando/kci.inrae) par
+`$CI_SERVER_FQDN` : il ne fonctionne donc que sur la forge INRAE, où ces
+composants sont publiés. Leur README décrit les entrées et les jobs.
 
-- le job `check` lance `R CMD check` avec R release et R devel, dans les
-  images Docker `rocker/r-ver` ; il demande donc un runner avec
-  l’exécuteur Docker ;
-- le job `pages` construit le site des branches `main` et `dev` à chaque
-  push sur l’une d’elles (GitLab Pages ne garde que le dernier
-  déploiement) et le publie avec GitLab Pages, `main` à la racine et
-  `dev` dans `/dev`.
+- le job `check` lance `R CMD check` avec R release, et `check-devel`
+  avec R devel sur `main` et `dev`, dans les images Docker
+  `rocker/r-ver` ; il demande donc un runner avec l’exécuteur Docker ;
+- le job `pages` construit le site de la branche et reprend celui de
+  l’autre branche (GitLab Pages ne garde que le dernier déploiement),
+  puis le publie avec GitLab Pages, `main` à la racine et `dev` dans
+  `/dev`.
 
 Réglages à vérifier une fois par projet :
 
 1.  **Settings** \> **CI/CD** \> **Runners** : un runner (partagé ou de
     groupe) doit être disponible pour le projet.
 2.  **Deploy** \> **Pages** : l’adresse du site y apparaît après le
-    premier passage du job `pages`. Le site est construit avec cette
-    adresse (variable `CI_PAGES_URL`) et non avec l’`url` de
-    `_pkgdown.yml`.
+    premier passage du job `pages`. Elle est dans la variable
+    `CI_PAGES_URL`, qu’un `dev/build_site.R` peut donner à pkgdown à la
+    place de l’`url` de `_pkgdown.yml`.
 3.  **Settings** \> **General** \> **Visibility, project features,
     permissions** \> **Pages** : choisir qui peut voir le site.
 4.  **Settings** \> **Merge requests** \> **Merge method** : **Merge

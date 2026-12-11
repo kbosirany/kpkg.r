@@ -31,7 +31,7 @@ dans le package :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.5.0
 ```
 
 `r-check` prend deux listes JSON : `os`, les systèmes testés avec R
@@ -42,7 +42,7 @@ jobs. Par exemple Linux et Windows seulement, plus R oldrel-1 :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.5.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
       r: '["oldrel-1"]'
@@ -85,13 +85,13 @@ change (`ARG REMOTES_SHA`, avant l’installation des dépendances).
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.3.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.5.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.3.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.5.0
     with:
       image: ${{ needs.image.outputs.image }}
 ```

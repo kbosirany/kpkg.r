@@ -11,21 +11,21 @@
 #         contents: write
 #
 # The site is built by `dev/build_site.R` when the package has it (for
-# example to render the Quarto reports with kquarto.r::build_site_ci()),
-# else by pkgdown::build_site(). Contract with the script, the same as on
-# GitLab (kpkg.r.inrae, r-pkgdown):
+# example to render Quarto reports), else by pkgdown::build_site().
+# Contract with the script, the same as on GitLab (kpkg.r.inrae,
+# r-pkgdown):
 # - KPKG_DEST: folder where the site must be written (`docs`);
 # - PKGDOWN_DEV_MODE: "release" or "devel", read by pkgdown (the site of
 #   dev is written in `<KPKG_DEST>/dev`);
 # - KPKG_RENDERED: "true" when the books and presentations are already
 #   rendered in KPKG_DEST (input `rendered`): the script must not render
-#   them again, e.g. kquarto.r::build_site(check_rendered = TRUE).
+#   them again.
 #
 # With `rendered`, the books and presentations are rendered before, in jobs
-# of the caller (e.g. one job by item, workflow quarto-render of
-# kquarto.r), with the same PKGDOWN_DEV_MODE. Each job uploads the content
-# of its KPKG_DEST (`path: docs`) as an artifact named `render-<item>`; the
-# job `build` merges them all in KPKG_DEST before the script.
+# of the caller (e.g. one job by item), with the same PKGDOWN_DEV_MODE.
+# Each job uploads the content of its KPKG_DEST (`path: docs`) as an
+# artifact named `render-<item>`; the job `build` merges them all in
+# KPKG_DEST before the script.
 #
 # With `image` (see r-image), the site is built in the image of the package,
 # which holds the dependencies and pkgdown (Dockerfile of

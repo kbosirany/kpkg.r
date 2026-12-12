@@ -62,14 +62,7 @@ version de ses workflows que cette version de kpkg.r fixe.
 `kpkg_templates()` liste les templates disponibles.
 
 Le site pkgdown est construit par `dev/build_site.R` quand le package en a
-un, sinon par `pkgdown::build_site()`. Ce script, propre à chaque package,
-rend par exemple les rapports Quarto avec
-[kquarto.r](https://github.com/kbosirany/kquarto.r), dont `build_site_ci()`
-lit les variables de la CI (`KPKG_DEST`, le dossier du site, etc.) :
-
-```r
-kquarto.r::build_site_ci(new_process = FALSE)
-```
+un, sinon par `pkgdown::build_site()` (voir `vignette("ci")`).
 
 L'auteur par défaut est donné par `kpkg_author()` ; pour en utiliser un
 autre, définir l'option `kpkg.r.author` (par exemple dans `.Rprofile`) :

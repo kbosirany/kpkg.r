@@ -31,7 +31,7 @@ dans le package :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.9.0
     with:
       os: '["ubuntu-latest"]'
 ```
@@ -52,7 +52,7 @@ saute le job. Par exemple Linux et Windows seulement :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.9.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
 ```
@@ -100,30 +100,34 @@ il n’utilise pas l’image.
 met le badge du README sur `CI`.
 
 L’image contient R, pandoc, les dépendances de `DESCRIPTION` (avec
-`Suggests` et `Config/Needs`) et les packages des jobs : rcmdcheck,
-covr, xml2 et pkgdown. Les jobs dans l’image ne les installent donc pas
-: environ 50 s de moins par job (#20). Garder ces lignes en modifiant le
+`Suggests` et `Config/Needs/website`) et les packages des jobs :
+rcmdcheck, covr, xml2 et pkgdown. pak n’applique pas `Remotes` à
+`Config/Needs/website` : un package hors CRAN s’y écrit avec sa source
+(`owner/repo`, \#53). Les jobs dans l’image ne les installent pas :
+environ 50 s de moins par job (#20). Garder ces lignes en modifiant le
 fichier, par exemple pour ajouter des bibliothèques système ; sans
 elles, le job échoue sur un package absent. Quand `r-image` construit
 l’image, il lui passe le hash des commits des remotes
 (`ARG REMOTES_SHA`, avant l’installation des dépendances) : un nouveau
-commit d’un remote réinstalle les dépendances.
+commit d’un remote réinstalle les dépendances. Un changement de la seule
+ligne `Version` de `DESCRIPTION` (une release) ne les réinstalle pas :
+elles s’installent depuis une copie où cette ligne est figée (#50).
 
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.8.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.9.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.8.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.9.0
     with:
       image: ${{ needs.image.outputs.image }}
   pkgdown:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.8.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.9.0
     with:
       image: ${{ needs.image.outputs.image }}
     permissions:
@@ -218,7 +222,7 @@ jobs:
     ...
   pkgdown:
     needs: render
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.8.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.9.0
     with:
       rendered: true
     permissions:

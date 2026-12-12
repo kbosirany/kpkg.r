@@ -67,7 +67,7 @@ kpkg_templates <- function() {
 # (#24).
 # `kpkg` is the tag of the next release: set it before tagging (a test
 # checks it on a released version).
-ci_versions <- c(kpkg = "v0.8.0")
+ci_versions <- c(kpkg = "v0.9.0")
 
 #' Add the GitHub Actions workflows
 #'
@@ -209,9 +209,9 @@ remove_kpkg_workflows <- function(targets) {
 #' built by the reusable workflow `r-image` of kpkg.r and given to
 #' `r-check`, `r-coverage` and `r-pkgdown` (see `vignette("ci")`). The image
 #' holds R, pandoc, the dependencies of `DESCRIPTION` (with `Suggests` and
-#' `Config/Needs`) and the packages of the CI jobs (rcmdcheck, covr, xml2,
-#' pkgdown): the jobs that run in it do not install them again. Keep these
-#' lines when editing the file, e.g. to add system libraries.
+#' `Config/Needs/website`) and the packages of the CI jobs (rcmdcheck, covr,
+#' xml2, pkgdown): the jobs that run in it do not install them again. Keep
+#' these lines when editing the file, e.g. to add system libraries.
 #'
 #' Also writes `.devcontainer/devcontainer.json`, which builds the same
 #' image: VS Code, Positron or the `devcontainer` CLI open the package in

@@ -1,3 +1,17 @@
+# kpkg.r 0.9.0
+
+* L'image de `use_kpkg_docker()` contient les packages de
+  `Config/Needs/website`, comme l'annonçait l'aide. Sans eux, le site ne
+  se construisait pas dans l'image, p. ex. avec un template pkgdown (#53).
+* Le `Dockerfile` de `use_kpkg_docker()` ne réinstalle plus les dépendances
+  quand seule la version du package change (release, retour en
+  développement) : elles viennent du cache. Pour l'avoir dans un package :
+  `use_kpkg_docker(overwrite = TRUE)`, avec `quarto = TRUE` et
+  `quarto_version` s'il a Quarto (#50).
+* Les workflows réutilisables passent aux actions sur Node 24
+  (`upload-artifact@v7`, `download-artifact@v8`, `docker/*` v4 et v7,
+  `codecov-action@v7`) : GitHub retire Node 20 des runners (#48).
+
 # kpkg.r 0.8.0
 
 * `use_kpkg_docker()` écrit aussi `.devcontainer/devcontainer.json`, qui

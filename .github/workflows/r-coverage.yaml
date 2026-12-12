@@ -123,7 +123,7 @@ jobs:
           covr::to_cobertura(cov)
         shell: Rscript {0}
 
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@v7
         with:
           # Fail the job only when the upload is expected to work
           fail_ci_if_error: ${{ github.event_name != 'pull_request' }}

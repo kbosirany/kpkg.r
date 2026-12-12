@@ -75,8 +75,13 @@ test_that("use_kpkg_docker() installs the dependencies, Quarto on demand", {
   expect_length(files, 3)
   docker <- read_file(file.path(path, "Dockerfile"))
   # The lines the CI jobs rely on: without them, a job in the image fails
-  expect_true("COPY DESCRIPTION ./" %in% docker)
+  # DESCRIPTION comes without its version: a release keeps the cache (#50)
+  expect_true("COPY --from=description /tmp/DESCRIPTION ./" %in% docker)
+  expect_false("COPY DESCRIPTION ./" %in% docker)
   expect_true(any(grepl("pak::local_install_dev_deps(", docker, fixed = TRUE)))
+  # `dependencies = TRUE` leaves out Config/Needs/website (#53)
+  expect_true(any(grepl("c('all', 'Config/Needs/website')", docker,
+                        fixed = TRUE)))
   expect_true(any(grepl("'rcmdcheck', 'covr', 'xml2', 'pkgdown'", docker,
                         fixed = TRUE)))
   expect_false(any(grepl("quarto", docker, ignore.case = TRUE)))

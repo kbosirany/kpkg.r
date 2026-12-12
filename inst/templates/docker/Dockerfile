@@ -31,9 +31,12 @@ ARG REMOTES_SHA
 # Copy only the file needed for the dependencies (see .dockerignore)
 COPY --from=description /tmp/DESCRIPTION ./
 
-# The dependencies, with Suggests and Config/Needs (e.g. website for pkgdown)
+# The dependencies, with Suggests and Config/Needs/website (packages that
+# only the site needs). pak does not apply Remotes to this field: write there
+# the source of a package that is not on CRAN
 RUN R -q -e "Sys.setenv(PAK_VERBOSE = 'true'); \
-    pak::local_install_dev_deps(dependencies = TRUE)"
+    pak::local_install_dev_deps( \
+      dependencies = c('all', 'Config/Needs/website'))"
 
 # Packages of the CI jobs (not in DESCRIPTION): rcmdcheck (check), covr and
 # xml2 (coverage, xml2 is needed by covr::to_cobertura()), pkgdown (site)

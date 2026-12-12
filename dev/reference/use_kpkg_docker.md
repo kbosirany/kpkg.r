@@ -5,7 +5,7 @@ built by the reusable workflow `r-image` of kpkg.r and given to
 `r-check`, `r-coverage` and `r-pkgdown` (see
 [`vignette("ci")`](https://kbosirany.github.io/kpkg.r/dev/articles/ci.md)).
 The image holds R, pandoc, the dependencies of `DESCRIPTION` (with
-`Suggests` and `Config/Needs`) and the packages of the CI jobs
+`Suggests` and `Config/Needs/website`) and the packages of the CI jobs
 (rcmdcheck, covr, xml2, pkgdown): the jobs that run in it do not install
 them again. Keep these lines when editing the file, e.g. to add system
 libraries.

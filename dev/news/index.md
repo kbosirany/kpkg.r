@@ -2,6 +2,12 @@
 
 ## kpkg.r 0.9.0
 
+- L’image de
+  [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
+  contient les packages de `Config/Needs/website`, comme l’annonçait
+  l’aide. Sans eux, le site ne se construisait pas dans l’image, p. ex.
+  avec un template pkgdown
+  ([\#53](https://github.com/kbosirany/kpkg.r/issues/53)).
 - Le `Dockerfile` de
   [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
   ne réinstalle plus les dépendances quand seule la version du package

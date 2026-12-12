@@ -100,9 +100,11 @@ il n’utilise pas l’image.
 met le badge du README sur `CI`.
 
 L’image contient R, pandoc, les dépendances de `DESCRIPTION` (avec
-`Suggests` et `Config/Needs`) et les packages des jobs : rcmdcheck,
-covr, xml2 et pkgdown. Les jobs dans l’image ne les installent donc pas
-: environ 50 s de moins par job (#20). Garder ces lignes en modifiant le
+`Suggests` et `Config/Needs/website`) et les packages des jobs :
+rcmdcheck, covr, xml2 et pkgdown. pak n’applique pas `Remotes` à
+`Config/Needs/website` : un package hors CRAN s’y écrit avec sa source
+(`owner/repo`, \#53). Les jobs dans l’image ne les installent pas :
+environ 50 s de moins par job (#20). Garder ces lignes en modifiant le
 fichier, par exemple pour ajouter des bibliothèques système ; sans
 elles, le job échoue sur un package absent. Quand `r-image` construit
 l’image, il lui passe le hash des commits des remotes

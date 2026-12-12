@@ -79,6 +79,9 @@ test_that("use_kpkg_docker() installs the dependencies, Quarto on demand", {
   expect_true("COPY --from=description /tmp/DESCRIPTION ./" %in% docker)
   expect_false("COPY DESCRIPTION ./" %in% docker)
   expect_true(any(grepl("pak::local_install_dev_deps(", docker, fixed = TRUE)))
+  # `dependencies = TRUE` leaves out Config/Needs/website (#53)
+  expect_true(any(grepl("c('all', 'Config/Needs/website')", docker,
+                        fixed = TRUE)))
   expect_true(any(grepl("'rcmdcheck', 'covr', 'xml2', 'pkgdown'", docker,
                         fixed = TRUE)))
   expect_false(any(grepl("quarto", docker, ignore.case = TRUE)))

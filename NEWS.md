@@ -1,5 +1,8 @@
 # kpkg.r 0.9.0
 
+* L'image de `use_kpkg_docker()` contient les packages de
+  `Config/Needs/website`, comme l'annonçait l'aide. Sans eux, le site ne
+  se construisait pas dans l'image, p. ex. avec un template pkgdown (#53).
 * Le `Dockerfile` de `use_kpkg_docker()` ne réinstalle plus les dépendances
   quand seule la version du package change (release, retour en
   développement) : elles viennent du cache. Pour l'avoir dans un package :

@@ -27,9 +27,9 @@ Writes a \code{Dockerfile} and its \code{.dockerignore}: the image of the CI,
 built by the reusable workflow \code{r-image} of kpkg.r and given to
 \code{r-check}, \code{r-coverage} and \code{r-pkgdown} (see \code{vignette("ci")}). The image
 holds R, pandoc, the dependencies of \code{DESCRIPTION} (with \code{Suggests} and
-\code{Config/Needs}) and the packages of the CI jobs (rcmdcheck, covr, xml2,
-pkgdown): the jobs that run in it do not install them again. Keep these
-lines when editing the file, e.g. to add system libraries.
+\code{Config/Needs/website}) and the packages of the CI jobs (rcmdcheck, covr,
+xml2, pkgdown): the jobs that run in it do not install them again. Keep
+these lines when editing the file, e.g. to add system libraries.
 }
 \details{
 Also writes \code{.devcontainer/devcontainer.json}, which builds the same

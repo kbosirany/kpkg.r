@@ -107,7 +107,9 @@ fichier, par exemple pour ajouter des bibliothèques système ; sans
 elles, le job échoue sur un package absent. Quand `r-image` construit
 l’image, il lui passe le hash des commits des remotes
 (`ARG REMOTES_SHA`, avant l’installation des dépendances) : un nouveau
-commit d’un remote réinstalle les dépendances.
+commit d’un remote réinstalle les dépendances. Un changement de la seule
+ligne `Version` de `DESCRIPTION` (une release) ne les réinstalle pas :
+elles s’installent depuis une copie où cette ligne est figée (#50).
 
 ``` yaml
 jobs:

@@ -2,6 +2,13 @@
 
 ## kpkg.r (development version)
 
+- Le `Dockerfile` de
+  [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
+  ne réinstalle plus les dépendances quand seule la version du package
+  change (release, retour en développement) : elles viennent du cache.
+  Pour l’avoir dans un package : `use_kpkg_docker(overwrite = TRUE)`,
+  avec `quarto = TRUE` et `quarto_version` s’il a Quarto
+  ([\#50](https://github.com/kbosirany/kpkg.r/issues/50)).
 - Les workflows réutilisables passent aux actions sur Node 24
   (`upload-artifact@v7`, `download-artifact@v8`, `docker/*` v4 et v7,
   `codecov-action@v7`) : GitHub retire Node 20 des runners

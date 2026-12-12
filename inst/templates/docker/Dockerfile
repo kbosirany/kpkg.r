@@ -1,6 +1,14 @@
 # Image of the CI of {{package}}, built by the workflow r-image of kpkg.r
 # (see vignette("ci", package = "kpkg.r")). The jobs that run in it do not
 # install the dependencies: keep the lines that install them below.
+
+# DESCRIPTION with a constant version, to install the dependencies: a new
+# version of the package alone then reuses their layers from the cache
+# (kpkg.r#50)
+FROM rocker/r-ver:latest AS description
+COPY DESCRIPTION /tmp/
+RUN sed -i 's/^Version: .*/Version: 0.0.0/' /tmp/DESCRIPTION
+
 FROM rocker/r-ver:latest
 
 # pandoc, for the vignettes and the README (rmarkdown). The package of
@@ -21,7 +29,7 @@ WORKDIR /opt/{{package}}
 ARG REMOTES_SHA
 
 # Copy only the file needed for the dependencies (see .dockerignore)
-COPY DESCRIPTION ./
+COPY --from=description /tmp/DESCRIPTION ./
 
 # The dependencies, with Suggests and Config/Needs (e.g. website for pkgdown)
 RUN R -q -e "Sys.setenv(PAK_VERBOSE = 'true'); \

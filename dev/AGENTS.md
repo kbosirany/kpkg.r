@@ -15,7 +15,8 @@ Test d’un ajout : sert-il à créer ou configurer un package ? La CI vit
 dans le package qui écrit les fichiers qui l’appellent : les workflows
 GitHub dans `.github/workflows/` de kpkg.r, les composants GitLab et
 `use_kpkg_gitlab()` dans `kpkg.r.inrae` (forge INRAE, \#24) ; le rendu
-des rapports va dans `quarto.r` / `kquarto.r`.
+des rapports va dans `kquarto.r` (GitHub), que `quarto.r` (forge INRAE)
+complète de la charte INRAE.
 
 Attributs de qualité, par ordre (proposés le 2026-12-05, **à valider**)
 : simplicité de maintenance, une seule source par fonction, stabilité
@@ -54,7 +55,7 @@ Labels : ceux de GitHub par défaut.
   sources). Prix : un contrat de plus pour kpkg.r.
 
 - 2026-12-05 (#10) : plus de template `dev/build_site.R` ni
-  `dev/render_reports.R` ; les fonctions sont dans `quarto.r`. Chaque
+  `dev/render_reports.R` ; les fonctions sont dans `kquarto.r`. Chaque
   package écrit son script ; sans script, la CI lance
   [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
 
@@ -106,8 +107,9 @@ Labels : ceux de GitHub par défaut.
 
 Les variables `KPKG_*` sont nées dans les scripts de kpkg.r ; elles
 relient aujourd’hui kpkg.r.inrae (et kci.inrae jusqu’à son archivage),
-les workflows de kpkg.r et quarto.r. Ne pas les renommer sans changer
-les trois.
+les workflows de kpkg.r, kquarto.r (`build_site_ci()`) et quarto.r
+(composant GitLab `quarto-render`). Ne pas les renommer sans les changer
+tous.
 
 - `KPKG_DEST` : dossier où `dev/build_site.R` écrit le site (`docs` sur
   GitHub, `public` sur GitLab) ;

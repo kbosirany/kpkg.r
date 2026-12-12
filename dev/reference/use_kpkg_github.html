@@ -90,7 +90,7 @@ hand), whose minutes cost more for rare failures (#39).</p></li>
 <li><p><code>pkgdown</code>: builds the pkgdown site and deploys it on the <code>gh-pages</code>
 branch, the site of <code>main</code> at the root and the site of <code>dev</code> in <code>/dev</code>.
 It runs <code>dev/build_site.R</code> when the package has it, for example to
-render the Quarto reports with <code>quarto.r::build_site()</code>; the script
+render the Quarto reports with <code>kquarto.r::build_site_ci()</code>; the script
 writes the site in the folder <code>KPKG_DEST</code>. Else <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</p></li>
 <li><p><code>test-coverage</code>: test coverage with covr, uploaded to Codecov (secret
 <code>CODECOV_TOKEN</code>), for the coverage badge of <code><a href="use_kpkg_readme.html">use_kpkg_readme()</a></code>.</p></li>

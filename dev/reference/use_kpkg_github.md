@@ -45,8 +45,9 @@ The paths of the files written, invisibly.
 - `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
   branch, the site of `main` at the root and the site of `dev` in
   `/dev`. It runs `dev/build_site.R` when the package has it, for
-  example to render the Quarto reports with `quarto.r::build_site()`;
-  the script writes the site in the folder `KPKG_DEST`. Else
+  example to render the Quarto reports with
+  `kquarto.r::build_site_ci()`; the script writes the site in the folder
+  `KPKG_DEST`. Else
   [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
 
 - `test-coverage`: test coverage with covr, uploaded to Codecov (secret

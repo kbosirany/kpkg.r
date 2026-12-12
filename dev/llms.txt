@@ -57,15 +57,9 @@ liste les templates disponibles.
 
 Le site pkgdown est construit par `dev/build_site.R` quand le package en
 a un, sinon par
-[`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
-Ce script, propre à chaque package, rend par exemple les rapports Quarto
-avec [kquarto.r](https://github.com/kbosirany/kquarto.r), dont
-`build_site_ci()` lit les variables de la CI (`KPKG_DEST`, le dossier du
-site, etc.) :
-
-``` r
-kquarto.r::build_site_ci(new_process = FALSE)
-```
+[`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html)
+(voir
+[`vignette("ci")`](https://kbosirany.github.io/kpkg.r/dev/articles/ci.md)).
 
 L’auteur par défaut est donné par
 [`kpkg_author()`](https://kbosirany.github.io/kpkg.r/dev/reference/kpkg_author.md)

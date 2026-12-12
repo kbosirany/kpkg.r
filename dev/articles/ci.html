@@ -315,17 +315,15 @@ pkgdown (le site de <code>dev</code> va dans
 <li>
 <code>KPKG_RENDERED</code> : <code>true</code> quand les livres et
 présentations sont déjà rendus dans <code>KPKG_DEST</code> (entrée
-<code>rendered</code>, ci-dessous) ; le script ne les rend pas une
-seconde fois, par exemple avec
-<code>kquarto.r::build_site(check_rendered = TRUE)</code>.</li>
+<code>rendered</code>, ci-dessous) ; le script ne doit pas les rendre
+une seconde fois.</li>
 </ul>
 <div class="section level3">
 <h3 id="livres-et-présentations-rendus-en-parallèle">Livres et présentations rendus en parallèle<a class="anchor" aria-label="anchor" href="#livres-et-pr%C3%A9sentations-rendus-en-parall%C3%A8le"></a>
 </h3>
 <p>Avec <code>rendered: true</code>, <code>r-pkgdown</code> ne rend pas
 les livres et les présentations : des jobs du workflow appelant l’ont
-fait avant, par exemple un job par élément (workflow
-<code>quarto-render</code> de kquarto.r). Contrat avec ces jobs :</p>
+fait avant, par exemple un job par élément. Contrat avec ces jobs :</p>
 <ul>
 <li>chacun écrit son rendu dans <code>docs</code>, avec le même
 <code>PKGDOWN_DEV_MODE</code> (le rendu de <code>dev</code> va donc dans

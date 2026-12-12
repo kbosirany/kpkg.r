@@ -1,4 +1,4 @@
-# kpkg.r (development version)
+# kpkg.r 0.9.0
 
 * Le `Dockerfile` de `use_kpkg_docker()` ne réinstalle plus les dépendances
   quand seule la version du package change (release, retour en

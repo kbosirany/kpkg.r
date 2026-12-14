@@ -2,6 +2,12 @@
 
 ## kpkg.r (development version)
 
+- `r-pkgdown` ne publie plus `AGENTS.md` ni `CLAUDE.md`, les
+  instructions des agents de code : ni page, ni entrée dans la recherche
+  du site. Les pages déjà en ligne restent à supprimer une fois à la
+  main dans `gh-pages`
+  ([\#61](https://github.com/kbosirany/kpkg.r/issues/61)).
+
 ## kpkg.r 0.9.0
 
 - L’image de

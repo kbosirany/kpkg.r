@@ -103,6 +103,12 @@ jobs:
         if: inputs.image != ''
         run: R CMD INSTALL .
 
+      # pkgdown makes a page of every .md file of the root, and indexes it:
+      # the instructions of the coding agents are not pages (#61). Only the
+      # checkout of the job is changed
+      - name: Leave out the files of the coding agents
+        run: rm -f AGENTS.md CLAUDE.md
+
       - name: Build site
         run: |
           if (file.exists("dev/build_site.R")) {

@@ -2,6 +2,13 @@
 
 ## kpkg.r (development version)
 
+- [`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md)
+  n’écrit plus de badge de couverture, qui restait vide, quand la CI du
+  package n’en calcule pas : ni `test-coverage` ni `r-coverage` dans
+  `CI` sur GitHub, ni `r-coverage` ni job `coverage` dans
+  `.gitlab-ci.yml`. Sans CI encore, le badge reste
+  ([\#81](https://github.com/kbosirany/kpkg.r/issues/81)).
+
 ## kpkg.r 0.10.2
 
 - `r-pkgdown` ne pousse plus de force sur `gh-pages` : depuis 0.10.1,

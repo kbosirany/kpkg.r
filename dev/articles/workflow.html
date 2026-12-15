@@ -156,7 +156,10 @@ de l’URL de <code>DESCRIPTION</code> :</p>
 <code class="sourceCode R"><span><span class="co"># Package existant : ajouter la couverture et mettre à jour les badges</span></span>
 <span><span class="fu"><a href="../reference/use_kpkg_github.html">use_kpkg_github</a></span><span class="op">(</span><span class="st">"test-coverage"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/use_kpkg_readme.html">use_kpkg_badges</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Un badge sans l’intégration correspondante reste vide : le badge de
+<p>Le badge de couverture n’est écrit que si la CI du package en calcule
+une, ou s’il n’a pas encore de CI : relancer
+<code><a href="../reference/use_kpkg_readme.html">use_kpkg_badges()</a></code> après avoir ajouté la couverture. Un
+badge sans l’intégration correspondante reste vide : le badge de
 couverture GitHub demande le workflow <code>test-coverage</code>
 <strong>et</strong> le réglage manuel de Codecov ci-dessous. Sur GitLab,
 aucun réglage n’est nécessaire : le job <code>coverage</code> publie le

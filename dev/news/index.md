@@ -2,6 +2,12 @@
 
 ## kpkg.r (development version)
 
+- Le `Dockerfile` de
+  [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
+  cite `kpkg.r#66` au lieu de `#66`, que GitHub liait à l’issue du
+  package créé. Un test refuse ces renvois sans dépôt dans les templates
+  ([\#70](https://github.com/kbosirany/kpkg.r/issues/70)).
+
 ## kpkg.r 0.9.1
 
 - `r-pkgdown` ne publie plus `AGENTS.md` ni `CLAUDE.md`, les

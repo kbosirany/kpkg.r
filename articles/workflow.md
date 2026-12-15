@@ -108,8 +108,9 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
     `main` et `dev` gardent un historique commun).
 3.  Sur GitHub, **Releases** \> **Draft a new release** : tag `vX.Y.Z`
     créé sur `main`, titre `kpkg.r X.Y.Z` (nom du package), notes
-    reprises de `NEWS.md`, puis **Publish release**. Le workflow pkgdown
-    republie le site.
+    reprises de `NEWS.md`, puis **Publish release**. La release ne
+    relance pas la CI : la fusion dans `main` a déjà publié le site
+    (#75).
 4.  Sur `dev`, mettre `main` à jour localement puis
     `usethis::use_version("dev")`, commit et push.
 

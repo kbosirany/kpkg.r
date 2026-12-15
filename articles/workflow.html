@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.10.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -59,7 +59,7 @@
       <h1>Conventions de développement</h1>
             
       
-      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.10.0/vignettes/workflow.Rmd" class="external-link"><code>vignettes/workflow.Rmd</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/main/vignettes/workflow.Rmd" class="external-link"><code>vignettes/workflow.Rmd</code></a></small>
       <div class="d-none name"><code>workflow.Rmd</code></div>
     </div>
 
@@ -209,8 +209,9 @@ la fusionner avec <strong>Create a merge commit</strong> (jamais
 <li>Sur GitHub, <strong>Releases</strong> &gt; <strong>Draft a new
 release</strong> : tag <code>vX.Y.Z</code> créé sur <code>main</code>,
 titre <code>kpkg.r X.Y.Z</code> (nom du package), notes reprises de
-<code>NEWS.md</code>, puis <strong>Publish release</strong>. Le workflow
-pkgdown republie le site.</li>
+<code>NEWS.md</code>, puis <strong>Publish release</strong>. La release
+ne relance pas la CI : la fusion dans <code>main</code> a déjà publié le
+site (#75).</li>
 <li>Sur <code>dev</code>, mettre <code>main</code> à jour localement
 puis <code>usethis::use_version("dev")</code>, commit et push.</li>
 </ol>

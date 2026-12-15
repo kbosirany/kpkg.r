@@ -8,16 +8,16 @@
 ## Citation
 
 Source :
-[`DESCRIPTION`](https://github.com/kbosirany/kpkg.r/blob/v0.10.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/kbosirany/kpkg.r/blob/main/DESCRIPTION)
 
 Orlando KB (2026). *kpkg.r: Create R Packages with Personal
-Conventions*. R package version 0.10.0,
+Conventions*. R package version 0.10.1,
 <https://github.com/kbosirany/kpkg.r>.
 
     @Manual{,
       title = {kpkg.r: Create R Packages with Personal Conventions},
       author = {Kevin Bosirany Orlando},
       year = {2026},
-      note = {R package version 0.10.0},
+      note = {R package version 0.10.1},
       url = {https://github.com/kbosirany/kpkg.r},
     }

@@ -126,14 +126,23 @@ jobs:
           name: site
           path: docs
 
-  # Deployment on the runner (git and rsync, not always in the image)
+  # Deployment on the runner (git and rsync, not always in the image).
+  # Only main (root) and dev (/dev): a run started by hand on another branch
+  # would build in release mode and overwrite the site of main (#75)
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref_name == 'main' || github.ref_name == 'dev')
     runs-on: ubuntu-latest
-    # Only one deployment at a time, so main and dev never race on gh-pages
+    # One group by branch: GitHub keeps one waiting deployment by group and
+    # cancels the older one, which is then always an older commit of the
+    # same site. With a single group, the deployment of main waiting while
+    # dev pushes (end of a release) was cancelled, the site of main stale
+    # without a failure (#75). main and dev may then push to gh-pages at the
+    # same time: the action rebases and retries (attempt-limit)
     concurrency:
-      group: pkgdown-deploy
+      group: pkgdown-deploy-${{ github.ref_name }}
     permissions:
       contents: write
     steps:

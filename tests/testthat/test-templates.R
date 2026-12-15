@@ -328,3 +328,29 @@ test_that("the templates cite the issues of kpkg.r with their repository", {
   bare <- grep("(^|[^[:alnum:]._/-])#[0-9]+", lines, value = TRUE)
   expect_equal(bare, character())
 })
+
+test_that("the site of main is deployed by its merge only, by branch (#75)", {
+  # No trigger on a release: its deployment duplicated the one of the merge
+  # into main, and could cancel it in the shared concurrency group
+  templates <- fs::path_package("kpkg.r", "templates", "github")
+  for (file in list.files(templates, full.names = TRUE)) {
+    expect_false(
+      any(grepl("^(\\{\\{\\w+\\}\\})?  release:", read_file(file))),
+      label = basename(file)
+    )
+  }
+
+  # Only in the source tree: the workflows are not in the built package
+  own <- normalizePath(
+    test_path("..", "..", ".github", "workflows", "r-pkgdown.yaml"),
+    mustWork = FALSE
+  )
+  skip_if_not(file.exists(own), "no r-pkgdown of kpkg.r")
+  pkgdown <- read_file(own)
+  expect_true(
+    "      group: pkgdown-deploy-${{ github.ref_name }}" %in% pkgdown
+  )
+  expect_true(
+    "      (github.ref_name == 'main' || github.ref_name == 'dev')" %in% pkgdown
+  )
+})

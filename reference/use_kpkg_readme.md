@@ -48,6 +48,10 @@ the repositories found in the `URL` field of `DESCRIPTION`:
 
 - lifecycle and license.
 
+The coverage badge is written only when the CI of the package computes
+the coverage (`test-coverage`, or `r-coverage` in `CI`; `r-coverage` or
+a job `coverage` in `.gitlab-ci.yml`), or when it has no CI yet.
+
 `README.md` is rebuilt with
 [`devtools::build_readme()`](https://devtools.r-lib.org/reference/build_readme.html)
 when `README.Rmd` has R code, else with

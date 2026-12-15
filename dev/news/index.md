@@ -1,6 +1,6 @@
 # Changements
 
-## kpkg.r (development version)
+## kpkg.r 0.10.3
 
 - [`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md)
   n’écrit plus de badge de couverture, qui restait vide, quand la CI du

@@ -82,7 +82,9 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   `pkgdown` n'ont plus de déclencheur `release` (doublon de la fusion dans
   `main`). Rejeté : le groupe unique avec un contrôle de version (l'échec
   devient visible, pas évité). Prix : `main` et `dev` peuvent pousser en
-  même temps sur `gh-pages`, l'action rebase et réessaie.
+  même temps sur `gh-pages` : `force: false` dans `r-pkgdown` pour que
+  l'action rebase et réessaie ; par défaut elle pousse de force et le
+  second déploiement effaçait le premier (#78).
 - 2026-12-11 (#23) : `r-image-cleanup` est un script `gh api`, pas
   `snok/container-retention-policy` : avec le `GITHUB_TOKEN`, ses filtres
   de tags (`!main`) ne marchent pas, il faudrait un token personnel en

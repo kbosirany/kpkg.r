@@ -353,4 +353,7 @@ test_that("the site of main is deployed by its merge only, by branch (#75)", {
   expect_true(
     "      (github.ref_name == 'main' || github.ref_name == 'dev')" %in% pkgdown
   )
+  # main and dev may deploy at the same time: rebase, never force-push, or
+  # the second deployment erases the first (#78)
+  expect_true("          force: false" %in% pkgdown)
 })

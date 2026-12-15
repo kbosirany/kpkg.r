@@ -1,4 +1,4 @@
-# kpkg.r (development version)
+# kpkg.r 0.10.2
 
 * `r-pkgdown` ne pousse plus de force sur `gh-pages` : depuis 0.10.1, les
   déploiements de `main` et `dev` peuvent être simultanés, et le second

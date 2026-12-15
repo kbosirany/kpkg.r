@@ -67,7 +67,7 @@ kpkg_templates <- function() {
 # (#24).
 # `kpkg` is the tag of the next release: set it before tagging (a test
 # checks it on a released version).
-ci_versions <- c(kpkg = "v0.9.0")
+ci_versions <- c(kpkg = "v0.9.1")
 
 #' Add the GitHub Actions workflows
 #'

@@ -90,6 +90,12 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   extensions, ni devtools, ni git) : le travail courant reste sur la
   machine.
 
+- 2026-12-15 (#63) : les badges sont dans le README et la barre latérale
+  du site `/dev`, pas sur le site de `main` : pkgdown les y masque en mode
+  `release`. Rejeté : les recopier dans `_pkgdown.yml` (deux copies par
+  package) ou contourner sa détection (fragile). Prix : le site racine n'a
+  aucun badge.
+
 ## Contrat avec la CI partagée
 
 Les variables `KPKG_*` relient les workflows de kpkg.r, kpkg.r.inrae (et

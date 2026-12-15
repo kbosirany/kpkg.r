@@ -3,6 +3,8 @@
 * `r-pkgdown` ne publie plus `AGENTS.md` ni `CLAUDE.md`, les instructions des
   agents de code : ni page, ni entrée dans la recherche du site. Les pages
   déjà en ligne restent à supprimer une fois à la main dans `gh-pages` (#61).
+* `vignette("workflow")` dit où voir les badges : README et site `/dev`.
+  pkgdown ne les montre pas sur le site de `main` (#63).
 
 # kpkg.r 0.9.0
 

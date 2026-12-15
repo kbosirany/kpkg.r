@@ -40,7 +40,8 @@ created after the title if there is none. Without `README.Rmd`, the
 the repositories found in the `URL` field of `DESCRIPTION`:
 
 - GitHub repository: `R-CMD-check` (or `CI`, the workflow of a package
-  with a `Dockerfile`) and coverage ([Codecov](https://codecov.io)), see
+  with a `Dockerfile`) and coverage
+  ([Codecov](https://about.codecov.io/)), see
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md);
 
 - GitLab repository (any other host): pipeline and coverage, see

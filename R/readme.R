@@ -18,6 +18,10 @@
 #'   `kpkg.r.inrae::use_kpkg_gitlab()`;
 #' * lifecycle and license.
 #'
+#' The coverage badge is written only when the CI of the package computes
+#' the coverage (`test-coverage`, or `r-coverage` in `CI`; `r-coverage` or a
+#' job `coverage` in `.gitlab-ci.yml`), or when it has no CI yet.
+#'
 #' `README.md` is rebuilt with `devtools::build_readme()` when `README.Rmd`
 #' has R code, else with [rmarkdown::render()] when Pandoc is available.
 #' Otherwise, it is the text of `README.Rmd` and is rebuilt by
@@ -164,11 +168,14 @@ readme_badges <- function(info, lifecycle = "experimental") {
       ),
       sprintf("https://github.com/%s/actions/workflows/%s.yaml", repo, workflow)
     )
-    add(
-      "codecov", "Codecov test coverage",
-      sprintf("https://codecov.io/gh/%s/graph/badge.svg", repo),
-      sprintf("https://app.codecov.io/gh/%s", repo)
-    )
+    # no coverage badge for a CI without coverage (#81)
+    if (!isFALSE(info$coverage)) {
+      add(
+        "codecov", "Codecov test coverage",
+        sprintf("https://codecov.io/gh/%s/graph/badge.svg", repo),
+        sprintf("https://app.codecov.io/gh/%s", repo)
+      )
+    }
   }
   gl <- info$gitlab
   if (!is.null(gl)) {
@@ -178,11 +185,14 @@ readme_badges <- function(info, lifecycle = "experimental") {
       paste0(base, "/badges/main/pipeline.svg"),
       paste0(base, "/-/pipelines")
     )
-    add(
-      "gitlab-coverage", "Coverage",
-      paste0(base, "/badges/main/coverage.svg"),
-      paste0(base, "/-/graphs/main/charts")
-    )
+    # no coverage badge for a CI without coverage (#81)
+    if (!isFALSE(info$coverage)) {
+      add(
+        "gitlab-coverage", "Coverage",
+        paste0(base, "/badges/main/coverage.svg"),
+        paste0(base, "/-/graphs/main/charts")
+      )
+    }
   }
   if (!is.null(lifecycle)) {
     add(
@@ -257,13 +267,41 @@ repo_info <- function(path) {
       "CI"
     } else {
       "R-CMD-check"
-    }
+    },
+    coverage = has_coverage(path)
   )
   pattern <- "^https://([^/]+)/([^/]+(?:/[^/]+)*?)/?$"
   for (url in grep(pattern, urls, value = TRUE, perl = TRUE)) {
     info <- add_repo_url(info, url, pattern)
   }
   info
+}
+
+# Whether the CI of the package computes the test coverage, for its badge.
+# TRUE when the package has no CI yet: create_pkg() writes the README before
+# use_kpkg_github(), and kpkg.r.inrae::use_kpkg_gitlab() comes after (#81).
+has_coverage <- function(path) {
+  workflows <- file.path(path, ".github", "workflows")
+  github <- file.path(workflows, c("R-CMD-check.yaml", "CI.yaml"))
+  gitlab <- file.path(path, ".gitlab-ci.yml")
+  if (!any(file.exists(c(github, gitlab)))) {
+    return(TRUE)
+  }
+  if (file.exists(file.path(workflows, "test-coverage.yaml"))) {
+    return(TRUE)
+  }
+  # CI.yaml calls r-coverage.yaml; .gitlab-ci.yml includes the component
+  # r-coverage or has its own job `coverage`. YAML comments do not count.
+  calls <- function(file, pattern) {
+    if (!file.exists(file)) {
+      return(FALSE)
+    }
+    lines <- grep("^\\s*#", readLines(file, warn = FALSE), value = TRUE,
+                  invert = TRUE)
+    any(grepl(pattern, lines, perl = TRUE))
+  }
+  calls(github[2], "r-coverage") ||
+    calls(gitlab, "r-coverage|^coverage:")
 }
 
 # Adds the GitHub or GitLab repository of `url` to `info`, if it has none yet

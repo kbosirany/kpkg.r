@@ -1,4 +1,4 @@
-# kpkg.r (development version)
+# kpkg.r 0.10.1
 
 * `r-pkgdown` déploie dans un groupe de concurrence par branche : le
   déploiement de `main` n'est plus annulé par celui de `dev` qui le suit

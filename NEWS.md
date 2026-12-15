@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 0.10.0
 
 * `use_kpkg_github()` écrit le workflow `lint` : actionlint vérifie les

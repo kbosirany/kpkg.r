@@ -1,5 +1,7 @@
-# CI of kpkg.r: actionlint checks the syntax of the workflows, the
-# expressions and the inputs of the actions they use.
+# Template kpkg.r 0.9.1.9000: github/lint.yaml
+# actionlint checks the workflows of .github/workflows/: their syntax, the
+# expressions and the inputs of the actions they use. Apart from CI: it
+# does not need the image (kpkg.r#72).
 on:
   push:
     branches: [main, dev]

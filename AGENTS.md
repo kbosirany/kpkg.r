@@ -72,6 +72,11 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   `R-CMD-check` ne testent qu'Ubuntu. Même règle avec ou sans
   `Dockerfile`. Rejeté : deux jobs dans `CI` (mêmes déclencheurs). Prix :
   une PR vers `dev` n'est pas testée sur ces systèmes avant sa fusion.
+- 2026-12-15 (#72) : `use_kpkg_github()` écrit `lint` (actionlint) dans
+  chaque package, par défaut, à part de `CI` (pas besoin de l'image). Le
+  `lint.yaml` de kpkg.r est la sortie du template (un test le vérifie).
+  Rejeté : une copie par package (sources qui divergent), un job de `CI`
+  (une adaptation de plus), un workflow réutilisable (une seule étape).
 - 2026-12-11 (#23) : `r-image-cleanup` est un script `gh api`, pas
   `snok/container-retention-policy` : avec le `GITHUB_TOKEN`, ses filtres
   de tags (`!main`) ne marchent pas, il faudrait un token personnel en

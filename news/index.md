@@ -1,5 +1,13 @@
 # Changements
 
+## kpkg.r 0.10.2
+
+- `r-pkgdown` ne pousse plus de force sur `gh-pages` : depuis 0.10.1,
+  les déploiements de `main` et `dev` peuvent être simultanés, et le
+  second effaçait le premier, avec un succès. Ils se rebasent désormais
+  l’un sur l’autre
+  ([\#78](https://github.com/kbosirany/kpkg.r/issues/78)).
+
 ## kpkg.r 0.10.1
 
 - `r-pkgdown` déploie dans un groupe de concurrence par branche : le

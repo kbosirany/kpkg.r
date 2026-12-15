@@ -1,13 +1,12 @@
 # pkgdown site on the gh-pages branch, main at the root and dev in /dev: the
 # reusable workflow r-pkgdown of https://github.com/kbosirany/kpkg.r. It
 # runs dev/build_site.R when the package has it (folder of the site:
-# KPKG_DEST), else pkgdown::build_site().
+# KPKG_DEST), else pkgdown::build_site(). No trigger on a release: the
+# merge into main already deploys its commit (kpkg.r#75).
 on:
   push:
     branches: [main, dev]
   pull_request:
-  release:
-    types: [published]
   workflow_dispatch:
 
 name: pkgdown

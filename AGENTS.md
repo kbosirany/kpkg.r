@@ -77,6 +77,12 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   `lint.yaml` de kpkg.r est la sortie du template (un test le vérifie).
   Rejeté : une copie par package (sources qui divergent), un job de `CI`
   (une adaptation de plus), un workflow réutilisable (une seule étape).
+- 2026-12-15 (#75) : `r-pkgdown` déploie dans un groupe par branche
+  (`pkgdown-deploy-<branche>`), seulement depuis `main` et `dev` ; `CI` et
+  `pkgdown` n'ont plus de déclencheur `release` (doublon de la fusion dans
+  `main`). Rejeté : le groupe unique avec un contrôle de version (l'échec
+  devient visible, pas évité). Prix : `main` et `dev` peuvent pousser en
+  même temps sur `gh-pages`, l'action rebase et réessaie.
 - 2026-12-11 (#23) : `r-image-cleanup` est un script `gh api`, pas
   `snok/container-retention-policy` : avec le `GITHUB_TOKEN`, ses filtres
   de tags (`!main`) ne marchent pas, il faudrait un token personnel en

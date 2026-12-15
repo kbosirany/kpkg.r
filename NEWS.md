@@ -1,4 +1,4 @@
-# kpkg.r (development version)
+# kpkg.r 0.10.3
 
 * `use_kpkg_badges()` n'écrit plus de badge de couverture, qui restait vide,
   quand la CI du package n'en calcule pas : ni `test-coverage` ni

@@ -1,34 +1,42 @@
+
+<!-- README.md is generated from README.Rmd. Please edit that file,
+then run devtools::build_readme(). -->
+
 # kpkg.r
 
 <!-- badges: start -->
-[![CI][check-badge]][check]
 
-[check-badge]:
-https://github.com/kbosirany/kpkg.r/actions/workflows/CI.yaml/badge.svg
-[check]:
-https://github.com/kbosirany/kpkg.r/actions/workflows/CI.yaml
+[![CI](https://github.com/kbosirany/kpkg.r/actions/workflows/CI.yaml/badge.svg)](https://github.com/kbosirany/kpkg.r/actions/workflows/CI.yaml)
+[![Codecov test
+coverage](https://codecov.io/gh/kbosirany/kpkg.r/graph/badge.svg)](https://app.codecov.io/gh/kbosirany/kpkg.r)
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![License: AGPL
+v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+
 <!-- badges: end -->
 
 Site : <https://kbosirany.github.io/kpkg.r/> (version en développement :
 [/dev](https://kbosirany.github.io/kpkg.r/dev/))
 
-Un compagnon personnel de [usethis](https://usethis.r-lib.org) : créer des
-packages R avec mes conventions (auteur, licence AGPL, roxygen2, testthat,
-lignes de 80 caractères) et brancher l'intégration continue partagée : les
-workflows réutilisables de kpkg.r lui-même sur GitHub
+Un compagnon personnel de [usethis](https://usethis.r-lib.org) : créer
+des packages R avec mes conventions (auteur, licence AGPL, roxygen2,
+testthat, lignes de 80 caractères) et brancher l’intégration continue
+partagée : les workflows réutilisables de kpkg.r lui-même sur GitHub
 (`vignette("ci")`). La CI GitLab est dans
-[kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae) (forge INRAE).
+[kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae) (forge
+INRAE).
 
 ## Installation
 
-```r
+``` r
 # install.packages("pak")
 pak::pak("kbosirany/kpkg.r")
 ```
 
 ## Utilisation
 
-```r
+``` r
 library(kpkg.r)
 
 # Nouveau package : DESCRIPTION, licence AGPL, tests, README, NEWS,
@@ -56,18 +64,18 @@ use_kpkg_github(overwrite = TRUE)
 use_kpkg_license()
 ```
 
-Chaque fichier d'intégration continue copié commence par la version de
+Chaque fichier d’intégration continue copié commence par la version de
 kpkg.r dont il provient (`# Template kpkg.r 0.1.0: ...`) et appelle la
 version de ses workflows que cette version de kpkg.r fixe.
 `kpkg_templates()` liste les templates disponibles.
 
-Le site pkgdown est construit par `dev/build_site.R` quand le package en a
-un, sinon par `pkgdown::build_site()` (voir `vignette("ci")`).
+Le site pkgdown est construit par `dev/build_site.R` quand le package en
+a un, sinon par `pkgdown::build_site()` (voir `vignette("ci")`).
 
-L'auteur par défaut est donné par `kpkg_author()` ; pour en utiliser un
-autre, définir l'option `kpkg.r.author` (par exemple dans `.Rprofile`) :
+L’auteur par défaut est donné par `kpkg_author()` ; pour en utiliser un
+autre, définir l’option `kpkg.r.author` (par exemple dans `.Rprofile`) :
 
-```r
+``` r
 options(
   kpkg.r.author = person("Jane", "Doe", role = c("aut", "cre")),
   kpkg.r.github_owner = "janedoe"

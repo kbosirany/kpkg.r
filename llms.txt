@@ -33,7 +33,6 @@ create_pkg(
   "~/projets/monpkg", github_owner = NULL, ci = character(),
   git_url = "https://forge.inrae.fr/mon.groupe/monpkg"
 )
-kpkg.r.inrae::use_kpkg_gitlab()  # .gitlab-ci.yml (forge INRAE)
 
 # Dans un package existant
 use_kpkg_github()   # .github/workflows/ : appels des workflows de kpkg.r
@@ -58,17 +57,9 @@ liste les templates disponibles.
 
 Le site pkgdown est construit par `dev/build_site.R` quand le package en
 a un, sinon par
-[`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
-Ce script, propre à chaque package, rend par exemple les rapports Quarto
-avec [quarto.r](https://forge.inrae.fr/umr-g-eau/quarto.r) et écrit le
-site dans le dossier `KPKG_DEST` :
-
-``` r
-quarto.r::build_site(
-  path_site = Sys.getenv("KPKG_DEST", "docs"),
-  new_process = FALSE
-)
-```
+[`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html)
+(voir
+[`vignette("ci")`](https://kbosirany.github.io/kpkg.r/articles/ci.md)).
 
 L’auteur par défaut est donné par
 [`kpkg_author()`](https://kbosirany.github.io/kpkg.r/reference/kpkg_author.md)

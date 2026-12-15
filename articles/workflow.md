@@ -67,6 +67,15 @@ couverture GitHub demande le workflow `test-coverage` **et** le réglage
 manuel de Codecov ci-dessous. Sur GitLab, aucun réglage n’est nécessaire
 : le job `coverage` publie le pourcentage lu dans son journal.
 
+Où les voir : en tête du README sur la forge, et dans la barre latérale
+(« Statut de développement ») du site de `dev`, sous `/dev`. Le site de
+`main`, à la racine, n’en montre aucun : pkgdown retire toujours les
+badges du corps de la page et ne les affiche dans la barre latérale
+qu’en mode `devel`
+([`?pkgdown::build_home`](https://pkgdown.r-lib.org/reference/build_home.html),
+« Dev badges »). C’est voulu : un site de version publiée ne décrit pas
+l’état du développement (#63).
+
 ## Branches et versions
 
 - `main` ne contient que des versions publiées (`0.1.0`, `0.1.1`, …).

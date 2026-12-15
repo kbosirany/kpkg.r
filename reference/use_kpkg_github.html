@@ -11,7 +11,7 @@ of this version of kpkg.r (see vignette(&quot;ci&quot;)):"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -38,7 +38,7 @@ of this version of kpkg.r (see vignette(&quot;ci&quot;)):"></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Add the GitHub Actions workflows</h1>
-      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.9.0/R/templates.R" class="external-link"><code>R/templates.R</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.9.1/R/templates.R" class="external-link"><code>R/templates.R</code></a></small>
       <div class="d-none name"><code>use_kpkg_github.Rd</code></div>
     </div>
 
@@ -90,8 +90,8 @@ hand), whose minutes cost more for rare failures (#39).</p></li>
 <li><p><code>pkgdown</code>: builds the pkgdown site and deploys it on the <code>gh-pages</code>
 branch, the site of <code>main</code> at the root and the site of <code>dev</code> in <code>/dev</code>.
 It runs <code>dev/build_site.R</code> when the package has it, for example to
-render the Quarto reports with <code>quarto.r::build_site()</code>; the script
-writes the site in the folder <code>KPKG_DEST</code>. Else <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</p></li>
+render Quarto reports; the script writes the site in the folder
+<code>KPKG_DEST</code>. Else <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</p></li>
 <li><p><code>test-coverage</code>: test coverage with covr, uploaded to Codecov (secret
 <code>CODECOV_TOKEN</code>), for the coverage badge of <code><a href="use_kpkg_readme.html">use_kpkg_readme()</a></code>.</p></li>
 </ul><p>With <code>image = TRUE</code>, these jobs go into one workflow, <code>CI</code>, as a pipeline

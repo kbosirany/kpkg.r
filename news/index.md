@@ -1,5 +1,24 @@
 # Changements
 
+## kpkg.r 0.9.1
+
+- `r-pkgdown` ne publie plus `AGENTS.md` ni `CLAUDE.md`, les
+  instructions des agents de code : ni page, ni entrée dans la recherche
+  du site. Les pages déjà en ligne restent à supprimer une fois à la
+  main dans `gh-pages`
+  ([\#61](https://github.com/kbosirany/kpkg.r/issues/61)).
+- L’image de
+  [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_docker.md)
+  contient `curl` et `gpg` : `codecov/codecov-action` s’arrêtait sans
+  eux et le job `coverage` du workflow `CI` échouait. Réécrire le
+  `Dockerfile` des packages existants avec
+  `use_kpkg_docker(overwrite = TRUE)`
+  ([\#66](https://github.com/kbosirany/kpkg.r/issues/66)).
+- [`vignette("workflow")`](https://kbosirany.github.io/kpkg.r/articles/workflow.md)
+  dit où voir les badges : README et site `/dev`. pkgdown ne les montre
+  pas sur le site de `main`
+  ([\#63](https://github.com/kbosirany/kpkg.r/issues/63)).
+
 ## kpkg.r 0.9.0
 
 - L’image de

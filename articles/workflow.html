@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -59,7 +59,7 @@
       <h1>Conventions de développement</h1>
             
       
-      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.9.0/vignettes/workflow.Rmd" class="external-link"><code>vignettes/workflow.Rmd</code></a></small>
+      <small class="dont-index">Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.9.1/vignettes/workflow.Rmd" class="external-link"><code>vignettes/workflow.Rmd</code></a></small>
       <div class="d-none name"><code>workflow.Rmd</code></div>
     </div>
 
@@ -160,6 +160,13 @@ couverture GitHub demande le workflow <code>test-coverage</code>
 <strong>et</strong> le réglage manuel de Codecov ci-dessous. Sur GitLab,
 aucun réglage n’est nécessaire : le job <code>coverage</code> publie le
 pourcentage lu dans son journal.</p>
+<p>Où les voir : en tête du README sur la forge, et dans la barre
+latérale (« Statut de développement ») du site de <code>dev</code>, sous
+<code>/dev</code>. Le site de <code>main</code>, à la racine, n’en
+montre aucun : pkgdown retire toujours les badges du corps de la page et
+ne les affiche dans la barre latérale qu’en mode <code>devel</code>
+(<code><a href="https://pkgdown.r-lib.org/reference/build_home.html" class="external-link">?pkgdown::build_home</a></code>, « Dev badges »). C’est voulu : un
+site de version publiée ne décrit pas l’état du développement (#63).</p>
 </div>
 <div class="section level2">
 <h2 id="branches-et-versions">Branches et versions<a class="anchor" aria-label="anchor" href="#branches-et-versions"></a>

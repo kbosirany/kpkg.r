@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -34,9 +34,17 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changements</h1>
-      <small>Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.9.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source : <a href="https://github.com/kbosirany/kpkg.r/blob/v0.9.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.1" id="kpkgr-091">kpkg.r 0.9.1<a class="anchor" aria-label="anchor" href="#kpkgr-091"></a></h2>
+<ul><li>
+<code>r-pkgdown</code> ne publie plus <code>AGENTS.md</code> ni <code>CLAUDE.md</code>, les instructions des agents de code : ni page, ni entrée dans la recherche du site. Les pages déjà en ligne restent à supprimer une fois à la main dans <code>gh-pages</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/61" class="external-link">#61</a>).</li>
+<li>L’image de <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> contient <code>curl</code> et <code>gpg</code> : <code>codecov/codecov-action</code> s’arrêtait sans eux et le job <code>coverage</code> du workflow <code>CI</code> échouait. Réécrire le <code>Dockerfile</code> des packages existants avec <code>use_kpkg_docker(overwrite = TRUE)</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/66" class="external-link">#66</a>).</li>
+<li>
+<code><a href="../articles/workflow.html">vignette("workflow")</a></code> dit où voir les badges : README et site <code>/dev</code>. pkgdown ne les montre pas sur le site de <code>main</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/63" class="external-link">#63</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="kpkgr-090">kpkg.r 0.9.0<a class="anchor" aria-label="anchor" href="#kpkgr-090"></a></h2>
 <ul><li>L’image de <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> contient les packages de <code>Config/Needs/website</code>, comme l’annonçait l’aide. Sans eux, le site ne se construisait pas dans l’image, p. ex. avec un template pkgdown (<a href="https://github.com/kbosirany/kpkg.r/issues/53" class="external-link">#53</a>).</li>

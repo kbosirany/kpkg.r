@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -37,6 +37,12 @@
       <small>Source : <a href="https://github.com/kbosirany/kpkg.r/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.0" id="kpkgr-0100">kpkg.r 0.10.0<a class="anchor" aria-label="anchor" href="#kpkgr-0100"></a></h2>
+<ul><li>
+<code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit le workflow <code>lint</code> : actionlint vérifie les workflows du package à chaque push et pull request. À part de <code>CI</code>, il est écrit avec ou sans <code>Dockerfile</code>. Pour l’avoir dans un package existant : <code>use_kpkg_github("lint")</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/72" class="external-link">#72</a>).</li>
+<li>Le <code>Dockerfile</code> de <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> cite <code>kpkg.r#66</code> au lieu de <code>#66</code>, que GitHub liait à l’issue du package créé. Un test refuse ces renvois sans dépôt dans les templates (<a href="https://github.com/kbosirany/kpkg.r/issues/70" class="external-link">#70</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.1" id="kpkgr-091">kpkg.r 0.9.1<a class="anchor" aria-label="anchor" href="#kpkgr-091"></a></h2>
 <ul><li>

@@ -31,7 +31,7 @@ dans le package :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.9.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.0
     with:
       os: '["ubuntu-latest"]'
 ```
@@ -45,6 +45,11 @@ plus (macOS : dix fois Linux sur un dépôt privé) pour des échecs rares ;
 une pull request vers `main` porte le commit de `dev`, déjà testé. Le
 prix : une pull request vers `dev` n’y est pas testée avant sa fusion.
 
+Le workflow `lint` lance actionlint sur les fichiers de
+`.github/workflows/` (syntaxe, expressions, entrées des actions), à
+chaque push vers `main` ou `dev` et à chaque pull request (#72). Il est
+écrit avec ou sans `Dockerfile` : il n’a pas besoin de l’image.
+
 `r-check` ne teste que R release (#43). Son entrée `os` est la liste
 JSON des systèmes (par défaut macOS, Windows, Ubuntu) ; une liste vide
 saute le job. Par exemple Linux et Windows seulement :
@@ -52,7 +57,7 @@ saute le job. Par exemple Linux et Windows seulement :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.9.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.0
     with:
       os: '["ubuntu-latest", "windows-latest"]'
 ```
@@ -94,8 +99,8 @@ aient la même. `use_kpkg_docker(quarto = TRUE, overwrite = TRUE)` passe
 à la dernière version. Ensuite, `use_kpkg_github(overwrite = TRUE)`
 écrit le workflow `CI` (par défaut dès que le package a un
 `Dockerfile`), et retire les workflows `R-CMD-check`, `pkgdown` et
-`test-coverage` écrits avant par kpkg.r ; `R-CMD-check-os` reste à part,
-il n’utilise pas l’image.
+`test-coverage` écrits avant par kpkg.r ; `R-CMD-check-os` et `lint`
+restent à part, ils n’utilisent pas l’image.
 [`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_readme.md)
 met le badge du README sur `CI`.
 
@@ -116,18 +121,18 @@ elles s’installent depuis une copie où cette ligne est figée (#50).
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.9.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.10.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.9.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.0
     with:
       image: ${{ needs.image.outputs.image }}
   pkgdown:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.9.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.0
     with:
       image: ${{ needs.image.outputs.image }}
     permissions:
@@ -220,7 +225,7 @@ jobs:
     ...
   pkgdown:
     needs: render
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.9.0
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.0
     with:
       rendered: true
     permissions:
@@ -237,7 +242,9 @@ kpkg.r est aussi une version de sa CI. Changer le nom d’un job, d’un
 secret ou le contrat demande une version majeure. Les workflows de
 kpkg.r se testent sur kpkg.r lui-même : son workflow `CI`, écrit comme
 le modèle pour un package avec `Dockerfile`, les appelle au même commit
-(`uses: ./.github/workflows/...`), et `lint` les vérifie avec
-actionlint. `CI` construit l’image du `Dockerfile` de kpkg.r et y lance
-le check Ubuntu et le site ; `R-CMD-check-os` lance macOS et Windows sur
-les runners, ce qui teste le cas d’un package sans `Dockerfile`.
+(`uses: ./.github/workflows/...`), et `lint`, écrit par
+[`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md)
+comme dans un package, les vérifie avec actionlint. `CI` construit
+l’image du `Dockerfile` de kpkg.r et y lance le check Ubuntu et le site
+; `R-CMD-check-os` lance macOS et Windows sur les runners, ce qui teste
+le cas d’un package sans `Dockerfile`.

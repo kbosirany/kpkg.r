@@ -1,3 +1,13 @@
+# kpkg.r 0.10.0
+
+* `use_kpkg_github()` écrit le workflow `lint` : actionlint vérifie les
+  workflows du package à chaque push et pull request. À part de `CI`, il
+  est écrit avec ou sans `Dockerfile`. Pour l'avoir dans un package
+  existant : `use_kpkg_github("lint")` (#72).
+* Le `Dockerfile` de `use_kpkg_docker()` cite `kpkg.r#66` au lieu de `#66`,
+  que GitHub liait à l'issue du package créé. Un test refuse ces renvois
+  sans dépôt dans les templates (#70).
+
 # kpkg.r 0.9.1
 
 * `r-pkgdown` ne publie plus `AGENTS.md` ni `CLAUDE.md`, les instructions des

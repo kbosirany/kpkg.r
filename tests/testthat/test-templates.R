@@ -292,3 +292,14 @@ test_that("github_pages_url() handles missing URLs", {
   )
   expect_equal(github_pages_url(path), "https://a.github.io/x/")
 })
+
+test_that("the templates cite the issues of kpkg.r with their repository", {
+  # In a package, a bare `#66` links to the issues of the package (#70)
+  files <- list.files(
+    system.file("templates", package = "kpkg.r"),
+    recursive = TRUE, full.names = TRUE, all.files = TRUE
+  )
+  lines <- unlist(lapply(files, read_file))
+  bare <- grep("(^|[^[:alnum:]._/-])#[0-9]+", lines, value = TRUE)
+  expect_equal(bare, character())
+})

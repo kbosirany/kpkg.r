@@ -7,6 +7,10 @@
   du site. Les pages déjà en ligne restent à supprimer une fois à la
   main dans `gh-pages`
   ([\#61](https://github.com/kbosirany/kpkg.r/issues/61)).
+- [`vignette("workflow")`](https://kbosirany.github.io/kpkg.r/dev/articles/workflow.md)
+  dit où voir les badges : README et site `/dev`. pkgdown ne les montre
+  pas sur le site de `main`
+  ([\#63](https://github.com/kbosirany/kpkg.r/issues/63)).
 
 ## kpkg.r 0.9.0
 

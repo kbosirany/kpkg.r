@@ -128,6 +128,11 @@ minutes coûtent plus (macOS : dix fois Linux sur un dépôt privé) pour
 des échecs rares ; une pull request vers <code>main</code> porte le
 commit de <code>dev</code>, déjà testé. Le prix : une pull request vers
 <code>dev</code> n’y est pas testée avant sa fusion.</p>
+<p>Le workflow <code>lint</code> lance actionlint sur les fichiers de
+<code>.github/workflows/</code> (syntaxe, expressions, entrées des
+actions), à chaque push vers <code>main</code> ou <code>dev</code> et à
+chaque pull request (#72). Il est écrit avec ou sans
+<code>Dockerfile</code> : il n’a pas besoin de l’image.</p>
 <p><code>r-check</code> ne teste que R release (#43). Son entrée
 <code>os</code> est la liste JSON des systèmes (par défaut macOS,
 Windows, Ubuntu) ; une liste vide saute le job. Par exemple Linux et
@@ -210,9 +215,9 @@ dernière version. Ensuite,
 <code>Dockerfile</code>), et retire les workflows
 <code>R-CMD-check</code>, <code>pkgdown</code> et
 <code>test-coverage</code> écrits avant par kpkg.r ;
-<code>R-CMD-check-os</code> reste à part, il n’utilise pas l’image.
-<code><a href="../reference/use_kpkg_readme.html">use_kpkg_badges()</a></code> met le badge du README sur
-<code>CI</code>.</p>
+<code>R-CMD-check-os</code> et <code>lint</code> restent à part, ils
+n’utilisent pas l’image. <code><a href="../reference/use_kpkg_readme.html">use_kpkg_badges()</a></code> met le badge du
+README sur <code>CI</code>.</p>
 <p>L’image contient R, pandoc, les dépendances de
 <code>DESCRIPTION</code> (avec <code>Suggests</code> et
 <code>Config/Needs/website</code>) et les packages des jobs : rcmdcheck,
@@ -361,7 +366,8 @@ job, d’un secret ou le contrat demande une version majeure. Les
 workflows de kpkg.r se testent sur kpkg.r lui-même : son workflow
 <code>CI</code>, écrit comme le modèle pour un package avec
 <code>Dockerfile</code>, les appelle au même commit
-(<code>uses: ./.github/workflows/...</code>), et <code>lint</code> les
+(<code>uses: ./.github/workflows/...</code>), et <code>lint</code>,
+écrit par <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> comme dans un package, les
 vérifie avec actionlint. <code>CI</code> construit l’image du
 <code>Dockerfile</code> de kpkg.r et y lance le check Ubuntu et le site
 ; <code>R-CMD-check-os</code> lance macOS et Windows sur les runners, ce

@@ -9,7 +9,7 @@ of this version of kpkg.r (see
 
 ``` r
 use_kpkg_github(
-  workflows = c("R-CMD-check", "pkgdown", "test-coverage"),
+  workflows = c("R-CMD-check", "pkgdown", "test-coverage", "lint"),
   overwrite = FALSE,
   image = file.exists(file.path(usethis::proj_get(), "Dockerfile"))
 )
@@ -53,6 +53,10 @@ The paths of the files written, invisibly.
   `CODECOV_TOKEN`), for the coverage badge of
   [`use_kpkg_readme()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md).
 
+- `lint`: actionlint checks the workflows themselves (syntax,
+  expressions, inputs of the actions), on pushes to `main` and `dev` and
+  on pull requests (#72).
+
 With `image = TRUE`, these jobs go into one workflow, `CI`, as a
 pipeline of GitLab: its job `image` builds the image of the `Dockerfile`
 of the package once with the reusable workflow `r-image`, then the jobs
@@ -60,9 +64,9 @@ run in it: the image holds the dependencies, see
 [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md).
 One workflow, so that the image is built once by push (#32). The
 workflows written before from the other templates of kpkg.r are removed,
-and the other way round. `R-CMD-check-os` stays apart: it does not use
-the image. With the image, `image-cleanup` deletes each week from
-ghcr.io the images of the deleted branches (#23).
+and the other way round. `R-CMD-check-os` and `lint` stay apart: they do
+not use the image. With the image, `image-cleanup` deletes each week
+from ghcr.io the images of the deleted branches (#23).
 
 ## Voir également
 

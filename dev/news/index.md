@@ -2,6 +2,12 @@
 
 ## kpkg.r (development version)
 
+- [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
+  écrit le workflow `lint` : actionlint vérifie les workflows du package
+  à chaque push et pull request. À part de `CI`, il est écrit avec ou
+  sans `Dockerfile`. Pour l’avoir dans un package existant :
+  `use_kpkg_github("lint")`
+  ([\#72](https://github.com/kbosirany/kpkg.r/issues/72)).
 - Le `Dockerfile` de
   [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
   cite `kpkg.r#66` au lieu de `#66`, que GitHub liait à l’issue du

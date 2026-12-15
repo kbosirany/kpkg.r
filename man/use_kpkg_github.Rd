@@ -5,7 +5,7 @@
 \title{Add the GitHub Actions workflows}
 \usage{
 use_kpkg_github(
-  workflows = c("R-CMD-check", "pkgdown", "test-coverage"),
+  workflows = c("R-CMD-check", "pkgdown", "test-coverage", "lint"),
   overwrite = FALSE,
   image = file.exists(file.path(usethis::proj_get(), "Dockerfile"))
 )
@@ -41,6 +41,9 @@ render Quarto reports; the script writes the site in the folder
 \code{KPKG_DEST}. Else \code{pkgdown::build_site()}.
 \item \code{test-coverage}: test coverage with covr, uploaded to Codecov (secret
 \code{CODECOV_TOKEN}), for the coverage badge of \code{\link[=use_kpkg_readme]{use_kpkg_readme()}}.
+\item \code{lint}: actionlint checks the workflows themselves (syntax,
+expressions, inputs of the actions), on pushes to \code{main} and \code{dev} and
+on pull requests (#72).
 }
 
 With \code{image = TRUE}, these jobs go into one workflow, \code{CI}, as a pipeline
@@ -49,8 +52,8 @@ package once with the reusable workflow \code{r-image}, then the jobs run in
 it: the image holds the dependencies, see \code{\link[=use_kpkg_docker]{use_kpkg_docker()}}. One
 workflow, so that the image is built once by push (#32). The workflows
 written before from the other templates of kpkg.r are removed, and the
-other way round. \code{R-CMD-check-os} stays apart: it does not use the
-image. With the image, \code{image-cleanup} deletes each week from ghcr.io
+other way round. \code{R-CMD-check-os} and \code{lint} stay apart: they do not
+use the image. With the image, \code{image-cleanup} deletes each week from ghcr.io
 the images of the deleted branches (#23).
 }
 \examples{

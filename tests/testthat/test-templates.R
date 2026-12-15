@@ -15,7 +15,7 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
   path <- local_pkg()
   msgs <- capture_messages(files <- use_kpkg_github())
   expect_match(msgs, "R-CMD-check.yaml", all = FALSE)
-  expect_length(files, 4)
+  expect_length(files, 5)
   check <- read_file(file.path(path, ".github/workflows/R-CMD-check.yaml"))
   expect_match(
     check[1],
@@ -25,6 +25,7 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
   expect_true(
     file.exists(file.path(path, ".github/workflows/test-coverage.yaml"))
   )
+  expect_true(file.exists(file.path(path, ".github/workflows/lint.yaml")))
   expect_true("^\\.github$" %in% read_file(file.path(path, ".Rbuildignore")))
 })
 
@@ -151,7 +152,7 @@ test_that("use_kpkg_github() writes one CI workflow with a Dockerfile", {
   suppressMessages(use_kpkg_github(overwrite = TRUE))
   expect_setequal(
     list.files(workflows),
-    c("CI.yaml", "R-CMD-check-os.yaml", "image-cleanup.yaml")
+    c("CI.yaml", "R-CMD-check-os.yaml", "image-cleanup.yaml", "lint.yaml")
   )
   cleanup <- read_file(file.path(workflows, "image-cleanup.yaml"))
   expect_true(any(grepl(
@@ -179,7 +180,7 @@ test_that("use_kpkg_github() writes one CI workflow with a Dockerfile", {
   expect_setequal(
     list.files(workflows),
     c(
-      "R-CMD-check.yaml", "R-CMD-check-os.yaml", "pkgdown.yaml",
+      "R-CMD-check.yaml", "R-CMD-check-os.yaml", "pkgdown.yaml", "lint.yaml",
       "test-coverage.yaml"
     )
   )
@@ -234,6 +235,30 @@ test_that("the Dockerfile of kpkg.r is the one of use_kpkg_docker()", {
   written <- read_file(file.path(path, "Dockerfile"))
   pkg_name <- read.dcf(file.path(path, "DESCRIPTION"), "Package")[1, 1]
   written <- gsub(pkg_name, "kpkg.r", written, fixed = TRUE)
+  # Without the header, which gives the version of kpkg.r
+  expect_equal(read_file(own)[-1], written[-1])
+})
+
+test_that("use_kpkg_github() writes lint alone, apart from CI (#72)", {
+  path <- local_pkg()
+  writeLines("FROM rocker/r-ver:latest", file.path(path, "Dockerfile"))
+  suppressMessages(files <- use_kpkg_github("lint"))
+  expect_equal(basename(files), "lint.yaml")
+  lint <- read_file(file.path(path, ".github", "workflows", "lint.yaml"))
+  expect_true("      - uses: raven-actions/actionlint@v2" %in% lint)
+  # It does not need the image
+  expect_false(any(grepl("image", lint[-(1:4)])))
+})
+
+test_that("the lint workflow of kpkg.r is the one of use_kpkg_github()", {
+  own <- normalizePath(
+    test_path("..", "..", ".github", "workflows", "lint.yaml"),
+    mustWork = FALSE
+  )
+  skip_if_not(file.exists(own), "no lint workflow of kpkg.r")
+  path <- local_pkg()
+  suppressMessages(use_kpkg_github("lint"))
+  written <- read_file(file.path(path, ".github", "workflows", "lint.yaml"))
   # Without the header, which gives the version of kpkg.r
   expect_equal(read_file(own)[-1], written[-1])
 })

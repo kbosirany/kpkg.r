@@ -86,6 +86,9 @@ ci_versions <- c(kpkg = "v0.9.1")
 #'   `KPKG_DEST`. Else `pkgdown::build_site()`.
 #' * `test-coverage`: test coverage with covr, uploaded to Codecov (secret
 #'   `CODECOV_TOKEN`), for the coverage badge of [use_kpkg_readme()].
+#' * `lint`: actionlint checks the workflows themselves (syntax,
+#'   expressions, inputs of the actions), on pushes to `main` and `dev` and
+#'   on pull requests (#72).
 #'
 #' With `image = TRUE`, these jobs go into one workflow, `CI`, as a pipeline
 #' of GitLab: its job `image` builds the image of the `Dockerfile` of the
@@ -93,8 +96,8 @@ ci_versions <- c(kpkg = "v0.9.1")
 #' it: the image holds the dependencies, see [use_kpkg_docker()]. One
 #' workflow, so that the image is built once by push (#32). The workflows
 #' written before from the other templates of kpkg.r are removed, and the
-#' other way round. `R-CMD-check-os` stays apart: it does not use the
-#' image. With the image, `image-cleanup` deletes each week from ghcr.io
+#' other way round. `R-CMD-check-os` and `lint` stay apart: they do not
+#' use the image. With the image, `image-cleanup` deletes each week from ghcr.io
 #' the images of the deleted branches (#23).
 #'
 #' @param workflows Workflows to add (with `image = TRUE`, the jobs of
@@ -115,7 +118,7 @@ ci_versions <- c(kpkg = "v0.9.1")
 #' use_kpkg_github(overwrite = TRUE)
 #' }
 use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
-                                          "test-coverage"),
+                                          "test-coverage", "lint"),
                             overwrite = FALSE,
                             image = file.exists(
                               file.path(usethis::proj_get(), "Dockerfile")
@@ -138,6 +141,22 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
       data = list(kpkg = ci_versions[["kpkg"]]),
       overwrite = overwrite
     )
+  }
+
+  # actionlint: its own workflow, with or without the image, which it does
+  # not need (#72)
+  lint_written <- NULL
+  if ("lint" %in% workflows) {
+    lint_written <- copy_template(
+      "github/lint.yaml", file.path(".github", "workflows", "lint.yaml"),
+      overwrite = overwrite
+    )
+  }
+  workflows <- setdiff(workflows, "lint")
+
+  # lint alone: no CI to write (with the image, CI.yaml would only build it)
+  if (length(workflows) == 0) {
+    return(invisible(lint_written[!is.na(lint_written)]))
   }
 
   # With the image: one workflow, CI. "" keeps the lines of the jobs asked
@@ -164,7 +183,7 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
       data = list(kpkg = ci_versions[["kpkg"]]),
       overwrite = overwrite
     )
-    written <- c(written, os_written, cleanup_written)
+    written <- c(written, os_written, lint_written, cleanup_written)
     return(invisible(written[!is.na(written)]))
   }
 
@@ -180,7 +199,7 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
   if (any(!is.na(written))) {
     remove_kpkg_workflows(c(single, cleanup))
   }
-  written <- c(written, os_written)
+  written <- c(written, os_written, lint_written)
   invisible(written[!is.na(written)])
 }
 

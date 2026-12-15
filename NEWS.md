@@ -1,3 +1,14 @@
+# kpkg.r 0.10.1
+
+* `r-pkgdown` déploie dans un groupe de concurrence par branche : le
+  déploiement de `main` n'est plus annulé par celui de `dev` qui le suit
+  (fin d'une release), ce qui laissait le site racine à l'ancienne version
+  sans échec visible. Il ne déploie que depuis `main` et `dev` : un
+  lancement à la main sur une autre branche écrasait le site racine. Les
+  workflows `CI` et `pkgdown` ne se déclenchent plus sur une release, qui
+  doublait la fusion dans `main` : `use_kpkg_github(overwrite = TRUE)`
+  (#75).
+
 # kpkg.r 0.10.0
 
 * `use_kpkg_github()` écrit le workflow `lint` : actionlint vérifie les

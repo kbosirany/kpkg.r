@@ -10,13 +10,12 @@
 # - coverage: covr in the image, uploaded to Codecov (secret CODECOV_TOKEN),
 #   for the badge of the README (#66).
 # - pkgdown: the site in the image, with pkgdown::build_site() (no
-#   dev/build_site.R here).
+#   dev/build_site.R here). No trigger on a release: the merge into main
+#   already deploys its commit (#75).
 on:
   push:
     branches: [main, dev]
   pull_request:
-  release:
-    types: [published]
   workflow_dispatch:
 
 name: CI

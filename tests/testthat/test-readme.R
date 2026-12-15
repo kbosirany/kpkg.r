@@ -62,6 +62,58 @@ test_that("the check badge follows the CI workflow of the package", {
                         fixed = TRUE)))
 })
 
+test_that("has_coverage() reads the CI of the package (#81)", {
+  path <- withr::local_tempdir()
+  workflows <- file.path(path, ".github", "workflows")
+  write_ci <- function(file, lines) {
+    dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
+    writeLines(lines, file)
+  }
+
+  # No CI yet (create_pkg() writes the README first): the badge stays
+  expect_true(has_coverage(path))
+
+  # GitHub: R-CMD-check alone, then with test-coverage
+  write_ci(file.path(workflows, "R-CMD-check.yaml"), "name: R-CMD-check")
+  expect_false(has_coverage(path))
+  write_ci(file.path(workflows, "test-coverage.yaml"), "name: test-coverage")
+  expect_true(has_coverage(path))
+  unlink(workflows, recursive = TRUE)
+
+  # GitHub: CI with and without r-coverage; a comment does not count
+  ci <- file.path(workflows, "CI.yaml")
+  write_ci(ci, c("jobs:", "  # coverage: r-coverage.yaml, not here"))
+  expect_false(has_coverage(path))
+  write_ci(ci, "    uses: kbosirany/kpkg.r/.github/workflows/r-coverage.yaml@1")
+  expect_true(has_coverage(path))
+  unlink(workflows, recursive = TRUE)
+
+  # GitLab: without coverage, the component r-coverage, a job `coverage`
+  gitlab <- file.path(path, ".gitlab-ci.yml")
+  write_ci(gitlab, c("# No coverage job: no R code", "check:"))
+  expect_false(has_coverage(path))
+  write_ci(gitlab, "  - component: forge.example.fr/g/x/r-coverage@1.0.0")
+  expect_true(has_coverage(path))
+  write_ci(gitlab, c("coverage:", "  script: covr"))
+  expect_true(has_coverage(path))
+})
+
+test_that("readme_badges() has no coverage badge without coverage (#81)", {
+  github <- list(
+    package = "x", license = NA, coverage = FALSE,
+    github = list(owner = "o", repo = "x")
+  )
+  expect_false(any(grepl("codecov", readme_badges(github))))
+
+  gitlab <- list(
+    package = "x", license = NA, coverage = FALSE,
+    gitlab = list(host = "forge.example.fr", path = "g/x")
+  )
+  badges <- readme_badges(gitlab)
+  expect_true(any(grepl("pipeline.svg", badges, fixed = TRUE)))
+  expect_false(any(grepl("coverage.svg", badges, fixed = TRUE)))
+})
+
 test_that("set_badges() replaces the block or adds it after the title", {
   badges <- c("[![A][a-badge]][a]")
   lines <- c("# x", "", "<!-- badges: start -->", "old", "<!-- badges: end -->",

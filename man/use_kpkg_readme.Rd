@@ -41,6 +41,10 @@ with a \code{Dockerfile}) and coverage (\href{https://codecov.io}{Codecov}), see
 \item lifecycle and license.
 }
 
+The coverage badge is written only when the CI of the package computes
+the coverage (\code{test-coverage}, or \code{r-coverage} in \code{CI}; \code{r-coverage} or a
+job \code{coverage} in \code{.gitlab-ci.yml}), or when it has no CI yet.
+
 \code{README.md} is rebuilt with \code{devtools::build_readme()} when \code{README.Rmd}
 has R code, else with \code{\link[rmarkdown:render]{rmarkdown::render()}} when Pandoc is available.
 Otherwise, it is the text of \code{README.Rmd} and is rebuilt by

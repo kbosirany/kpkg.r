@@ -67,8 +67,10 @@ use_kpkg_github("test-coverage")
 use_kpkg_badges()
 ```
 
-Un badge sans l'intégration correspondante reste vide : le badge de
-couverture GitHub demande le workflow `test-coverage` **et** le réglage
+Le badge de couverture n'est écrit que si la CI du package en calcule une,
+ou s'il n'a pas encore de CI : relancer `use_kpkg_badges()` après avoir
+ajouté la couverture. Un badge sans l'intégration correspondante reste
+vide : le badge de couverture GitHub demande le workflow `test-coverage` **et** le réglage
 manuel de Codecov ci-dessous. Sur GitLab, aucun réglage n'est nécessaire : le
 job `coverage` publie le pourcentage lu dans son journal.
 

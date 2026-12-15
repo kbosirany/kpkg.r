@@ -13,8 +13,8 @@ Un compagnon personnel de usethis : créer un package R avec mes conventions
 Test d'un ajout : sert-il à créer ou configurer un package ? La CI vit
 dans le package qui écrit les fichiers qui l'appellent : les workflows
 GitHub dans `.github/workflows/` de kpkg.r, les composants GitLab et
-`use_kpkg_gitlab()` dans `kpkg.r.inrae` (forge INRAE, #24) ; le rendu des
-rapports va dans `quarto.r` / `kquarto.r`.
+`use_kpkg_gitlab()` dans `kpkg.r.inrae` (forge INRAE, #24). Le rendu des
+rapports n'a pas sa place ici.
 
 Attributs de qualité, par ordre (proposés le 2026-12-05, **à valider**) :
 simplicité de maintenance, une seule source par fonction, stabilité pour
@@ -45,9 +45,12 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   lui. Rejeté : une copie de la fonction dans kpkg.r.inrae (deux
   sources). Prix : un contrat de plus pour kpkg.r.
 - 2026-12-05 (#10) : plus de template `dev/build_site.R` ni
-  `dev/render_reports.R` ; les fonctions sont dans `quarto.r`. Chaque
-  package écrit son script ; sans script, la CI lance
-  `pkgdown::build_site()`.
+  `dev/render_reports.R`. Chaque package écrit son script ; sans script,
+  la CI lance `pkgdown::build_site()`.
+- 2026-12-12 (#57) : aucune référence à kquarto.r ici (code, aide, README,
+  vignettes). Il dépend du contrat de la CI, pas l'inverse : kpkg.r décrit
+  le contrat, kquarto.r documente son usage. Prix : kpkg.r ne liste plus
+  qui casse si le contrat change ; la carte de kwiki.perso le dit.
 - 2026-12-05 (#9) : l'image de la CI GitHub est construite par `r-image`
   (comme `r-image` de kpkg.r.inrae).
 - 2026-12-11 (#20, remplace la pause du `Dockerfile` de #9 et « pas
@@ -87,16 +90,21 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   extensions, ni devtools, ni git) : le travail courant reste sur la
   machine.
 
+- 2026-12-15 (#63) : les badges sont dans le README et la barre latérale
+  du site `/dev`, pas sur le site de `main` : pkgdown les y masque en mode
+  `release`. Rejeté : les recopier dans `_pkgdown.yml` (deux copies par
+  package) ou contourner sa détection (fragile). Prix : le site racine n'a
+  aucun badge.
+
 ## Contrat avec la CI partagée
 
-Les variables `KPKG_*` sont nées dans les scripts de kpkg.r ; elles relient
-aujourd'hui kpkg.r.inrae (et kci.inrae jusqu'à son archivage), les
-workflows de kpkg.r et quarto.r. Ne pas les renommer sans changer les
-trois.
+Les variables `KPKG_*` relient les workflows de kpkg.r, kpkg.r.inrae (et
+kci.inrae jusqu'à son archivage) et les packages dont le script les lit.
+C'est une interface publique : en renommer une est un changement cassant
+(version majeure). Chercher d'abord qui la lit (carte de kwiki.perso).
 
 - `KPKG_DEST` : dossier où `dev/build_site.R` écrit le site (`docs` sur
   GitHub, `public` sur GitLab) ;
-- `KPKG_OUTPUT_FORMAT` : formats rendus en plus du HTML (`quarto-render`) ;
 - `KPKG_RENDERED` (GitHub, #29) : `true` quand `r-pkgdown` a reçu les
   livres et présentations rendus (artefacts `render-*`) ; le script ne
   les rend pas ;

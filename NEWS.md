@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 0.9.1
 
 * `r-pkgdown` ne publie plus `AGENTS.md` ni `CLAUDE.md`, les instructions des

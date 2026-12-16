@@ -153,12 +153,16 @@ package et la pousse dans
 cache de ses couches dans
 <code>ghcr.io/&lt;owner&gt;/&lt;repo&gt;/cache</code>. Sa sortie
 <code>image</code> va dans l’entrée <code>image</code> des autres
-workflows : le job tourne dans l’image. Elle est obligatoire pour
-<code>r-coverage</code> et <code>r-pkgdown</code>, qui n’ont pas de mode
-runner (#90). Pour <code>r-check</code>, seul Ubuntu y tourne ; macOS et
-Windows restent sur les runners, pour vérifier que le package marche
-ailleurs. Sans <code>Dockerfile</code>, <code>r-image</code> s’arrête
-avec un message qui renvoie à <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code>.</p>
+workflows : le job tourne dans l’image. Elle désigne l’image par son
+digest (<code>ghcr.io/&lt;owner&gt;/&lt;repo&gt;@sha256:...</code>), pas
+par son tag : un autre run peut pousser sur le tag pendant que les jobs
+attendent, tous les jobs d’un run ont ainsi la même image (#91). Elle
+est obligatoire pour <code>r-coverage</code> et <code>r-pkgdown</code>,
+qui n’ont pas de mode runner (#90). Pour <code>r-check</code>, seul
+Ubuntu y tourne ; macOS et Windows restent sur les runners, pour
+vérifier que le package marche ailleurs. Sans <code>Dockerfile</code>,
+<code>r-image</code> s’arrête avec un message qui renvoie à
+<code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code>.</p>
 <p>Comme un pipeline GitLab, un seul workflow, <code>CI</code>, appelle
 <code>r-image</code> puis les jobs qui l’attendent
 (<code>needs: image</code>) : l’image n’est construite qu’une fois par

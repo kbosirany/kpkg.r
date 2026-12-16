@@ -2,6 +2,12 @@
 
 ## kpkg.r (development version)
 
+- `r-image` donne l’image par son digest (`...@sha256:...`), plus par
+  son tag : un push sur `dev` qui reconstruisait `:dev` pendant qu’une
+  pull request démarrait pouvait lui laisser l’ancienne image, sans les
+  nouvelles dépendances. Tous les jobs d’un run ont la même image
+  ([\#91](https://github.com/kbosirany/kpkg.r/issues/91)).
+
 - La CI part toujours du `Dockerfile` du package
   ([\#90](https://github.com/kbosirany/kpkg.r/issues/90)) :
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
@@ -11,11 +17,13 @@
   `CI`. Son argument `image` disparaît, avec les templates
   `R-CMD-check`, `pkgdown` et `test-coverage` ; un package qui les a
   encore les voit remplacés par `use_kpkg_github(overwrite = TRUE)`.
+
 - Changement cassant pour qui appelle les workflows réutilisables :
   `r-coverage` et `r-pkgdown` exigent l’entrée `image` et n’ont plus de
   mode runner ; `r-coverage` perd son entrée `dockerfile`. `r-check`
   garde le sien pour macOS et Windows. `r-image` s’arrête avec un
   message clair sans `Dockerfile`.
+
 - Le badge de check du README vise `CI`, même avant que
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
   l’écrive ; `R-CMD-check` reste pour un package qui a encore ce

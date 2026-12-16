@@ -1,4 +1,4 @@
-# kpkg.r (development version)
+# kpkg.r 0.10.4
 
 * L'image de `use_kpkg_docker()` contient `git` : `codecov/codecov-action`
   s'arrêtait sans lui et le job `coverage` du workflow `CI` échouait.

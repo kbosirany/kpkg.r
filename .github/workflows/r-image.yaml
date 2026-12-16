@@ -70,6 +70,19 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The CI works from the Dockerfile of the package (#90): say so, rather
+      # than the error of buildx, e.g. for a package on an older template
+      - name: Check the Dockerfile
+        env:
+          DOCKERFILE: ${{ inputs.dockerfile }}
+        run: |
+          if [ ! -f "$DOCKERFILE" ]; then
+            echo "::error::No $DOCKERFILE: the CI runs in the image of" \
+              "the Dockerfile of the package. Write it with" \
+              "kpkg.r::use_kpkg_docker()."
+            exit 1
+          fi
+
       # Before the choice: the image of dev may be private
       - uses: docker/login-action@v4
         with:

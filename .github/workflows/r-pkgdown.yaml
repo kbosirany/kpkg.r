@@ -27,19 +27,18 @@
 # artifact named `render-<item>`; the job `build` merges them all in
 # KPKG_DEST before the script.
 #
-# With `image` (see r-image), the site is built in the image of the package,
-# which holds the dependencies and pkgdown (Dockerfile of
-# kpkg.r::use_kpkg_docker()): the job only installs the package (#20). The
+# The site is built in the image of the package (input `image`, see
+# r-image), which holds the dependencies and pkgdown (Dockerfile of
+# kpkg.r::use_kpkg_docker()): the job only installs the package (#20). No
+# runner mode: the CI works from the Dockerfile of the package (#90). The
 # deployment stays on the runner (it needs git and rsync).
 on:
   workflow_call:
     inputs:
       image:
         type: string
-        default: ""
-        description: >-
-          Image of the job (output of r-image). Empty: the runner, with R
-          set up by r-lib/actions.
+        required: true
+        description: Image of the job (output of r-image).
       rendered:
         type: boolean
         default: false
@@ -51,8 +50,8 @@ on:
 name: r-pkgdown
 
 jobs:
-  # Build of the site: in the image of the package when given, else on the
-  # runner with R, pandoc and Quarto set up by the actions
+  # Build of the site, in the image of the package. The credentials read
+  # the image on ghcr.io
   build:
     runs-on: ubuntu-latest
     container:
@@ -76,31 +75,8 @@ jobs:
           merge-multiple: true
           path: docs
 
-      - uses: r-lib/actions/setup-pandoc@v2
-        if: inputs.image == ''
-
-      - uses: r-lib/actions/setup-r@v2
-        if: inputs.image == ''
-        with:
-          use-public-rspm: true
-
-      # Quarto CLI, only for the packages with reports or presentations
-      - uses: quarto-dev/quarto-actions/setup@v2
-        if: >-
-          inputs.image == '' &&
-          hashFiles('reports/*/_quarto.yml',
-                    'presentations/*/_quarto.yml') != ''
-
-      # On the runner only: the image holds them
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        if: inputs.image == ''
-        with:
-          extra-packages: any::pkgdown, local::.
-          needs: website
-
-      # In the image, the package of the branch, which the reports may load
+      # The package of the branch, which the reports may load
       - name: Install the package
-        if: inputs.image != ''
         run: R CMD INSTALL .
 
       # pkgdown makes a page of every .md file of the root, and indexes it:

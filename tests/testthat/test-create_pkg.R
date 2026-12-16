@@ -23,7 +23,7 @@ test_that("create_pkg() creates a package with the conventions", {
 
   files <- c(
     "README.md", "NEWS.md", ".lintr", "_pkgdown.yml", "tests/testthat.R",
-    ".github/workflows/R-CMD-check.yaml", ".github/workflows/pkgdown.yaml"
+    ".github/workflows/CI.yaml", "Dockerfile"
   )
   expect_true(all(file.exists(file.path(path, files))))
   # The GitLab CI is in kpkg.r.inrae (#24)

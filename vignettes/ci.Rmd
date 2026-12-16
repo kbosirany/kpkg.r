@@ -63,7 +63,10 @@ publié sur CRAN : il écrit son propre job.
 `r-image` construit l'image du `Dockerfile` du package et la pousse dans
 `ghcr.io/<owner>/<repo>:<branche>`, avec le cache de ses couches dans
 `ghcr.io/<owner>/<repo>/cache`. Sa sortie `image` va dans l'entrée `image`
-des autres workflows : le job tourne dans l'image. Elle est obligatoire
+des autres workflows : le job tourne dans l'image. Elle désigne l'image par
+son digest (`ghcr.io/<owner>/<repo>@sha256:...`), pas par son tag : un
+autre run peut pousser sur le tag pendant que les jobs attendent, tous les
+jobs d'un run ont ainsi la même image (#91). Elle est obligatoire
 pour `r-coverage` et `r-pkgdown`, qui n'ont pas de mode runner (#90). Pour
 `r-check`, seul Ubuntu y tourne ; macOS et Windows restent sur les
 runners, pour vérifier que le package marche ailleurs. Sans `Dockerfile`,

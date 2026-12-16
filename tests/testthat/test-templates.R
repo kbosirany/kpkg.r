@@ -357,3 +357,20 @@ test_that("the site of main is deployed by its merge only, by branch (#75)", {
   # the second deployment erases the first (#78)
   expect_true("          force: false" %in% pkgdown)
 })
+
+test_that("r-image gives the image by its digest, not its tag (#91)", {
+  # A tag moves while the jobs of a run wait: they would not all get the
+  # same image. Only in the source tree: the workflows are not in the
+  # built package
+  own <- normalizePath(
+    test_path("..", "..", ".github", "workflows", "r-image.yaml"),
+    mustWork = FALSE
+  )
+  skip_if_not(file.exists(own), "no r-image of kpkg.r")
+  image <- read_file(own)
+  expect_true("      image: ${{ steps.pin.outputs.image }}" %in% image)
+  expect_true(
+    "          echo \"image=$REPO@$digest\" >> \"$GITHUB_OUTPUT\"" %in% image
+  )
+})
+

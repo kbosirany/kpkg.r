@@ -31,7 +31,7 @@ dans le package :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.3
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4
     with:
       os: '["ubuntu-latest"]'
 ```
@@ -57,7 +57,7 @@ saute le job. Par exemple Linux et Windows seulement :
 ``` yaml
 jobs:
   check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.3
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4
     with:
       os: '["ubuntu-latest", "windows-latest"]'
 ```
@@ -121,18 +121,18 @@ elles s’installent depuis une copie où cette ligne est figée (#50).
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.10.3
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.10.4
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.3
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4
     with:
       image: ${{ needs.image.outputs.image }}
   pkgdown:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.3
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.4
     with:
       image: ${{ needs.image.outputs.image }}
     permissions:
@@ -225,7 +225,7 @@ jobs:
     ...
   pkgdown:
     needs: render
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.3
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.4
     with:
       rendered: true
     permissions:

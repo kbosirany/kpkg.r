@@ -1,6 +1,6 @@
 # Changements
 
-## kpkg.r (development version)
+## kpkg.r 0.10.4
 
 - L’image de
   [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)

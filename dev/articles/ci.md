@@ -123,18 +123,18 @@ elles s’installent depuis une copie où cette ligne est figée (#50).
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.10.4
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.11.0
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.11.0
     with:
       image: ${{ needs.image.outputs.image }}
   pkgdown:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.4
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.11.0
     with:
       image: ${{ needs.image.outputs.image }}
     permissions:
@@ -226,7 +226,7 @@ jobs:
     ...
   pkgdown:
     needs: [image, render]
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.4
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.11.0
     with:
       image: ${{ needs.image.outputs.image }}
       rendered: true

@@ -1,5 +1,10 @@
 # kpkg.r (development version)
 
+* `r-image` donne l'image par son digest (`...@sha256:...`), plus par son
+  tag : un push sur `dev` qui reconstruisait `:dev` pendant qu'une pull
+  request démarrait pouvait lui laisser l'ancienne image, sans les
+  nouvelles dépendances. Tous les jobs d'un run ont la même image (#91).
+
 * La CI part toujours du `Dockerfile` du package (#90) : `use_kpkg_github()`
   écrit celui de `use_kpkg_docker()` quand il manque (sans jamais le
   remplacer), puis le seul workflow `CI`. Son argument `image` disparaît,

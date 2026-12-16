@@ -11,8 +11,8 @@
 #' `README.md` is first converted to a `README.Rmd`. The badges depend on
 #' the repositories found in the `URL` field of `DESCRIPTION`:
 #'
-#' * GitHub repository: `R-CMD-check` (or `CI`, the workflow of a package
-#'   with a `Dockerfile`) and coverage
+#' * GitHub repository: `CI` (or `R-CMD-check`, the workflow of an older
+#'   kpkg.r, when the package still has it) and coverage
 #'   ([Codecov](https://about.codecov.io/)), see [use_kpkg_github()];
 #' * GitLab repository (any other host): pipeline and coverage, see
 #'   `kpkg.r.inrae::use_kpkg_gitlab()`;
@@ -158,8 +158,8 @@ readme_badges <- function(info, lifecycle = "experimental") {
   gh <- info$github
   if (!is.null(gh)) {
     repo <- paste0(gh$owner, "/", gh$repo)
-    # The workflow that runs R CMD check: CI with the image (#32)
-    workflow <- if (is.null(info$ci)) "R-CMD-check" else info$ci
+    # The workflow that runs R CMD check: CI (#32, #90)
+    workflow <- if (is.null(info$ci)) "CI" else info$ci
     add(
       "github-check", workflow,
       sprintf(
@@ -262,11 +262,15 @@ repo_info <- function(path) {
   info <- list(
     package = desc::desc_get_field("Package", file = desc_file),
     license = desc::desc_get_field("License", file = desc_file, default = NA),
-    # Name of the GitHub workflow that runs R CMD check
-    ci = if (file.exists(file.path(path, ".github", "workflows", "CI.yaml"))) {
-      "CI"
-    } else {
+    # Name of the GitHub workflow that runs R CMD check: CI (#90), also
+    # before use_kpkg_github() writes it; R-CMD-check in a package that
+    # still has the workflow of an older kpkg.r
+    ci = if (file.exists(
+      file.path(path, ".github", "workflows", "R-CMD-check.yaml")
+    )) {
       "R-CMD-check"
+    } else {
+      "CI"
     },
     coverage = has_coverage(path)
   )

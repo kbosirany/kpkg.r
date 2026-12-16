@@ -6,19 +6,14 @@
 \usage{
 use_kpkg_github(
   workflows = c("R-CMD-check", "pkgdown", "test-coverage", "lint"),
-  overwrite = FALSE,
-  image = file.exists(file.path(usethis::proj_get(), "Dockerfile"))
+  overwrite = FALSE
 )
 }
 \arguments{
-\item{workflows}{Workflows to add (with \code{image = TRUE}, the jobs of
-\code{CI}).}
+\item{workflows}{Workflows to add: the jobs of \code{CI}, and \code{lint}.}
 
 \item{overwrite}{Whether to replace existing files, e.g. to update them
 to the templates of the installed kpkg.r version.}
-
-\item{image}{Whether the jobs run in the image of the \code{Dockerfile} of the
-package. By default, when the package has a \code{Dockerfile}.}
 }
 \value{
 The paths of the files written, invisibly.
@@ -26,14 +21,22 @@ The paths of the files written, invisibly.
 \description{
 Writes into \verb{.github/workflows/} the workflows that call the reusable
 workflows of kpkg.r, in its own folder \verb{.github/workflows/}, at the tag
-of this version of kpkg.r (see \code{vignette("ci")}):
+of this version of kpkg.r (see \code{vignette("ci")}).
 }
 \details{
+The CI works from the \code{Dockerfile} of the package (#90): written by
+\code{\link[=use_kpkg_docker]{use_kpkg_docker()}} when the package has none, kept otherwise, even with
+\code{overwrite = TRUE} (to replace it: \code{use_kpkg_docker(overwrite = TRUE)}).
+One
+workflow, \code{CI}, as a pipeline of GitLab: its job \code{image} builds the image
+of the \code{Dockerfile} once with the reusable workflow \code{r-image} (#32), then
+the jobs asked for run in it, without installing the dependencies:
 \itemize{
 \item \code{R-CMD-check}: \verb{R CMD check} with R release on Ubuntu, on pushes to
 \code{main} and \code{dev} and on pull requests. With it, \code{R-CMD-check-os}: the
-same on macOS and Windows, on pushes to \code{main} and \code{dev} only (or by
-hand), whose minutes cost more for rare failures (#39).
+same on macOS and Windows, on the runners, on pushes to \code{main} and
+\code{dev} only (or by hand), whose minutes cost more for rare failures
+(#39).
 \item \code{pkgdown}: builds the pkgdown site and deploys it on the \code{gh-pages}
 branch, the site of \code{main} at the root and the site of \code{dev} in \verb{/dev}.
 It runs \code{dev/build_site.R} when the package has it, for example to
@@ -41,20 +44,17 @@ render Quarto reports; the script writes the site in the folder
 \code{KPKG_DEST}. Else \code{pkgdown::build_site()}.
 \item \code{test-coverage}: test coverage with covr, uploaded to Codecov (secret
 \code{CODECOV_TOKEN}), for the coverage badge of \code{\link[=use_kpkg_readme]{use_kpkg_readme()}}.
-\item \code{lint}: actionlint checks the workflows themselves (syntax,
-expressions, inputs of the actions), on pushes to \code{main} and \code{dev} and
-on pull requests (#72).
 }
 
-With \code{image = TRUE}, these jobs go into one workflow, \code{CI}, as a pipeline
-of GitLab: its job \code{image} builds the image of the \code{Dockerfile} of the
-package once with the reusable workflow \code{r-image}, then the jobs run in
-it: the image holds the dependencies, see \code{\link[=use_kpkg_docker]{use_kpkg_docker()}}. One
-workflow, so that the image is built once by push (#32). The workflows
-written before from the other templates of kpkg.r are removed, and the
-other way round. \code{R-CMD-check-os} and \code{lint} stay apart: they do not
-use the image. With the image, \code{image-cleanup} deletes each week from ghcr.io
-the images of the deleted branches (#23).
+\code{image-cleanup} deletes each week from ghcr.io the images of the deleted
+branches (#23). Apart from \code{CI}, without the image: \code{R-CMD-check-os}, and
+\code{lint}, where actionlint checks the workflows themselves (syntax,
+expressions, inputs of the actions), on pushes to \code{main} and \code{dev} and
+on pull requests (#72). \code{lint} alone writes no \code{Dockerfile}.
+
+The workflows \code{R-CMD-check}, \code{pkgdown} and \code{test-coverage} that older
+versions of kpkg.r wrote for a package without \code{Dockerfile} are removed
+when \code{CI} is written.
 }
 \examples{
 \dontrun{

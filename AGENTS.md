@@ -59,18 +59,23 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   rien dans l'image (pas d'entrée `install_deps`, à la différence de
   GitLab). Quarto seulement sur demande : tous les packages n'en ont pas
   besoin.
-- 2026-12-11 (#32) : avec un `Dockerfile`, un seul workflow `CI` par
-  package (comme un pipeline GitLab, sur le modèle d'OptirrigPTGE) :
+- 2026-12-11 (#32) : un seul workflow `CI` par package (comme un pipeline GitLab, sur le modèle d'OptirrigPTGE) :
   `image` puis les jobs qui l'attendent. `r-image` ne construit que si
   `DESCRIPTION` ou le `Dockerfile` changent (sur `main`/`dev` : depuis le
   push précédent ; en PR : par rapport à la branche cible, dont elle
   reprend l'image). Rejeté : trois workflows avec un hash ou un meneur
   (`concurrency` annule le job en attente). Prix : une nouvelle image de
   base ne reconstruit qu'à la main (`workflow_dispatch`).
+- 2026-12-16 (#90, remplace les deux modes de `use_kpkg_github(image = )`
+  de #32) : la CI part toujours du `Dockerfile` du package ;
+  `use_kpkg_github()` écrit celui de `use_kpkg_docker()` s'il manque.
+  `r-coverage` et `r-pkgdown` n'ont plus de mode runner ; `r-check` le
+  garde pour macOS et Windows. Rejeté : un Dockerfile par défaut embarqué
+  dans `r-image` (deux sources). Prix : une image ghcr.io par package ;
+  une PR de fork qui change `DESCRIPTION` ne peut pas pousser son image.
 - 2026-12-11 (#39) : macOS et Windows dans leur propre workflow,
-  `R-CMD-check-os`, sur push vers `main`/`dev` et à la main ; `CI` et
-  `R-CMD-check` ne testent qu'Ubuntu. Même règle avec ou sans
-  `Dockerfile`. Rejeté : deux jobs dans `CI` (mêmes déclencheurs). Prix :
+  `R-CMD-check-os`, sur push vers `main`/`dev` et à la main ; `CI` ne
+  teste qu'Ubuntu. Rejeté : deux jobs dans `CI` (mêmes déclencheurs). Prix :
   une PR vers `dev` n'est pas testée sur ces systèmes avant sa fusion.
 - 2026-12-15 (#72) : `use_kpkg_github()` écrit `lint` (actionlint) dans
   chaque package, par défaut, à part de `CI` (pas besoin de l'image). Le

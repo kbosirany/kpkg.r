@@ -19,11 +19,8 @@ kpkg_templates <- function() {
       "docker/dockerignore",
       "docker/devcontainer.json",
       "github/CI.yaml",
-      "github/R-CMD-check.yaml",
       "github/R-CMD-check-os.yaml",
       "github/image-cleanup.yaml",
-      "github/pkgdown.yaml",
-      "github/test-coverage.yaml",
       "project/_pkgdown.yml",
       "project/README.Rmd",
       "project/lintr"
@@ -33,11 +30,8 @@ kpkg_templates <- function() {
       ".dockerignore",
       ".devcontainer/devcontainer.json",
       ".github/workflows/CI.yaml",
-      ".github/workflows/R-CMD-check.yaml",
       ".github/workflows/R-CMD-check-os.yaml",
       ".github/workflows/image-cleanup.yaml",
-      ".github/workflows/pkgdown.yaml",
-      ".github/workflows/test-coverage.yaml",
       "_pkgdown.yml",
       "README.Rmd",
       ".lintr"
@@ -46,9 +40,6 @@ kpkg_templates <- function() {
       "use_kpkg_docker",
       "use_kpkg_docker",
       "use_kpkg_docker",
-      "use_kpkg_github",
-      "use_kpkg_github",
-      "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
       "use_kpkg_github",
@@ -67,18 +58,27 @@ kpkg_templates <- function() {
 # (#24).
 # `kpkg` is the tag of the next release: set it before tagging (a test
 # checks it on a released version).
-ci_versions <- c(kpkg = "v0.10.4")
+ci_versions <- c(kpkg = "v0.11.0")
 
 #' Add the GitHub Actions workflows
 #'
 #' Writes into `.github/workflows/` the workflows that call the reusable
 #' workflows of kpkg.r, in its own folder `.github/workflows/`, at the tag
-#' of this version of kpkg.r (see `vignette("ci")`):
+#' of this version of kpkg.r (see `vignette("ci")`).
+#'
+#' The CI works from the `Dockerfile` of the package (#90): written by
+#' [use_kpkg_docker()] when the package has none, kept otherwise, even with
+#' `overwrite = TRUE` (to replace it: `use_kpkg_docker(overwrite = TRUE)`).
+#' One
+#' workflow, `CI`, as a pipeline of GitLab: its job `image` builds the image
+#' of the `Dockerfile` once with the reusable workflow `r-image` (#32), then
+#' the jobs asked for run in it, without installing the dependencies:
 #'
 #' * `R-CMD-check`: `R CMD check` with R release on Ubuntu, on pushes to
 #'   `main` and `dev` and on pull requests. With it, `R-CMD-check-os`: the
-#'   same on macOS and Windows, on pushes to `main` and `dev` only (or by
-#'   hand), whose minutes cost more for rare failures (#39).
+#'   same on macOS and Windows, on the runners, on pushes to `main` and
+#'   `dev` only (or by hand), whose minutes cost more for rare failures
+#'   (#39).
 #' * `pkgdown`: builds the pkgdown site and deploys it on the `gh-pages`
 #'   branch, the site of `main` at the root and the site of `dev` in `/dev`.
 #'   It runs `dev/build_site.R` when the package has it, for example to
@@ -86,24 +86,18 @@ ci_versions <- c(kpkg = "v0.10.4")
 #'   `KPKG_DEST`. Else `pkgdown::build_site()`.
 #' * `test-coverage`: test coverage with covr, uploaded to Codecov (secret
 #'   `CODECOV_TOKEN`), for the coverage badge of [use_kpkg_readme()].
-#' * `lint`: actionlint checks the workflows themselves (syntax,
-#'   expressions, inputs of the actions), on pushes to `main` and `dev` and
-#'   on pull requests (#72).
 #'
-#' With `image = TRUE`, these jobs go into one workflow, `CI`, as a pipeline
-#' of GitLab: its job `image` builds the image of the `Dockerfile` of the
-#' package once with the reusable workflow `r-image`, then the jobs run in
-#' it: the image holds the dependencies, see [use_kpkg_docker()]. One
-#' workflow, so that the image is built once by push (#32). The workflows
-#' written before from the other templates of kpkg.r are removed, and the
-#' other way round. `R-CMD-check-os` and `lint` stay apart: they do not
-#' use the image. With the image, `image-cleanup` deletes each week from ghcr.io
-#' the images of the deleted branches (#23).
+#' `image-cleanup` deletes each week from ghcr.io the images of the deleted
+#' branches (#23). Apart from `CI`, without the image: `R-CMD-check-os`, and
+#' `lint`, where actionlint checks the workflows themselves (syntax,
+#' expressions, inputs of the actions), on pushes to `main` and `dev` and
+#' on pull requests (#72). `lint` alone writes no `Dockerfile`.
 #'
-#' @param workflows Workflows to add (with `image = TRUE`, the jobs of
-#'   `CI`).
-#' @param image Whether the jobs run in the image of the `Dockerfile` of the
-#'   package. By default, when the package has a `Dockerfile`.
+#' The workflows `R-CMD-check`, `pkgdown` and `test-coverage` that older
+#' versions of kpkg.r wrote for a package without `Dockerfile` are removed
+#' when `CI` is written.
+#'
+#' @param workflows Workflows to add: the jobs of `CI`, and `lint`.
 #' @param overwrite Whether to replace existing files, e.g. to update them
 #'   to the templates of the installed kpkg.r version.
 #'
@@ -119,20 +113,18 @@ ci_versions <- c(kpkg = "v0.10.4")
 #' }
 use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
                                           "test-coverage", "lint"),
-                            overwrite = FALSE,
-                            image = file.exists(
-                              file.path(usethis::proj_get(), "Dockerfile")
-                            )) {
+                            overwrite = FALSE) {
   workflows <- match.arg(workflows, several.ok = TRUE)
   usethis::use_build_ignore("^\\.github$", escape = FALSE)
+  # Written by kpkg.r before #90, for a package without Dockerfile
   separate <- file.path(".github", "workflows", paste0(
     c("R-CMD-check", "pkgdown", "test-coverage"), ".yaml"
   ))
   single <- file.path(".github", "workflows", "CI.yaml")
   cleanup <- file.path(".github", "workflows", "image-cleanup.yaml")
 
-  # macOS and Windows: their own workflow, on main and dev only, with or
-  # without the image (#39)
+  # macOS and Windows: their own workflow, on main and dev only, on the
+  # runners (#39)
   os_written <- NULL
   if ("R-CMD-check" %in% workflows) {
     os_written <- copy_template(
@@ -143,8 +135,7 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
     )
   }
 
-  # actionlint: its own workflow, with or without the image, which it does
-  # not need (#72)
+  # actionlint: its own workflow, which does not need the image (#72)
   lint_written <- NULL
   if ("lint" %in% workflows) {
     lint_written <- copy_template(
@@ -154,52 +145,44 @@ use_kpkg_github <- function(workflows = c("R-CMD-check", "pkgdown",
   }
   workflows <- setdiff(workflows, "lint")
 
-  # lint alone: no CI to write (with the image, CI.yaml would only build it)
+  # lint alone: no CI to write, so no Dockerfile either
   if (length(workflows) == 0) {
     return(invisible(lint_written[!is.na(lint_written)]))
   }
 
-  # With the image: one workflow, CI. "" keeps the lines of the jobs asked
-  # for (marked `{{check}}`, `{{cov}}`, `{{pkgdown}}`), NULL drops them
-  if (image) {
-    keep <- function(w) if (w %in% workflows) ""
-    written <- copy_template(
-      "github/CI.yaml", single,
-      data = list(
-        kpkg = ci_versions[["kpkg"]],
-        check = keep("R-CMD-check"),
-        cov = keep("test-coverage"),
-        pkgdown = keep("pkgdown")
-      ),
-      overwrite = overwrite
-    )
-    if (!is.na(written)) {
-      remove_kpkg_workflows(separate)
-    }
-
-    # ghcr.io keeps the images of the deleted branches: delete them (#23)
-    cleanup_written <- copy_template(
-      "github/image-cleanup.yaml", cleanup,
-      data = list(kpkg = ci_versions[["kpkg"]]),
-      overwrite = overwrite
-    )
-    written <- c(written, os_written, lint_written, cleanup_written)
-    return(invisible(written[!is.na(written)]))
+  # The image of CI comes from the Dockerfile of the package (#90): the
+  # default one when it has none, never replaced here
+  docker_written <- NULL
+  if (!file.exists(file.path(usethis::proj_get(), "Dockerfile"))) {
+    docker_written <- use_kpkg_docker()
   }
 
-  # Without the image: one workflow by job
-  written <- vapply(workflows, function(w) {
-    copy_template(
-      file.path("github", paste0(w, ".yaml")),
-      file.path(".github", "workflows", paste0(w, ".yaml")),
-      data = list(kpkg = ci_versions[["kpkg"]]),
-      overwrite = overwrite
-    )
-  }, character(1))
-  if (any(!is.na(written))) {
-    remove_kpkg_workflows(c(single, cleanup))
+  # One workflow, CI. "" keeps the lines of the jobs asked for (marked
+  # `{{check}}`, `{{cov}}`, `{{pkgdown}}`), NULL drops them
+  keep <- function(w) if (w %in% workflows) ""
+  written <- copy_template(
+    "github/CI.yaml", single,
+    data = list(
+      kpkg = ci_versions[["kpkg"]],
+      check = keep("R-CMD-check"),
+      cov = keep("test-coverage"),
+      pkgdown = keep("pkgdown")
+    ),
+    overwrite = overwrite
+  )
+  if (!is.na(written)) {
+    remove_kpkg_workflows(separate)
   }
-  written <- c(written, os_written, lint_written)
+
+  # ghcr.io keeps the images of the deleted branches: delete them (#23)
+  cleanup_written <- copy_template(
+    "github/image-cleanup.yaml", cleanup,
+    data = list(kpkg = ci_versions[["kpkg"]]),
+    overwrite = overwrite
+  )
+  written <- c(
+    docker_written, written, os_written, lint_written, cleanup_written
+  )
   invisible(written[!is.na(written)])
 }
 
@@ -231,6 +214,8 @@ remove_kpkg_workflows <- function(targets) {
 #' `Config/Needs/website`) and the packages of the CI jobs (rcmdcheck, covr,
 #' xml2, pkgdown): the jobs that run in it do not install them again. Keep
 #' these lines when editing the file, e.g. to add system libraries.
+#' [use_kpkg_github()] calls it when the package has no `Dockerfile`: the
+#' CI works from it (#90).
 #'
 #' Also writes `.devcontainer/devcontainer.json`, which builds the same
 #' image: VS Code, Positron or the `devcontainer` CLI open the package in
@@ -288,9 +273,6 @@ use_kpkg_docker <- function(quarto = FALSE, quarto_version = NULL,
       file.path(".devcontainer", "devcontainer.json"),
       data = list(package = package), overwrite = overwrite, header = FALSE
     )
-  )
-  message(
-    "Call `use_kpkg_github(overwrite = TRUE)` to run the CI in the image."
   )
   invisible(written[!is.na(written)])
 }

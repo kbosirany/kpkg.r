@@ -2,6 +2,13 @@
 
 ## kpkg.r (development version)
 
+- L’image de
+  [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
+  contient `git` : `codecov/codecov-action` s’arrêtait sans lui et le
+  job `coverage` du workflow `CI` échouait. Réécrire le `Dockerfile` des
+  packages existants avec `use_kpkg_docker(overwrite = TRUE)`
+  ([\#86](https://github.com/kbosirany/kpkg.r/issues/86)).
+
 ## kpkg.r 0.10.3
 
 - [`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md)

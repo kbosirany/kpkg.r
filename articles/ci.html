@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.10.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -73,6 +73,11 @@ ne font que les appeler, au tag de la version de kpkg.r installée : une
 nouvelle version de la CI arrive dans un package par
 <code>use_kpkg_github(overwrite = TRUE)</code> après la mise à jour de
 kpkg.r.</p>
+<p>La CI part du <code>Dockerfile</code> du package (#90) :
+<code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit celui de
+<code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> quand le package n’en a pas, et le garde
+sinon. Check, couverture et site tournent dans son image ; seuls macOS,
+Windows et <code>lint</code> restent sur les runners.</p>
 <p>L’équivalent GitLab, ce sont les composants de <a href="https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae" class="external-link">kpkg.r.inrae</a>,
 écrits par <code>kpkg.r.inrae::use_kpkg_gitlab()</code> (#24).</p>
 <table class="table">
@@ -110,42 +115,36 @@ référence.</p>
 <div class="section level2">
 <h2 id="appeler-un-workflow">Appeler un workflow<a class="anchor" aria-label="anchor" href="#appeler-un-workflow"></a>
 </h2>
-<p>Le fichier écrit par <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> dans le package
-:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">      </span><span class="fu">os</span><span class="kw">:</span><span class="at"> </span><span class="st">'["ubuntu-latest"]'</span></span></code></pre></div>
-<p>Ubuntu tourne à chaque push et pull request. macOS et Windows ont
-leur propre workflow, <code>R-CMD-check-os</code> (même appel, avec
-<code>os: '["macos-latest", "windows-latest"]'</code>), lancé seulement
-sur un push vers <code>main</code> ou <code>dev</code>, ou à la main
-(<strong>Actions</strong> &gt; <strong>R-CMD-check-os</strong> &gt;
-<strong>Run workflow</strong>) pour tester une branche (#39). Leurs
-minutes coûtent plus (macOS : dix fois Linux sur un dépôt privé) pour
-des échecs rares ; une pull request vers <code>main</code> porte le
-commit de <code>dev</code>, déjà testé. Le prix : une pull request vers
-<code>dev</code> n’y est pas testée avant sa fusion.</p>
+<p><code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit dans le package le workflow
+<code>CI</code> (voir ci-dessous) : Ubuntu y tourne dans l’image, à
+chaque push et pull request. macOS et Windows ont leur propre workflow,
+<code>R-CMD-check-os</code> (<code>r-check</code> avec
+<code>os: '["macos-latest", "windows-latest"]'</code>, sans image),
+lancé seulement sur un push vers <code>main</code> ou <code>dev</code>,
+ou à la main (<strong>Actions</strong> &gt;
+<strong>R-CMD-check-os</strong> &gt; <strong>Run workflow</strong>) pour
+tester une branche (#39). Leurs minutes coûtent plus (macOS : dix fois
+Linux sur un dépôt privé) pour des échecs rares ; une pull request vers
+<code>main</code> porte le commit de <code>dev</code>, déjà testé. Le
+prix : une pull request vers <code>dev</code> n’y est pas testée avant
+sa fusion.</p>
 <p>Le workflow <code>lint</code> lance actionlint sur les fichiers de
 <code>.github/workflows/</code> (syntaxe, expressions, entrées des
 actions), à chaque push vers <code>main</code> ou <code>dev</code> et à
-chaque pull request (#72). Il est écrit avec ou sans
-<code>Dockerfile</code> : il n’a pas besoin de l’image.</p>
+chaque pull request (#72). Il n’a pas besoin de l’image :
+<code>use_kpkg_github("lint")</code> seul n’écrit pas de
+<code>Dockerfile</code>.</p>
 <p><code>r-check</code> ne teste que R release (#43). Son entrée
 <code>os</code> est la liste JSON des systèmes (par défaut macOS,
-Windows, Ubuntu) ; une liste vide saute le job. Par exemple Linux et
-Windows seulement :</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4</span></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="at">      </span><span class="fu">os</span><span class="kw">:</span><span class="at"> </span><span class="st">'["ubuntu-latest", "windows-latest"]'</span></span></code></pre></div>
+Windows, Ubuntu) ; une liste vide saute le job. Sans entrée
+<code>image</code>, les systèmes tournent sur les runners, qui
+installent R et les dépendances : c’est le cas de
+<code>R-CMD-check-os</code>.</p>
 <p>Les autres versions de R (devel, oldrel-1) servent surtout à un
 package publié sur CRAN : il écrit son propre job.</p>
 </div>
 <div class="section level2">
-<h2 id="un-package-avec-son-image">Un package avec son image<a class="anchor" aria-label="anchor" href="#un-package-avec-son-image"></a>
+<h2 id="limage-du-package">L’image du package<a class="anchor" aria-label="anchor" href="#limage-du-package"></a>
 </h2>
 <p><code>r-image</code> construit l’image du <code>Dockerfile</code> du
 package et la pousse dans
@@ -153,9 +152,16 @@ package et la pousse dans
 cache de ses couches dans
 <code>ghcr.io/&lt;owner&gt;/&lt;repo&gt;/cache</code>. Sa sortie
 <code>image</code> va dans l’entrée <code>image</code> des autres
-workflows : le job tourne dans l’image. Pour <code>r-check</code>, seul
-Ubuntu avec R release y tourne ; les autres systèmes restent sur les
-runners, pour vérifier que le package marche ailleurs.</p>
+workflows : le job tourne dans l’image. Elle désigne l’image par son
+digest (<code>ghcr.io/&lt;owner&gt;/&lt;repo&gt;@sha256:...</code>), pas
+par son tag : un autre run peut pousser sur le tag pendant que les jobs
+attendent, tous les jobs d’un run ont ainsi la même image (#91). Elle
+est obligatoire pour <code>r-coverage</code> et <code>r-pkgdown</code>,
+qui n’ont pas de mode runner (#90). Pour <code>r-check</code>, seul
+Ubuntu y tourne ; macOS et Windows restent sur les runners, pour
+vérifier que le package marche ailleurs. Sans <code>Dockerfile</code>,
+<code>r-image</code> s’arrête avec un message qui renvoie à
+<code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code>.</p>
 <p>Comme un pipeline GitLab, un seul workflow, <code>CI</code>, appelle
 <code>r-image</code> puis les jobs qui l’attendent
 (<code>needs: image</code>) : l’image n’est construite qu’une fois par
@@ -208,12 +214,12 @@ livres ou des présentations : la dernière version de Quarto, lue sur
 quarto.org à l’écriture du fichier, y reste fixée pour que l’image et
 les runners aient la même.
 <code>use_kpkg_docker(quarto = TRUE, overwrite = TRUE)</code> passe à la
-dernière version. Ensuite,
-<code>use_kpkg_github(overwrite = TRUE)</code> écrit le workflow
-<code>CI</code> (par défaut dès que le package a un
-<code>Dockerfile</code>), et retire les workflows
+dernière version. <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> l’appelle quand le
+package n’a pas de <code>Dockerfile</code>, et ne le remplace jamais,
+même avec <code>overwrite = TRUE</code>. Elle retire les workflows
 <code>R-CMD-check</code>, <code>pkgdown</code> et
-<code>test-coverage</code> écrits avant par kpkg.r ;
+<code>test-coverage</code> écrits par les versions de kpkg.r d’avant #90
+pour un package sans <code>Dockerfile</code> ;
 <code>R-CMD-check-os</code> et <code>lint</code> restent à part, ils
 n’utilisent pas l’image. <code><a href="../reference/use_kpkg_readme.html">use_kpkg_badges()</a></code> met le badge du
 README sur <code>CI</code>.</p>
@@ -232,42 +238,42 @@ dépendances) : un nouveau commit d’un remote réinstalle les dépendances.
 Un changement de la seule ligne <code>Version</code> de
 <code>DESCRIPTION</code> (une release) ne les réinstalle pas : elles
 s’installent depuis une copie où cette ligne est figée (#50).</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.10.4</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> read</span></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="at">      </span><span class="fu">packages</span><span class="kw">:</span><span class="at"> write</span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4</span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
-<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
-<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
-<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.4</span></span>
-<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
-<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
-<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> write</span></span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.11.0</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> read</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="at">      </span><span class="fu">packages</span><span class="kw">:</span><span class="at"> write</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.11.0</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.11.0</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> write</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="quarto-sur-les-autres-systèmes">Quarto sur les autres systèmes<a class="anchor" aria-label="anchor" href="#quarto-sur-les-autres-syst%C3%A8mes"></a>
 </h3>
-<p>Les jobs sur les runners (macOS, Windows, autres versions de R,
-<code>r-coverage</code> sans image) n’ont pas Quarto. Quand le
-<code>Dockerfile</code> déclare sa version, ils installent la même :</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode dockerfile"><code class="sourceCode dockerfile"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="kw">ARG</span> QUARTO_VERSION=1.11.9</span></code></pre></div>
+<p>Les jobs sur les runners (macOS et Windows) n’ont pas Quarto. Quand
+le <code>Dockerfile</code> déclare sa version, ils installent la même
+:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode dockerfile"><code class="sourceCode dockerfile"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="kw">ARG</span> QUARTO_VERSION=1.11.9</span></code></pre></div>
 <p>La valeur doit être un numéro de version, sur une ligne. Un
 <code>Dockerfile</code> ailleurs qu’à la racine se donne par l’entrée
-<code>dockerfile</code> de <code>r-check</code>, <code>r-coverage</code>
-et <code>r-image</code>.</p>
+<code>dockerfile</code> de <code>r-check</code> et
+<code>r-image</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="nettoyer-ghcr-io">Nettoyer ghcr.io<a class="anchor" aria-label="anchor" href="#nettoyer-ghcr-io"></a>
 </h3>
 <p>ghcr.io n’a pas de politique de nettoyage, à la différence du
-registre de GitLab : les images des branches supprimées restent. Avec
-l’image, <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit aussi le workflow
+registre de GitLab : les images des branches supprimées restent.
+<code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit aussi le workflow
 <code>image-cleanup</code>, qui appelle <code>r-image-cleanup</code>
 chaque lundi (ou à la main) (#23). Pour l’image et son cache, il garde
 les tags <code>main</code>, <code>dev</code> (entrée <code>keep</code>)
@@ -291,7 +297,7 @@ branches</em>) laisse le nettoyage supprimer leurs images.</p>
 Container</strong>), Positron ou la CLI <code>devcontainer</code>
 ouvrent alors le package dans l’image de la CI, pour lancer avant un
 push ce qu’elle lancera :</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rcmdcheck</span><span class="fu">::</span><span class="fu"><a href="http://r-lib.github.io/rcmdcheck/reference/rcmdcheck.html" class="external-link">rcmdcheck</a></span><span class="op">(</span>args <span class="op">=</span> <span class="st">"--no-manual"</span><span class="op">)</span></span>
 <span><span class="fu">testthat</span><span class="fu">::</span><span class="fu"><a href="https://testthat.r-lib.org/reference/test_package.html" class="external-link">test_local</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Le code est monté, pas copié : les changements restent sur la
@@ -341,17 +347,18 @@ les artefacts <code>render-*</code> dans <code>docs</code>, puis lance
 ce script, <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code> ne met pas les rendus dans
 la barre de navigation.</li>
 </ul>
-<div class="sourceCode" id="cb6"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="at">  </span><span class="fu">render</span><span class="kw">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">    # Un job par élément, qui dépose l'artefact render-&lt;élément&gt;</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="at">    ...</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> render</span></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.4</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="at">      </span><span class="fu">rendered</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> write</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="at">  </span><span class="fu">render</span><span class="kw">:</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">    # Un job par élément, qui dépose l'artefact render-&lt;élément&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="at">    ...</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">image</span><span class="kw">,</span><span class="at"> render</span><span class="kw">]</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.11.0</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="at">      </span><span class="fu">rendered</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> write</span></span></code></pre></div>
 <p>Sans l’entrée (<code>false</code> par défaut), rien ne change : le
 script rend tout.</p>
 </div>
@@ -363,14 +370,14 @@ script rend tout.</p>
 version de kpkg.r est aussi une version de sa CI. Changer le nom d’un
 job, d’un secret ou le contrat demande une version majeure. Les
 workflows de kpkg.r se testent sur kpkg.r lui-même : son workflow
-<code>CI</code>, écrit comme le modèle pour un package avec
-<code>Dockerfile</code>, les appelle au même commit
-(<code>uses: ./.github/workflows/...</code>), et <code>lint</code>,
-écrit par <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> comme dans un package, les
-vérifie avec actionlint. <code>CI</code> construit l’image du
-<code>Dockerfile</code> de kpkg.r et y lance le check Ubuntu et le site
-; <code>R-CMD-check-os</code> lance macOS et Windows sur les runners, ce
-qui teste le cas d’un package sans <code>Dockerfile</code>.</p>
+<code>CI</code>, écrit comme le modèle d’un package, les appelle au même
+commit (<code>uses: ./.github/workflows/...</code>), et
+<code>lint</code>, écrit par <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> comme dans
+un package, les vérifie avec actionlint. <code>CI</code> construit
+l’image du <code>Dockerfile</code> de kpkg.r et y lance le check Ubuntu,
+la couverture et le site ; <code>R-CMD-check-os</code> lance macOS et
+Windows sur les runners, ce qui teste le chemin runner de
+<code>r-check</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table des matières"><h2>Sur cette page</h2>
     </nav></aside>

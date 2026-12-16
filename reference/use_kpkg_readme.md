@@ -39,8 +39,8 @@ created after the title if there is none. Without `README.Rmd`, the
 `README.md` is first converted to a `README.Rmd`. The badges depend on
 the repositories found in the `URL` field of `DESCRIPTION`:
 
-- GitHub repository: `R-CMD-check` (or `CI`, the workflow of a package
-  with a `Dockerfile`) and coverage
+- GitHub repository: `CI` (or `R-CMD-check`, the workflow of an older
+  kpkg.r, when the package still has it) and coverage
   ([Codecov](https://about.codecov.io/)), see
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md);
 

@@ -85,8 +85,8 @@ test_that("use_kpkg_docker() installs the dependencies, Quarto on demand", {
                         fixed = TRUE)))
   expect_true(any(grepl("'rcmdcheck', 'covr', 'xml2', 'pkgdown'", docker,
                         fixed = TRUE)))
-  # codecov/codecov-action stops without curl and gpg (#66)
-  expect_true(any(grepl("--no-install-recommends pandoc curl gpg", docker,
+  # codecov/codecov-action stops without curl, gpg (#66) and git (#86)
+  expect_true(any(grepl("--no-install-recommends pandoc curl gpg git", docker,
                         fixed = TRUE)))
   expect_false(any(grepl("quarto", docker, ignore.case = TRUE)))
   expect_false(any(grepl("{{", docker, fixed = TRUE)))

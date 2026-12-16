@@ -1,5 +1,10 @@
 # kpkg.r (development version)
 
+* L'image de `use_kpkg_docker()` contient `git` : `codecov/codecov-action`
+  s'arrêtait sans lui et le job `coverage` du workflow `CI` échouait.
+  Réécrire le `Dockerfile` des packages existants avec
+  `use_kpkg_docker(overwrite = TRUE)` (#86).
+
 # kpkg.r 0.10.3
 
 * `use_kpkg_badges()` n'écrit plus de badge de couverture, qui restait vide,

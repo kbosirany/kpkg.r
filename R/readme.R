@@ -12,8 +12,8 @@
 #' the repositories found in the `URL` field of `DESCRIPTION`:
 #'
 #' * GitHub repository: `R-CMD-check` (or `CI`, the workflow of a package
-#'   with a `Dockerfile`) and coverage ([Codecov](https://codecov.io)), see
-#'   [use_kpkg_github()];
+#'   with a `Dockerfile`) and coverage
+#'   ([Codecov](https://about.codecov.io/)), see [use_kpkg_github()];
 #' * GitLab repository (any other host): pipeline and coverage, see
 #'   `kpkg.r.inrae::use_kpkg_gitlab()`;
 #' * lifecycle and license.

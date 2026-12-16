@@ -14,16 +14,14 @@ test_that("all templates exist and have lines of 80 characters or less", {
 test_that("use_kpkg_github() copies the workflows with a version header", {
   path <- local_pkg()
   msgs <- capture_messages(files <- use_kpkg_github())
-  expect_match(msgs, "R-CMD-check.yaml", all = FALSE)
-  expect_length(files, 5)
-  check <- read_file(file.path(path, ".github/workflows/R-CMD-check.yaml"))
+  expect_match(msgs, "CI.yaml", all = FALSE)
+  # Dockerfile, .dockerignore, devcontainer, CI, R-CMD-check-os, lint,
+  # image-cleanup
+  expect_length(files, 7)
+  ci <- read_file(file.path(path, ".github/workflows/CI.yaml"))
   expect_match(
-    check[1],
+    ci[1],
     paste0("^# Template kpkg.r ", packageVersion("kpkg.r"))
-  )
-  expect_true(file.exists(file.path(path, ".github/workflows/pkgdown.yaml")))
-  expect_true(
-    file.exists(file.path(path, ".github/workflows/test-coverage.yaml"))
   )
   expect_true(file.exists(file.path(path, ".github/workflows/lint.yaml")))
   expect_true("^\\.github$" %in% read_file(file.path(path, ".Rbuildignore")))
@@ -32,7 +30,7 @@ test_that("use_kpkg_github() copies the workflows with a version header", {
 test_that("the CI templates call kpkg.r, pinned", {
   path <- local_pkg()
   suppressMessages(use_kpkg_github())
-  for (w in c("R-CMD-check", "R-CMD-check-os", "pkgdown", "test-coverage")) {
+  for (w in c("CI", "R-CMD-check-os", "image-cleanup")) {
     workflow <- read_file(
       file.path(path, ".github", "workflows", paste0(w, ".yaml"))
     )
@@ -43,7 +41,8 @@ test_that("the CI templates call kpkg.r, pinned", {
       )),
       label = w
     )
-    expect_false(any(grepl("{{", workflow, fixed = TRUE)), label = w)
+    # No placeholder left; `${{ }}` of GitHub Actions stays
+    expect_false(any(grepl("\\{\\{\\w+\\}\\}", workflow)), label = w)
   }
 
   # the site scripts are no longer written
@@ -60,7 +59,7 @@ test_that("a released kpkg.r calls the workflows at its own tag", {
 
 test_that("existing files are kept unless overwrite = TRUE", {
   path <- local_pkg()
-  target <- file.path(path, ".github", "workflows", "pkgdown.yaml")
+  target <- file.path(path, ".github", "workflows", "CI.yaml")
   dir.create(dirname(target), recursive = TRUE)
   writeLines("custom", target)
   expect_message(use_kpkg_github("pkgdown"), "Kept existing")
@@ -139,17 +138,14 @@ test_that("latest_quarto_version() reads the download file of quarto.org", {
   )
 })
 
-test_that("use_kpkg_github() writes one CI workflow with a Dockerfile", {
+test_that("use_kpkg_github() writes the Dockerfile and one CI workflow", {
   path <- local_pkg()
   workflows <- file.path(path, ".github", "workflows")
-  suppressMessages(use_kpkg_github())
-  expect_true(file.exists(file.path(workflows, "R-CMD-check.yaml")))
-  expect_false(file.exists(file.path(workflows, "CI.yaml")))
 
-  # With a Dockerfile, image = TRUE by default: one workflow, the image
-  # built once and the jobs waiting for it (#32); the others are removed
-  writeLines("FROM rocker/r-ver:latest", file.path(path, "Dockerfile"))
-  suppressMessages(use_kpkg_github(overwrite = TRUE))
+  # Without a Dockerfile, it writes the default one: the CI works from it
+  # (#90)
+  suppressMessages(use_kpkg_github())
+  expect_true(file.exists(file.path(path, "Dockerfile")))
   expect_setequal(
     list.files(workflows),
     c("CI.yaml", "R-CMD-check-os.yaml", "image-cleanup.yaml", "lint.yaml")
@@ -159,6 +155,8 @@ test_that("use_kpkg_github() writes one CI workflow with a Dockerfile", {
     paste0("/r-image-cleanup.yaml@", ci_versions[["kpkg"]]), cleanup
   )))
   expect_true("      packages: write" %in% cleanup)
+
+  # One workflow, the image built once and the jobs waiting for it (#32)
   ci <- read_file(file.path(workflows, "CI.yaml"))
   expect_true(any(grepl("/r-image.yaml@v", ci, fixed = TRUE)))
   for (job in c("check", "coverage", "pkgdown")) {
@@ -169,21 +167,18 @@ test_that("use_kpkg_github() writes one CI workflow with a Dockerfile", {
   # No placeholder left; `${{ }}` of GitHub Actions stays
   expect_false(any(grepl("\\{\\{\\w+\\}\\}", ci)))
 
+  # The Dockerfile of the package is kept, even with overwrite = TRUE
+  writeLines("FROM rocker/r-ver:4.5.0", file.path(path, "Dockerfile"))
+  suppressMessages(use_kpkg_github(overwrite = TRUE))
+  expect_equal(
+    read_file(file.path(path, "Dockerfile")), "FROM rocker/r-ver:4.5.0"
+  )
+
   # Only the jobs asked for
   suppressMessages(use_kpkg_github("R-CMD-check", overwrite = TRUE))
   ci <- read_file(file.path(workflows, "CI.yaml"))
   expect_true("  check:" %in% ci)
   expect_false(any(c("  coverage:", "  pkgdown:", "  release:") %in% ci))
-
-  # Back to one workflow by job without the image
-  suppressMessages(use_kpkg_github(overwrite = TRUE, image = FALSE))
-  expect_setequal(
-    list.files(workflows),
-    c(
-      "R-CMD-check.yaml", "R-CMD-check-os.yaml", "pkgdown.yaml", "lint.yaml",
-      "test-coverage.yaml"
-    )
-  )
 })
 
 test_that("macOS and Windows run apart, on main and dev only", {
@@ -192,9 +187,9 @@ test_that("macOS and Windows run apart, on main and dev only", {
   suppressMessages(use_kpkg_github())
 
   # Ubuntu on each push and pull request
-  check <- read_file(file.path(workflows, "R-CMD-check.yaml"))
-  expect_true("  pull_request:" %in% check)
-  expect_true("      os: '[\"ubuntu-latest\"]'" %in% check)
+  ci <- read_file(file.path(workflows, "CI.yaml"))
+  expect_true("  pull_request:" %in% ci)
+  expect_true("      os: '[\"ubuntu-latest\"]'" %in% ci)
 
   # macOS and Windows: no pull request, by hand otherwise (#39)
   os <- read_file(file.path(workflows, "R-CMD-check-os.yaml"))
@@ -209,18 +204,22 @@ test_that("macOS and Windows run apart, on main and dev only", {
   # Not written without the check
   unlink(workflows, recursive = TRUE)
   suppressMessages(use_kpkg_github("pkgdown"))
-  expect_equal(list.files(workflows), "pkgdown.yaml")
+  expect_setequal(list.files(workflows), c("CI.yaml", "image-cleanup.yaml"))
 })
 
-test_that("use_kpkg_github() keeps a workflow edited by hand", {
+test_that("use_kpkg_github() replaces the workflows of an older kpkg.r", {
   path <- local_pkg()
   workflows <- file.path(path, ".github", "workflows")
   dir.create(workflows, recursive = TRUE)
+  # Written by kpkg.r before #90, for a package without Dockerfile
+  writeLines("# Template kpkg.r 0.10.4", file.path(workflows, "pkgdown.yaml"))
+  # Edited by hand: kept, with a message
   writeLines("# my own check", file.path(workflows, "R-CMD-check.yaml"))
   expect_message(
-    use_kpkg_github(image = TRUE),
+    use_kpkg_github(),
     "Kept .github/workflows/R-CMD-check.yaml"
   )
+  expect_false(file.exists(file.path(workflows, "pkgdown.yaml")))
   expect_true(file.exists(file.path(workflows, "R-CMD-check.yaml")))
 })
 
@@ -241,9 +240,10 @@ test_that("the Dockerfile of kpkg.r is the one of use_kpkg_docker()", {
 
 test_that("use_kpkg_github() writes lint alone, apart from CI (#72)", {
   path <- local_pkg()
-  writeLines("FROM rocker/r-ver:latest", file.path(path, "Dockerfile"))
   suppressMessages(files <- use_kpkg_github("lint"))
   expect_equal(basename(files), "lint.yaml")
+  # No CI, so no Dockerfile
+  expect_false(file.exists(file.path(path, "Dockerfile")))
   lint <- read_file(file.path(path, ".github", "workflows", "lint.yaml"))
   expect_true("      - uses: raven-actions/actionlint@v2" %in% lint)
   # It does not need the image

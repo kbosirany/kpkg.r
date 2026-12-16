@@ -30,6 +30,8 @@ holds R, pandoc, the dependencies of \code{DESCRIPTION} (with \code{Suggests} an
 \code{Config/Needs/website}) and the packages of the CI jobs (rcmdcheck, covr,
 xml2, pkgdown): the jobs that run in it do not install them again. Keep
 these lines when editing the file, e.g. to add system libraries.
+\code{\link[=use_kpkg_github]{use_kpkg_github()}} calls it when the package has no \code{Dockerfile}: the
+CI works from it (#90).
 }
 \details{
 Also writes \code{.devcontainer/devcontainer.json}, which builds the same

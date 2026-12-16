@@ -29,7 +29,7 @@ test_that("readme_badges() depends on the repositories", {
     github = list(owner = "o", repo = "x")
   )
   badges <- readme_badges(github)
-  expect_true(any(grepl("^\\[!\\[R-CMD-check\\]", badges)))
+  expect_true(any(grepl("^\\[!\\[CI\\]", badges)))
   expect_true(any(grepl("codecov.io/gh/o/x/graph/badge.svg", badges)))
   expect_true(any(grepl("License-MIT", badges)))
   expect_false(any(grepl("pipeline.svg", badges)))
@@ -51,15 +51,17 @@ test_that("readme_badges() depends on the repositories", {
 
 test_that("the check badge follows the CI workflow of the package", {
   path <- local_pkg(fields = list(URL = "https://github.com/owner/testpkg"))
-  info <- repo_info(path)
-  expect_equal(info$ci, "R-CMD-check")
-
-  dir.create(file.path(path, ".github", "workflows"), recursive = TRUE)
-  file.create(file.path(path, ".github", "workflows", "CI.yaml"))
+  # CI before use_kpkg_github() writes it: create_pkg() writes the README
+  # first (#90)
   badges <- readme_badges(repo_info(path))
   expect_true(any(grepl("^\\[!\\[CI\\]", badges)))
   expect_true(any(grepl("actions/workflows/CI.yaml/badge.svg", badges,
                         fixed = TRUE)))
+
+  # A package that still has the workflow of an older kpkg.r
+  dir.create(file.path(path, ".github", "workflows"), recursive = TRUE)
+  file.create(file.path(path, ".github", "workflows", "R-CMD-check.yaml"))
+  expect_equal(repo_info(path)$ci, "R-CMD-check")
 })
 
 test_that("has_coverage() reads the CI of the package (#81)", {

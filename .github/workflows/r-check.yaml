@@ -10,10 +10,11 @@
 # package on CRAN, which none is. Such a package writes its own job.
 #
 # With `image` (see r-image), Ubuntu with R release runs in the image of the
-# package, job `ubuntu-latest (image)`; the other systems stay on the
-# runners.
+# package, job `ubuntu-latest (image)`: the workflow CI of a package (#90).
 # The image holds the dependencies and rcmdcheck (Dockerfile of
 # kpkg.r::use_kpkg_docker()): this job does not install them (#20).
+# macOS and Windows stay on the runners, without image (workflow
+# R-CMD-check-os, #39): there, R and the dependencies are set up.
 #
 # Quarto: when the Dockerfile of the package (input `dockerfile`) declares
 # `ARG QUARTO_VERSION=<version>`, the jobs on the runners install this
@@ -104,8 +105,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       # From the archive, not the installer of quarto-actions/setup: about
-      # 60 s on macOS and 40 s on Windows for the installer (#22). Same
-      # step in r-check (jobs os and r) and r-coverage
+      # 60 s on macOS and 40 s on Windows for the installer (#22)
       - name: Install Quarto
         if: steps.quarto.outputs.version != ''
         shell: bash

@@ -39,7 +39,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
-</div>
+<ul><li>La CI part toujours du <code>Dockerfile</code> du package (<a href="https://github.com/kbosirany/kpkg.r/issues/90" class="external-link">#90</a>) : <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit celui de <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> quand il manque (sans jamais le remplacer), puis le seul workflow <code>CI</code>. Son argument <code>image</code> disparaît, avec les templates <code>R-CMD-check</code>, <code>pkgdown</code> et <code>test-coverage</code> ; un package qui les a encore les voit remplacés par <code>use_kpkg_github(overwrite = TRUE)</code>.</li>
+<li>Changement cassant pour qui appelle les workflows réutilisables : <code>r-coverage</code> et <code>r-pkgdown</code> exigent l’entrée <code>image</code> et n’ont plus de mode runner ; <code>r-coverage</code> perd son entrée <code>dockerfile</code>. <code>r-check</code> garde le sien pour macOS et Windows. <code>r-image</code> s’arrête avec un message clair sans <code>Dockerfile</code>.</li>
+<li>Le badge de check du README vise <code>CI</code>, même avant que <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> l’écrive ; <code>R-CMD-check</code> reste pour un package qui a encore ce workflow.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.4" id="kpkgr-0104">kpkg.r 0.10.4<a class="anchor" aria-label="anchor" href="#kpkgr-0104"></a></h2>
 <ul><li>L’image de <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> contient <code>git</code> : <code>codecov/codecov-action</code> s’arrêtait sans lui et le job <code>coverage</code> du workflow <code>CI</code> échouait. Réécrire le <code>Dockerfile</code> des packages existants avec <code>use_kpkg_docker(overwrite = TRUE)</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/86" class="external-link">#86</a>).</li>

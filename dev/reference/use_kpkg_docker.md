@@ -9,6 +9,9 @@ The image holds R, pandoc, the dependencies of `DESCRIPTION` (with
 (rcmdcheck, covr, xml2, pkgdown): the jobs that run in it do not install
 them again. Keep these lines when editing the file, e.g. to add system
 libraries.
+[`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
+calls it when the package has no `Dockerfile`: the CI works from it
+(#90).
 
 ## Utilisation
 

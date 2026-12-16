@@ -5,13 +5,17 @@ r-check, r-coverage and r-pkgdown (see vignette(&quot;ci&quot;)). The image
 holds R, pandoc, the dependencies of DESCRIPTION (with Suggests and
 Config/Needs/website) and the packages of the CI jobs (rcmdcheck, covr,
 xml2, pkgdown): the jobs that run in it do not install them again. Keep
-these lines when editing the file, e.g. to add system libraries."><meta property="og:description" content="Writes a Dockerfile and its .dockerignore: the image of the CI,
+these lines when editing the file, e.g. to add system libraries.
+use_kpkg_github() calls it when the package has no Dockerfile: the
+CI works from it (#90)."><meta property="og:description" content="Writes a Dockerfile and its .dockerignore: the image of the CI,
 built by the reusable workflow r-image of kpkg.r and given to
 r-check, r-coverage and r-pkgdown (see vignette(&quot;ci&quot;)). The image
 holds R, pandoc, the dependencies of DESCRIPTION (with Suggests and
 Config/Needs/website) and the packages of the CI jobs (rcmdcheck, covr,
 xml2, pkgdown): the jobs that run in it do not install them again. Keep
-these lines when editing the file, e.g. to add system libraries."><meta name="robots" content="noindex"></head><body>
+these lines when editing the file, e.g. to add system libraries.
+use_kpkg_github() calls it when the package has no Dockerfile: the
+CI works from it (#90)."><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Passer au contenu</a>
 
 
@@ -57,7 +61,9 @@ built by the reusable workflow <code>r-image</code> of kpkg.r and given to
 holds R, pandoc, the dependencies of <code>DESCRIPTION</code> (with <code>Suggests</code> and
 <code>Config/Needs/website</code>) and the packages of the CI jobs (rcmdcheck, covr,
 xml2, pkgdown): the jobs that run in it do not install them again. Keep
-these lines when editing the file, e.g. to add system libraries.</p>
+these lines when editing the file, e.g. to add system libraries.
+<code><a href="use_kpkg_github.html">use_kpkg_github()</a></code> calls it when the package has no <code>Dockerfile</code>: the
+CI works from it (#90).</p>
     </div>
 
     <div class="section level2">

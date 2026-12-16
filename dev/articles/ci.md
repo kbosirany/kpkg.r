@@ -9,6 +9,14 @@ de la version de kpkg.r installée : une nouvelle version de la CI arrive
 dans un package par `use_kpkg_github(overwrite = TRUE)` après la mise à
 jour de kpkg.r.
 
+La CI part du `Dockerfile` du package (#90) :
+[`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
+écrit celui de
+[`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
+quand le package n’en a pas, et le garde sinon. Check, couverture et
+site tournent dans son image ; seuls macOS, Windows et `lint` restent
+sur les runners.
+
 L’équivalent GitLab, ce sont les composants de
 [kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae),
 écrits par `kpkg.r.inrae::use_kpkg_gitlab()` (#24).
@@ -24,55 +32,44 @@ L’en-tête de chaque workflow décrit ses entrées : c’est la référence.
 
 ## Appeler un workflow
 
-Le fichier écrit par
 [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
-dans le package :
-
-``` yaml
-jobs:
-  check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4
-    with:
-      os: '["ubuntu-latest"]'
-```
-
-Ubuntu tourne à chaque push et pull request. macOS et Windows ont leur
-propre workflow, `R-CMD-check-os` (même appel, avec
-`os: '["macos-latest", "windows-latest"]'`), lancé seulement sur un push
-vers `main` ou `dev`, ou à la main (**Actions** \> **R-CMD-check-os** \>
-**Run workflow**) pour tester une branche (#39). Leurs minutes coûtent
-plus (macOS : dix fois Linux sur un dépôt privé) pour des échecs rares ;
-une pull request vers `main` porte le commit de `dev`, déjà testé. Le
-prix : une pull request vers `dev` n’y est pas testée avant sa fusion.
+écrit dans le package le workflow `CI` (voir ci-dessous) : Ubuntu y
+tourne dans l’image, à chaque push et pull request. macOS et Windows ont
+leur propre workflow, `R-CMD-check-os` (`r-check` avec
+`os: '["macos-latest", "windows-latest"]'`, sans image), lancé seulement
+sur un push vers `main` ou `dev`, ou à la main (**Actions** \>
+**R-CMD-check-os** \> **Run workflow**) pour tester une branche (#39).
+Leurs minutes coûtent plus (macOS : dix fois Linux sur un dépôt privé)
+pour des échecs rares ; une pull request vers `main` porte le commit de
+`dev`, déjà testé. Le prix : une pull request vers `dev` n’y est pas
+testée avant sa fusion.
 
 Le workflow `lint` lance actionlint sur les fichiers de
 `.github/workflows/` (syntaxe, expressions, entrées des actions), à
-chaque push vers `main` ou `dev` et à chaque pull request (#72). Il est
-écrit avec ou sans `Dockerfile` : il n’a pas besoin de l’image.
+chaque push vers `main` ou `dev` et à chaque pull request (#72). Il n’a
+pas besoin de l’image : `use_kpkg_github("lint")` seul n’écrit pas de
+`Dockerfile`.
 
 `r-check` ne teste que R release (#43). Son entrée `os` est la liste
 JSON des systèmes (par défaut macOS, Windows, Ubuntu) ; une liste vide
-saute le job. Par exemple Linux et Windows seulement :
-
-``` yaml
-jobs:
-  check:
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.10.4
-    with:
-      os: '["ubuntu-latest", "windows-latest"]'
-```
+saute le job. Sans entrée `image`, les systèmes tournent sur les
+runners, qui installent R et les dépendances : c’est le cas de
+`R-CMD-check-os`.
 
 Les autres versions de R (devel, oldrel-1) servent surtout à un package
 publié sur CRAN : il écrit son propre job.
 
-## Un package avec son image
+## L’image du package
 
 `r-image` construit l’image du `Dockerfile` du package et la pousse dans
 `ghcr.io/<owner>/<repo>:<branche>`, avec le cache de ses couches dans
 `ghcr.io/<owner>/<repo>/cache`. Sa sortie `image` va dans l’entrée
-`image` des autres workflows : le job tourne dans l’image. Pour
-`r-check`, seul Ubuntu avec R release y tourne ; les autres systèmes
+`image` des autres workflows : le job tourne dans l’image. Elle est
+obligatoire pour `r-coverage` et `r-pkgdown`, qui n’ont pas de mode
+runner (#90). Pour `r-check`, seul Ubuntu y tourne ; macOS et Windows
 restent sur les runners, pour vérifier que le package marche ailleurs.
+Sans `Dockerfile`, `r-image` s’arrête avec un message qui renvoie à
+[`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md).
 
 Comme un pipeline GitLab, un seul workflow, `CI`, appelle `r-image` puis
 les jobs qui l’attendent (`needs: image`) : l’image n’est construite
@@ -96,11 +93,13 @@ ou `use_kpkg_docker(quarto = TRUE)` pour un package qui rend des livres
 ou des présentations : la dernière version de Quarto, lue sur quarto.org
 à l’écriture du fichier, y reste fixée pour que l’image et les runners
 aient la même. `use_kpkg_docker(quarto = TRUE, overwrite = TRUE)` passe
-à la dernière version. Ensuite, `use_kpkg_github(overwrite = TRUE)`
-écrit le workflow `CI` (par défaut dès que le package a un
-`Dockerfile`), et retire les workflows `R-CMD-check`, `pkgdown` et
-`test-coverage` écrits avant par kpkg.r ; `R-CMD-check-os` et `lint`
-restent à part, ils n’utilisent pas l’image.
+à la dernière version.
+[`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
+l’appelle quand le package n’a pas de `Dockerfile`, et ne le remplace
+jamais, même avec `overwrite = TRUE`. Elle retire les workflows
+`R-CMD-check`, `pkgdown` et `test-coverage` écrits par les versions de
+kpkg.r d’avant \#90 pour un package sans `Dockerfile` ; `R-CMD-check-os`
+et `lint` restent à part, ils n’utilisent pas l’image.
 [`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_readme.md)
 met le badge du README sur `CI`.
 
@@ -141,22 +140,21 @@ jobs:
 
 ### Quarto sur les autres systèmes
 
-Les jobs sur les runners (macOS, Windows, autres versions de R,
-`r-coverage` sans image) n’ont pas Quarto. Quand le `Dockerfile` déclare
-sa version, ils installent la même :
+Les jobs sur les runners (macOS et Windows) n’ont pas Quarto. Quand le
+`Dockerfile` déclare sa version, ils installent la même :
 
 ``` dockerfile
 ARG QUARTO_VERSION=1.11.9
 ```
 
 La valeur doit être un numéro de version, sur une ligne. Un `Dockerfile`
-ailleurs qu’à la racine se donne par l’entrée `dockerfile` de `r-check`,
-`r-coverage` et `r-image`.
+ailleurs qu’à la racine se donne par l’entrée `dockerfile` de `r-check`
+et `r-image`.
 
 ### Nettoyer ghcr.io
 
 ghcr.io n’a pas de politique de nettoyage, à la différence du registre
-de GitLab : les images des branches supprimées restent. Avec l’image,
+de GitLab : les images des branches supprimées restent.
 [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
 écrit aussi le workflow `image-cleanup`, qui appelle `r-image-cleanup`
 chaque lundi (ou à la main) (#23). Pour l’image et son cache, il garde
@@ -224,9 +222,10 @@ jobs:
     # Un job par élément, qui dépose l'artefact render-<élément>
     ...
   pkgdown:
-    needs: render
+    needs: [image, render]
     uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.10.4
     with:
+      image: ${{ needs.image.outputs.image }}
       rendered: true
     permissions:
       contents: write
@@ -241,10 +240,10 @@ Le tag des workflows est celui de kpkg.r (`vX.Y.Z`) : une version de
 kpkg.r est aussi une version de sa CI. Changer le nom d’un job, d’un
 secret ou le contrat demande une version majeure. Les workflows de
 kpkg.r se testent sur kpkg.r lui-même : son workflow `CI`, écrit comme
-le modèle pour un package avec `Dockerfile`, les appelle au même commit
+le modèle d’un package, les appelle au même commit
 (`uses: ./.github/workflows/...`), et `lint`, écrit par
 [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
 comme dans un package, les vérifie avec actionlint. `CI` construit
-l’image du `Dockerfile` de kpkg.r et y lance le check Ubuntu et le site
-; `R-CMD-check-os` lance macOS et Windows sur les runners, ce qui teste
-le cas d’un package sans `Dockerfile`.
+l’image du `Dockerfile` de kpkg.r et y lance le check Ubuntu, la
+couverture et le site ; `R-CMD-check-os` lance macOS et Windows sur les
+runners, ce qui teste le chemin runner de `r-check`.

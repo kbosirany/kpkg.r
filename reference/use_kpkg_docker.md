@@ -13,7 +13,7 @@ libraries.
 calls it when the package has no `Dockerfile`: the CI works from it
 (#90).
 
-## Utilisation
+## Usage
 
 ``` r
 use_kpkg_docker(quarto = FALSE, quarto_version = NULL, overwrite = FALSE)
@@ -40,17 +40,17 @@ use_kpkg_docker(quarto = FALSE, quarto_version = NULL, overwrite = FALSE)
   Whether to replace existing files, e.g. to update them to the
   templates of the installed kpkg.r version.
 
-## Valeur de retour
+## Value
 
 The paths of the files written, invisibly.
 
-## Détails
+## Details
 
 Also writes `.devcontainer/devcontainer.json`, which builds the same
 image: VS Code, Positron or the `devcontainer` CLI open the package in
 it, to run the checks of the CI before a push (#9).
 
-## Exemples
+## Examples
 
 ``` r
 if (FALSE) { # \dontrun{

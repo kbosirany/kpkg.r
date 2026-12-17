@@ -1,6 +1,6 @@
-# Index du paquet
+# Package index
 
-## Toutes les fonctions
+## All functions
 
 - [`copy_template()`](https://kbosirany.github.io/kpkg.r/reference/copy_template.md)
   : Copy a template into the active project

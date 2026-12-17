@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 0.11.1
 
 * Le commentaire du `_pkgdown.yml` écrit par `use_kpkg_pkgdown()` nomme le

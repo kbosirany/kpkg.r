@@ -141,3 +141,30 @@ jobs:
           force: false
           branch: gh-pages
           folder: docs
+
+      # The deployment succeeds even when the site is never served: a
+      # package went live with GitHub Pages never enabled, and no main
+      # (#104). Annotations only, never a failure. has_pages is in the
+      # repository metadata: the Pages API would need `pages: read`, which
+      # the callers do not grant (a breaking change), so the source of the
+      # site (gh-pages, root) is not checked. main is missing before the
+      # first release: a notice, not a warning
+      - name: Check the GitHub settings of the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pages=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages || true)
+          if [ "$pages" = "false" ]; then
+            echo "::warning title=GitHub Pages disabled::The site is" \
+              "deployed on gh-pages but not served: Settings > Pages," \
+              "branch gh-pages, /(root) (vignette workflow of kpkg.r)."
+          fi
+          if ! git ls-remote --exit-code --heads origin dev > /dev/null; then
+            echo "::warning title=No dev branch::The site of dev (/dev)" \
+              "is never built: create the branch dev from main."
+          fi
+          if ! git ls-remote --exit-code --heads origin main > /dev/null
+          then
+            echo "::notice title=No main branch::The root of the site" \
+              "stays empty until the first release merges dev into main."
+          fi

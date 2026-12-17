@@ -124,7 +124,12 @@ usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 1. **Settings** > **Pages** > **Build and deployment** : *Source* =
    **Deploy from a branch**, *Branch* = **gh-pages** et **/(root)**, puis
    **Save**. La branche `gh-pages` est créée par le premier passage du
-   workflow pkgdown sur `main` ou `dev`.
+   workflow pkgdown sur `main` ou `dev`. Après chaque déploiement, le job
+   `pkgdown` de `CI` vérifie ce réglage et les branches, sans jamais
+   échouer : un avertissement si Pages est désactivé ou si `dev` manque,
+   une note si `main` manque (normal avant la première version). Il ne
+   voit pas la source choisie (`gh-pages`, `/(root)`) : la lire demande
+   la permission `pages: read`, que les packages n'accordent pas (#104).
 2. **Settings** > **General** > **Pull Requests** : garder **Allow merge
    commits** coché.
 3. Facultatif, **Settings** > **Rules** > **Rulesets** > **New ruleset** >

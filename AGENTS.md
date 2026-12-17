@@ -96,6 +96,13 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
   même temps sur `gh-pages` : `force: false` dans `r-pkgdown` pour que
   l'action rebase et réessaie ; par défaut elle pousse de force et le
   second déploiement effaçait le premier (#78).
+- 2026-12-17 (#104) : `r-pkgdown` vérifie, après le déploiement, que
+  GitHub Pages est activé (`has_pages` des métadonnées du dépôt) et que
+  `main` et `dev` existent : annotations seulement (note pour `main`,
+  absente avant la première version), jamais d'échec. Rejeté : l'API
+  Pages (`pages: read` à accorder par chaque package, cassant), une
+  fonction R (ne touche que qui pense à la lancer). Prix : la source du
+  site (`gh-pages`, racine) n'est pas vérifiée.
 - 2026-12-11 (#23) : `r-image-cleanup` est un script `gh api`, pas
   `snok/container-retention-policy` : avec le `GITHUB_TOKEN`, ses filtres
   de tags (`!main`) ne marchent pas, il faudrait un token personnel en

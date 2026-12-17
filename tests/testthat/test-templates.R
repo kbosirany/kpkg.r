@@ -375,3 +375,69 @@ test_that("r-image gives the image by its digest, not its tag (#91)", {
   )
 })
 
+
+# Lines of the `run` block of a step of a workflow, without their indent
+step_script <- function(workflow, step) {
+  lines <- read_file(workflow)
+  start <- grep(paste0("- name: ", step), lines, fixed = TRUE)
+  run <- start + grep("run: |", lines[-seq_len(start)], fixed = TRUE)[1]
+  indent <- nchar(sub("\\S.*", "", lines[run])) + 2
+  body <- lines[-seq_len(run)]
+  # The block ends at the first line less indented, or with the file
+  end <- which(nzchar(body) & !startsWith(body, strrep(" ", indent)))[1]
+  if (is.na(end)) {
+    end <- length(body) + 1
+  }
+  substring(body[seq_len(end - 1)], indent + 1)
+}
+
+test_that("r-pkgdown reports Pages disabled and missing branches (#104)", {
+  own <- normalizePath(
+    test_path("..", "..", ".github", "workflows", "r-pkgdown.yaml"),
+    mustWork = FALSE
+  )
+  skip_if_not(file.exists(own), "no r-pkgdown workflow of kpkg.r")
+  # The step runs in bash on the runner; on Windows, Sys.which() may find
+  # the bash of WSL, not the one of Git
+  skip_on_os("windows")
+  skip_if(Sys.which("bash") == "", "no bash")
+  script <- step_script(own, "Check the GitHub settings of the site")
+
+  # Fake gh and git: has_pages and the remote branches come from the
+  # environment, as the API and origin would give them
+  bin <- withr::local_tempdir()
+  writeLines(c("#!/bin/sh", "echo \"$FAKE_HAS_PAGES\""), file.path(bin, "gh"))
+  writeLines(
+    c("#!/bin/sh", "# last argument: the branch",
+      "for b in $FAKE_BRANCHES; do",
+      "  eval \"last=\\${$#}\"; [ \"$b\" = \"$last\" ] && exit 0",
+      "done", "exit 2"),
+    file.path(bin, "git")
+  )
+  Sys.chmod(file.path(bin, c("gh", "git")), "755")
+  file <- withr::local_tempfile()
+  writeLines(script, file)
+  run <- function(has_pages, branches) {
+    withr::local_envvar(
+      PATH = paste(bin, Sys.getenv("PATH"), sep = .Platform$path.sep),
+      FAKE_HAS_PAGES = has_pages, FAKE_BRANCHES = branches,
+      GITHUB_REPOSITORY = "owner/pkg"
+    )
+    system2("bash", c("-e", file), stdout = TRUE)
+  }
+
+  # All set: nothing to say
+  expect_length(run("true", "main dev"), 0)
+
+  # Pages disabled: a warning, the step does not fail
+  out <- run("false", "main dev")
+  expect_length(out, 1)
+  expect_match(out, "^::warning title=GitHub Pages disabled::")
+
+  # No dev: a warning; no main (before the first release): a notice
+  expect_match(run("true", "main"), "^::warning title=No dev branch::")
+  expect_match(run("true", "dev"), "^::notice title=No main branch::")
+
+  # API unreachable (empty answer): no false alarm
+  expect_length(run("", "main dev"), 0)
+})

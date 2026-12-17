@@ -10,6 +10,8 @@
 #' * a `README.Rmd` with the badges ([use_kpkg_readme()]);
 #' * a `.lintr` limiting lines to 80 characters ([use_kpkg_lintr()]);
 #' * a `_pkgdown.yml` ([use_kpkg_pkgdown()]);
+#' * the "Get started" vignette, under the name pkgdown expects
+#'   ([use_kpkg_vignette()]);
 #' * the continuous integration for GitHub ([use_kpkg_github()]). For
 #'   GitLab, call `kpkg.r.inrae::use_kpkg_gitlab()` after.
 #'
@@ -117,6 +119,7 @@ create_pkg <- function(path,
   use_kpkg_lintr()
   use_kpkg_pkgdown(lang = lang)
   use_kpkg_readme()
+  use_kpkg_vignette()
   if ("github" %in% ci) {
     use_kpkg_github()
   }

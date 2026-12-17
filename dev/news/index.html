@@ -39,7 +39,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
-</div>
+<ul><li>Le commentaire du <code>_pkgdown.yml</code> écrit par <code><a href="../reference/use_kpkg_pkgdown.html">use_kpkg_pkgdown()</a></code> nomme le job qui publie le site (<code>pkgdown</code> sur GitHub, <code>pages</code> sur GitLab) au lieu du workflow <code>pkgdown</code> et du <code>.gitlab-ci.yml</code>, que kpkg.r n’écrit plus (<a href="https://github.com/kbosirany/kpkg.r/issues/96" class="external-link">#96</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.11.0" id="kpkgr-0110">kpkg.r 0.11.0<a class="anchor" aria-label="anchor" href="#kpkgr-0110"></a></h2>
 <ul><li>La CI part toujours du <code>Dockerfile</code> du package (<a href="https://github.com/kbosirany/kpkg.r/issues/90" class="external-link">#90</a>) : <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit celui de <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> quand il manque (sans jamais le remplacer), puis le seul workflow <code>CI</code>. Son argument <code>image</code> disparaît, avec les templates <code>R-CMD-check</code>, <code>pkgdown</code> et <code>test-coverage</code> ; un package qui les a encore les voit remplacés par <code>use_kpkg_github(overwrite = TRUE)</code>.</li>

@@ -10,6 +10,15 @@
   anything ([\#104](https://github.com/kbosirany/kpkg.r/issues/104)).
 - README, NEWS, vignettes and `AGENTS.md` are in English
   ([\#107](https://github.com/kbosirany/kpkg.r/issues/107)).
+- [`create_pkg()`](https://kbosirany.github.io/kpkg.r/dev/reference/create_pkg.md)
+  and
+  [`use_kpkg_pkgdown()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_pkgdown.md)
+  write an English pkgdown site by default (`lang = "en"`, was `"fr"`):
+  pass `lang = "fr"` for a French audience. Existing packages keep their
+  `_pkgdown.yml`, unless it is rewritten with
+  `use_kpkg_pkgdown(overwrite = TRUE)`, which switches it to English
+  without `lang = "fr"`
+  ([\#110](https://github.com/kbosirany/kpkg.r/issues/110)).
 
 ## kpkg.r 1.0.0
 

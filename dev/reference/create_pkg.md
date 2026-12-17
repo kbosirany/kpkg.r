@@ -14,7 +14,7 @@ create_pkg(
   github_owner = getOption("kpkg.r.github_owner", "kbosirany"),
   git_url = NULL,
   ci = "github",
-  lang = "fr",
+  lang = "en",
   git = TRUE,
   rstudio = TRUE,
   open = interactive()
@@ -53,7 +53,7 @@ create_pkg(
 
 - lang:
 
-  Language of the pkgdown site.
+  Language of the pkgdown site: `"fr"` for a French audience.
 
 - git:
 

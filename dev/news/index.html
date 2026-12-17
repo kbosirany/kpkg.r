@@ -41,6 +41,8 @@
 <h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
 <ul><li>The reusable workflow <code>r-pkgdown</code> reports, after the deployment, a site that nobody serves: a warning if GitHub Pages is disabled on the repository or if the <code>dev</code> branch is missing, a notice if <code>main</code> is missing (before the first version). It never fails and asks for no extra permission: packages at the <code>@v1</code> tag get it without changing anything (<a href="https://github.com/kbosirany/kpkg.r/issues/104" class="external-link">#104</a>).</li>
 <li>README, NEWS, vignettes and <code>AGENTS.md</code> are in English (<a href="https://github.com/kbosirany/kpkg.r/issues/107" class="external-link">#107</a>).</li>
+<li>
+<code><a href="../reference/create_pkg.html">create_pkg()</a></code> and <code><a href="../reference/use_kpkg_pkgdown.html">use_kpkg_pkgdown()</a></code> write an English pkgdown site by default (<code>lang = "en"</code>, was <code>"fr"</code>): pass <code>lang = "fr"</code> for a French audience. Existing packages keep their <code>_pkgdown.yml</code>, unless it is rewritten with <code>use_kpkg_pkgdown(overwrite = TRUE)</code>, which switches it to English without <code>lang = "fr"</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/110" class="external-link">#110</a>).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="kpkgr-100">kpkg.r 1.0.0<a class="anchor" aria-label="anchor" href="#kpkgr-100"></a></h2>

@@ -70,10 +70,11 @@
 packages, dans son dossier <code>.github/workflows/</code> (#17,
 autrefois dans le dépôt <code>kbosirany/kworkflows</code>).
 <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit dans un package des workflows qui
-ne font que les appeler, au tag de la version de kpkg.r installée : une
-nouvelle version de la CI arrive dans un package par
-<code>use_kpkg_github(overwrite = TRUE)</code> après la mise à jour de
-kpkg.r.</p>
+ne font que les appeler, au tag majeur de kpkg.r (<code>@v1</code>), qui
+suit sa dernière release : une version mineure ou corrective de la CI
+arrive dans un package à son run suivant, sans rien changer. Une version
+majeure demande <code>use_kpkg_github(overwrite = TRUE)</code> après la
+mise à jour de kpkg.r (#99).</p>
 <p>La CI part du <code>Dockerfile</code> du package (#90) :
 <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> écrit celui de
 <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> quand le package n’en a pas, et le garde
@@ -241,18 +242,18 @@ Un changement de la seule ligne <code>Version</code> de
 s’installent depuis une copie où cette ligne est figée (#50).</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.11.1</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-image.yaml@v1</span></span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> read</span></span>
 <span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="at">      </span><span class="fu">packages</span><span class="kw">:</span><span class="at"> write</span></span>
 <span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="at">  </span><span class="fu">check</span><span class="kw">:</span></span>
 <span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.11.1</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-check.yaml@v1</span></span>
 <span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
 <span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
 <span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
 <span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> image</span></span>
-<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.11.1</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v1</span></span>
 <span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
 <span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
 <span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
@@ -354,7 +355,7 @@ la barre de navigation.</li>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="at">    ...</span></span>
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="at">  </span><span class="fu">pkgdown</span><span class="kw">:</span></span>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="at">    </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">image</span><span class="kw">,</span><span class="at"> render</span><span class="kw">]</span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.11.1</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v1</span></span>
 <span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="at">      </span><span class="fu">image</span><span class="kw">:</span><span class="at"> ${{ needs.image.outputs.image }}</span></span>
 <span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="at">      </span><span class="fu">rendered</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
@@ -367,10 +368,22 @@ script rend tout.</p>
 <div class="section level2">
 <h2 id="versions">Versions<a class="anchor" aria-label="anchor" href="#versions"></a>
 </h2>
-<p>Le tag des workflows est celui de kpkg.r (<code>vX.Y.Z</code>) : une
-version de kpkg.r est aussi une version de sa CI. Changer le nom d’un
-job, d’un secret ou le contrat demande une version majeure. Les
-workflows de kpkg.r se testent sur kpkg.r lui-même : son workflow
+<p>Une version de kpkg.r est aussi une version de sa CI. Les packages
+l’appellent au tag majeur <code>vX</code>, comme
+<code>actions/checkout@v5</code> : à la publication d’une release
+<code>vX.Y.Z</code>, le workflow <code>release-tag</code> déplace
+<code>vX</code> sur son commit (une pré-release ne le déplace pas). Une
+version mineure ou corrective atteint donc tous les packages à leur run
+suivant ; elle ne doit rien casser. Changer le nom d’un job, d’un
+secret, d’une entrée ou le contrat demande une version majeure : un
+nouveau tag <code>vX</code>, que <code>ci_versions</code> de
+<code>R/templates.R</code> donne aux workflows écrits par
+<code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code>. Prix : un run ne dit plus à quelle
+version exacte de la CI il a tourné, et un bug publié atteint tous les
+packages (#99). Si <code>release-tag</code> échoue, déplacer le tag à la
+main : <code>git tag -f v1 v1.2.3</code> puis
+<code>git push -f origin refs/tags/v1</code>.</p>
+<p>Les workflows de kpkg.r se testent sur kpkg.r lui-même : son workflow
 <code>CI</code>, écrit comme le modèle d’un package, les appelle au même
 commit (<code>uses: ./.github/workflows/...</code>), et
 <code>lint</code>, écrit par <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> comme dans

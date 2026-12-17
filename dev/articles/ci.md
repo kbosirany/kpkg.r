@@ -5,9 +5,11 @@ dans son dossier `.github/workflows/` (#17, autrefois dans le dépôt
 `kbosirany/kworkflows`).
 [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
 écrit dans un package des workflows qui ne font que les appeler, au tag
-de la version de kpkg.r installée : une nouvelle version de la CI arrive
-dans un package par `use_kpkg_github(overwrite = TRUE)` après la mise à
-jour de kpkg.r.
+majeur de kpkg.r (`@v1`), qui suit sa dernière release : une version
+mineure ou corrective de la CI arrive dans un package à son run suivant,
+sans rien changer. Une version majeure demande
+`use_kpkg_github(overwrite = TRUE)` après la mise à jour de kpkg.r
+(#99).
 
 La CI part du `Dockerfile` du package (#90) :
 [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
@@ -123,18 +125,18 @@ elles s’installent depuis une copie où cette ligne est figée (#50).
 ``` yaml
 jobs:
   image:
-    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v0.11.1
+    uses: kbosirany/kpkg.r/.github/workflows/r-image.yaml@v1
     permissions:
       contents: read
       packages: write
   check:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v0.11.1
+    uses: kbosirany/kpkg.r/.github/workflows/r-check.yaml@v1
     with:
       image: ${{ needs.image.outputs.image }}
   pkgdown:
     needs: image
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.11.1
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v1
     with:
       image: ${{ needs.image.outputs.image }}
     permissions:
@@ -226,7 +228,7 @@ jobs:
     ...
   pkgdown:
     needs: [image, render]
-    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v0.11.1
+    uses: kbosirany/kpkg.r/.github/workflows/r-pkgdown.yaml@v1
     with:
       image: ${{ needs.image.outputs.image }}
       rendered: true
@@ -239,11 +241,22 @@ tout.
 
 ## Versions
 
-Le tag des workflows est celui de kpkg.r (`vX.Y.Z`) : une version de
-kpkg.r est aussi une version de sa CI. Changer le nom d’un job, d’un
-secret ou le contrat demande une version majeure. Les workflows de
-kpkg.r se testent sur kpkg.r lui-même : son workflow `CI`, écrit comme
-le modèle d’un package, les appelle au même commit
+Une version de kpkg.r est aussi une version de sa CI. Les packages
+l’appellent au tag majeur `vX`, comme `actions/checkout@v5` : à la
+publication d’une release `vX.Y.Z`, le workflow `release-tag` déplace
+`vX` sur son commit (une pré-release ne le déplace pas). Une version
+mineure ou corrective atteint donc tous les packages à leur run suivant
+; elle ne doit rien casser. Changer le nom d’un job, d’un secret, d’une
+entrée ou le contrat demande une version majeure : un nouveau tag `vX`,
+que `ci_versions` de `R/templates.R` donne aux workflows écrits par
+[`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md).
+Prix : un run ne dit plus à quelle version exacte de la CI il a tourné,
+et un bug publié atteint tous les packages (#99). Si `release-tag`
+échoue, déplacer le tag à la main : `git tag -f v1 v1.2.3` puis
+`git push -f origin refs/tags/v1`.
+
+Les workflows de kpkg.r se testent sur kpkg.r lui-même : son workflow
+`CI`, écrit comme le modèle d’un package, les appelle au même commit
 (`uses: ./.github/workflows/...`), et `lint`, écrit par
 [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
 comme dans un package, les vérifie avec actionlint. `CI` construit

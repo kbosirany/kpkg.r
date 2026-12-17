@@ -39,7 +39,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
-</div>
+<ul><li>Les workflows écrits par <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> appellent la CI partagée au tag majeur <code>@v1</code>, plus à la version exacte (<code>@v0.11.1</code>) : une version mineure ou corrective de kpkg.r atteint les packages sans les modifier. Le workflow <code>release-tag</code> déplace <code>vX</code> à chaque release <code>vX.Y.Z</code>. La prochaine version sera la 1.0.0 : le tag <code>v1</code> n’existe qu’à partir d’elle. Un package passe à <code>@v1</code> une fois, par <code>use_kpkg_github(overwrite = TRUE)</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/99" class="external-link">#99</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.11.1" id="kpkgr-0111">kpkg.r 0.11.1<a class="anchor" aria-label="anchor" href="#kpkgr-0111"></a></h2>
 <ul><li>Le commentaire du <code>_pkgdown.yml</code> écrit par <code><a href="../reference/use_kpkg_pkgdown.html">use_kpkg_pkgdown()</a></code> nomme le job qui publie le site (<code>pkgdown</code> sur GitHub, <code>pages</code> sur GitLab) au lieu du workflow <code>pkgdown</code> et du <code>.gitlab-ci.yml</code>, que kpkg.r n’écrit plus (<a href="https://github.com/kbosirany/kpkg.r/issues/96" class="external-link">#96</a>).</li>

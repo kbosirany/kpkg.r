@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 1.3.0
 
 * New `use_kpkg_vignette()`, called by `create_pkg()`: writes the

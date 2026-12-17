@@ -1,8 +1,8 @@
 ---
-title: "Development conventions"
+title: "Get started with kpkg.r"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Development conventions}
+  %\VignetteIndexEntry{Get started with kpkg.r}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

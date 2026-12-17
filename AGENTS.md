@@ -127,6 +127,14 @@ created packages.
   per package) or working around its detection (fragile). Price: the
   root site has no badge.
 
+- 2026-12-18 (#120): `create_pkg()` writes the "Get started" vignette
+  with `use_kpkg_vignette()`, named after the package with `.` replaced
+  by `-` (`kplotly-r.Rmd`), the rule of `pkgdown:::article_is_intro()`; a
+  test checks it against pkgdown. Rejected: `kplotly.r.Rmd` (pkgdown
+  does not see it, usethis refuses it). kpkg.r follows it: its `workflow`
+  vignette became `kpkg-r.Rmd`, rather than a new one repeating the
+  README.
+
 ## Contract with the shared CI
 
 The `KPKG_*` variables link the workflows of kpkg.r, kpkg.r.inrae (and

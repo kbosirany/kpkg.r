@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 1.0.0
 
 * Première version stable. Les workflows écrits par `use_kpkg_github()`

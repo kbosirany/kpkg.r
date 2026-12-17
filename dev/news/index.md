@@ -1,6 +1,6 @@
 # Changelog
 
-## kpkg.r (development version)
+## kpkg.r 1.2.0
 
 - The reusable workflow `r-image` builds the image only when what
   decides its content changes: the dependency fields of `DESCRIPTION`

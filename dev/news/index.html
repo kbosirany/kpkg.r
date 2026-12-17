@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Version en développement">1.0.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Version en développement">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -37,6 +37,9 @@
       <small>Source : <a href="https://github.com/kbosirany/kpkg.r/blob/dev/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="kpkgr-100">kpkg.r 1.0.0<a class="anchor" aria-label="anchor" href="#kpkgr-100"></a></h2>
 <ul><li>Première version stable. Les workflows écrits par <code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> appellent la CI partagée au tag majeur <code>@v1</code>, plus à la version exacte (<code>@v0.11.1</code>) : une version mineure ou corrective de kpkg.r atteint les packages sans les modifier ; seule une version majeure demande de réécrire leurs workflows. Le workflow <code>release-tag</code> déplace <code>vX</code> à chaque release <code>vX.Y.Z</code>. Un package passe à <code>@v1</code> une fois, par <code>use_kpkg_github(overwrite = TRUE)</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/99" class="external-link">#99</a>, <a href="https://github.com/kbosirany/kpkg.r/issues/101" class="external-link">#101</a>).</li>

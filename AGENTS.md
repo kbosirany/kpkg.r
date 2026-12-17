@@ -1,9 +1,5 @@
 # kpkg.r : contexte du projet
 
-Ce que le code et git ne disent pas : le but, les décisions en vigueur. Mettre
-ce fichier à jour dans la même PR que le changement : remplacer la ligne
-périmée, dater, citer l'issue. L'historique va dans `NEWS.md` et les issues.
-
 ## But
 
 Un compagnon personnel de usethis : créer un package R avec mes conventions
@@ -20,10 +16,10 @@ Attributs de qualité, par ordre (proposés le 2026-12-05, **à valider**) :
 simplicité de maintenance, une seule source par fonction, stabilité pour
 les packages créés.
 
-## Workflow
+## Langue
 
-Issue, branche depuis `dev`, PR vers `dev` ; `dev` va vers `main` pour une
-release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
+Exception à l'anglais par défaut : README, NEWS, vignettes et ce fichier
+sont en français (migration : #107). Code, aide et commits en anglais.
 
 ## Décisions en vigueur
 

@@ -51,20 +51,22 @@ kpkg_templates <- function() {
   )
 }
 
-# Version of the shared CI that the templates call: the tag of kpkg.r
-# itself, whose `.github/workflows/` holds the reusable workflows (#17).
-# A new version reaches a package through a new version of kpkg.r, then
-# `use_kpkg_github(overwrite = TRUE)`. The GitLab CI is in kpkg.r.inrae
-# (#24).
-# `kpkg` is the tag of the next release: set it before tagging (a test
-# checks it on a released version).
-ci_versions <- c(kpkg = "v0.11.1")
+# Version of the shared CI that the templates call: the major tag of
+# kpkg.r itself (`vX`), whose `.github/workflows/` holds the reusable
+# workflows (#17). The workflow `release-tag` moves `vX` to each release
+# `vX.Y.Z` (#99): a minor or patch release reaches the packages at their
+# next run, a major one through `use_kpkg_github(overwrite = TRUE)`. The
+# GitLab CI is in kpkg.r.inrae (#24).
+# `kpkg` is the major tag of the next release: change it with the major
+# version (a test checks it on a released version).
+ci_versions <- c(kpkg = "v1")
 
 #' Add the GitHub Actions workflows
 #'
 #' Writes into `.github/workflows/` the workflows that call the reusable
-#' workflows of kpkg.r, in its own folder `.github/workflows/`, at the tag
-#' of this version of kpkg.r (see `vignette("ci")`).
+#' workflows of kpkg.r, in its own folder `.github/workflows/`, at the
+#' major tag of this version of kpkg.r, such as `v1`, which follows its
+#' latest release (see `vignette("ci")`).
 #'
 #' The CI works from the `Dockerfile` of the package (#90): written by
 #' [use_kpkg_docker()] when the package has none, kept otherwise, even with

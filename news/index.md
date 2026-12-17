@@ -1,5 +1,14 @@
 # Changements
 
+## kpkg.r 0.11.1
+
+- Le commentaire du `_pkgdown.yml` écrit par
+  [`use_kpkg_pkgdown()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_pkgdown.md)
+  nomme le job qui publie le site (`pkgdown` sur GitHub, `pages` sur
+  GitLab) au lieu du workflow `pkgdown` et du `.gitlab-ci.yml`, que
+  kpkg.r n’écrit plus
+  ([\#96](https://github.com/kbosirany/kpkg.r/issues/96)).
+
 ## kpkg.r 0.11.0
 
 - La CI part toujours du `Dockerfile` du package

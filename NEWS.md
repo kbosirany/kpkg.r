@@ -1,5 +1,12 @@
 # kpkg.r (development version)
 
+* Le workflow réutilisable `r-pkgdown` signale, après le déploiement, un
+  site que personne ne sert : un avertissement si GitHub Pages est
+  désactivé sur le dépôt ou si la branche `dev` manque, une note si `main`
+  manque (avant la première version). Il n'échoue jamais et ne demande
+  aucune permission de plus : les packages au tag `@v1` l'ont sans rien
+  changer (#104).
+
 # kpkg.r 1.0.0
 
 * Première version stable. Les workflows écrits par `use_kpkg_github()`

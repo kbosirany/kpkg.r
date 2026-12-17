@@ -40,7 +40,7 @@ pak::pak("kbosirany/kpkg.r")
 library(kpkg.r)
 
 # New package: DESCRIPTION, AGPL license, tests, README, NEWS,
-# .lintr, _pkgdown.yml, GitHub workflows
+# .lintr, _pkgdown.yml, Get started vignette, GitHub workflows
 create_pkg("~/projects/mypkg", title = "Do Something Useful")
 
 # Package hosted only on a GitLab forge
@@ -53,6 +53,7 @@ create_pkg(
 use_kpkg_github()   # .github/workflows/: CI in the Dockerfile's image
 use_kpkg_pkgdown()  # _pkgdown.yml (main site at the root, dev in /dev)
 use_kpkg_lintr()    # .lintr, lines of 80 characters at most
+use_kpkg_vignette() # Get started vignette, named for pkgdown (mypkg.Rmd)
 use_kpkg_docker()   # Dockerfile alone (use_kpkg_github() writes it if missing)
 use_kpkg_license()  # AGPL (>= 3) license: DESCRIPTION and LICENSE.md
 use_kpkg_readme()   # README.Rmd with badges (pipeline, coverage, ...)
@@ -86,4 +87,4 @@ options(
 ```
 
 The conventions for branches, versions and releases are described in
-`vignette("workflow", package = "kpkg.r")`.
+`vignette("kpkg-r", package = "kpkg.r")`.

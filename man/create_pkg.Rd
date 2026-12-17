@@ -62,12 +62,14 @@ A wrapper around \code{\link[usethis:create_package]{usethis::create_package()}}
 \item a \code{README.Rmd} with the badges (\code{\link[=use_kpkg_readme]{use_kpkg_readme()}});
 \item a \code{.lintr} limiting lines to 80 characters (\code{\link[=use_kpkg_lintr]{use_kpkg_lintr()}});
 \item a \verb{_pkgdown.yml} (\code{\link[=use_kpkg_pkgdown]{use_kpkg_pkgdown()}});
+\item the "Get started" vignette, under the name pkgdown expects
+(\code{\link[=use_kpkg_vignette]{use_kpkg_vignette()}});
 \item the continuous integration for GitHub (\code{\link[=use_kpkg_github]{use_kpkg_github()}}). For
 GitLab, call \code{kpkg.r.inrae::use_kpkg_gitlab()} after.
 }
 
 The version of a new package is \verb{0.0.0.9000}. See
-\code{vignette("workflow", package = "kpkg.r")} for the branch and version
+\code{vignette("kpkg-r", package = "kpkg.r")} for the branch and version
 conventions.
 }
 \examples{

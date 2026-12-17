@@ -16,7 +16,7 @@
 #'   GitLab, call `kpkg.r.inrae::use_kpkg_gitlab()` after.
 #'
 #' The version of a new package is `0.0.0.9000`. See
-#' `vignette("workflow", package = "kpkg.r")` for the branch and version
+#' `vignette("kpkg-r", package = "kpkg.r")` for the branch and version
 #' conventions.
 #'
 #' @param path Path of the new package. Its last component is the package

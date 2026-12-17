@@ -87,4 +87,4 @@ options(
 ```
 
 The conventions for branches, versions and releases are described in
-`vignette("workflow", package = "kpkg.r")`.
+`vignette("kpkg-r", package = "kpkg.r")`.

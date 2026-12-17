@@ -5,6 +5,9 @@
   package name with its dots replaced by dashes (`vignettes/kplotly-r.Rmd`
   for kplotly.r). An existing package renames its vignette by hand
   (#120).
+* The `workflow` vignette becomes the "Get started" of the site:
+  `vignette("kpkg-r", package = "kpkg.r")`, title "Get started with
+  kpkg.r" (#120).
 
 # kpkg.r 1.2.0
 

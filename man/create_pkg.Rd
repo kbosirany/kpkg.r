@@ -69,7 +69,7 @@ GitLab, call \code{kpkg.r.inrae::use_kpkg_gitlab()} after.
 }
 
 The version of a new package is \verb{0.0.0.9000}. See
-\code{vignette("workflow", package = "kpkg.r")} for the branch and version
+\code{vignette("kpkg-r", package = "kpkg.r")} for the branch and version
 conventions.
 }
 \examples{

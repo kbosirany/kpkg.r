@@ -15,11 +15,11 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/kpkg-r.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ci.html">GitHub continuous integration</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow.html">Development conventions</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -39,7 +39,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
-</div>
+<ul><li>New <code><a href="../reference/use_kpkg_vignette.html">use_kpkg_vignette()</a></code>, called by <code><a href="../reference/create_pkg.html">create_pkg()</a></code>: writes the “Get started” vignette under the name pkgdown links in the navbar, the package name with its dots replaced by dashes (<code>vignettes/kplotly-r.Rmd</code> for kplotly.r). An existing package renames its vignette by hand (<a href="https://github.com/kbosirany/kpkg.r/issues/120" class="external-link">#120</a>).</li>
+<li>The <code>workflow</code> vignette becomes the “Get started” of the site: <code><a href="../articles/kpkg-r.html">vignette("kpkg-r", package = "kpkg.r")</a></code>, title “Get started with kpkg.r” (<a href="https://github.com/kbosirany/kpkg.r/issues/120" class="external-link">#120</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.0" id="kpkgr-120">kpkg.r 1.2.0<a class="anchor" aria-label="anchor" href="#kpkgr-120"></a></h2>
 <ul><li>The reusable workflow <code>r-image</code> builds the image only when what decides its content changes: the dependency fields of <code>DESCRIPTION</code> (<code>Depends</code>, <code>Imports</code>, <code>LinkingTo</code>, <code>Suggests</code>, <code>Enhances</code>, <code>Remotes</code>, <code>Additional_repositories</code>, <code>Config/Needs/*</code>) or the <code>Dockerfile</code> without its comments and blank lines. A new version or a comment no longer runs the build: the run reuses the image of the branch or of its target. Packages at the <code>@v1</code> tag get it without changing anything (<a href="https://github.com/kbosirany/kpkg.r/issues/115" class="external-link">#115</a>).</li>
@@ -98,7 +100,7 @@
 <code>r-pkgdown</code> no longer publishes <code>AGENTS.md</code> or <code>CLAUDE.md</code>, the instructions for coding agents: neither page nor entry in the site search. Pages already online must be deleted once by hand in <code>gh-pages</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/61" class="external-link">#61</a>).</li>
 <li>The image of <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code> contains <code>curl</code> and <code>gpg</code>: <code>codecov/codecov-action</code> stopped without them and the <code>coverage</code> job of the <code>CI</code> workflow failed. Rewrite the <code>Dockerfile</code> of existing packages with <code>use_kpkg_docker(overwrite = TRUE)</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/66" class="external-link">#66</a>).</li>
 <li>
-<code><a href="../articles/workflow.html">vignette("workflow")</a></code> says where to see the badges: README and <code>/dev</code> site. pkgdown does not show them on the site of <code>main</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/63" class="external-link">#63</a>).</li>
+<code>vignette("workflow")</code> says where to see the badges: README and <code>/dev</code> site. pkgdown does not show them on the site of <code>main</code> (<a href="https://github.com/kbosirany/kpkg.r/issues/63" class="external-link">#63</a>).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="kpkgr-090">kpkg.r 0.9.0<a class="anchor" aria-label="anchor" href="#kpkgr-090"></a></h2>

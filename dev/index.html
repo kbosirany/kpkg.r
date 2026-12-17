@@ -31,12 +31,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="articles/kpkg-r.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/ci.html">GitHub continuous integration</a></li>
-    <li><a class="dropdown-item" href="articles/workflow.html">Development conventions</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -75,7 +75,7 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/kbosirany/kpkg.r" class="external-link">kpkg.r</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># New package: DESCRIPTION, AGPL license, tests, README, NEWS,</span></span>
-<span><span class="co"># .lintr, _pkgdown.yml, GitHub workflows</span></span>
+<span><span class="co"># .lintr, _pkgdown.yml, Get started vignette, GitHub workflows</span></span>
 <span><span class="fu"><a href="reference/create_pkg.html">create_pkg</a></span><span class="op">(</span><span class="st">"~/projects/mypkg"</span>, title <span class="op">=</span> <span class="st">"Do Something Useful"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Package hosted only on a GitLab forge</span></span>
@@ -88,6 +88,7 @@
 <span><span class="fu"><a href="reference/use_kpkg_github.html">use_kpkg_github</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># .github/workflows/: CI in the Dockerfile's image</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_pkgdown.html">use_kpkg_pkgdown</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># _pkgdown.yml (main site at the root, dev in /dev)</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_lintr.html">use_kpkg_lintr</a></span><span class="op">(</span><span class="op">)</span>    <span class="co"># .lintr, lines of 80 characters at most</span></span>
+<span><span class="fu"><a href="reference/use_kpkg_vignette.html">use_kpkg_vignette</a></span><span class="op">(</span><span class="op">)</span> <span class="co"># Get started vignette, named for pkgdown (mypkg.Rmd)</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_docker.html">use_kpkg_docker</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># Dockerfile alone (use_kpkg_github() writes it if missing)</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_license.html">use_kpkg_license</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># AGPL (&gt;= 3) license: DESCRIPTION and LICENSE.md</span></span>
 <span><span class="fu"><a href="reference/use_kpkg_readme.html">use_kpkg_readme</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># README.Rmd with badges (pipeline, coverage, ...)</span></span>
@@ -105,7 +106,7 @@
 <span>  kpkg.r.author <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/person.html" class="external-link">person</a></span><span class="op">(</span><span class="st">"Jane"</span>, <span class="st">"Doe"</span>, role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"aut"</span>, <span class="st">"cre"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  kpkg.r.github_owner <span class="op">=</span> <span class="st">"janedoe"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The conventions for branches, versions and releases are described in <code><a href="articles/workflow.html">vignette("workflow", package = "kpkg.r")</a></code>.</p>
+<p>The conventions for branches, versions and releases are described in <code><a href="articles/kpkg-r.html">vignette("kpkg-r", package = "kpkg.r")</a></code>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

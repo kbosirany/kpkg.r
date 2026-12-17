@@ -49,12 +49,13 @@ test_that("the CI templates call kpkg.r, pinned", {
   expect_false(dir.exists(file.path(path, "dev")))
 })
 
-test_that("a released kpkg.r calls the workflows at its own tag", {
-  # In development (x.y.z.9000), ci_versions holds the tag of the next
-  # release: it can only be checked once the version is set for it.
-  version <- packageVersion("kpkg.r")
-  skip_if(length(unlist(version)) > 3, "development version")
-  expect_equal(ci_versions[["kpkg"]], paste0("v", version))
+test_that("a released kpkg.r calls the workflows at its major tag", {
+  # In development (x.y.z.9000), ci_versions holds the major tag of the
+  # next release: it can only be checked once the version is set for it.
+  # The workflow release-tag moves this tag to the release (#99).
+  version <- unlist(packageVersion("kpkg.r"))
+  skip_if(length(version) > 3, "development version")
+  expect_equal(ci_versions[["kpkg"]], paste0("v", version[[1]]))
 })
 
 test_that("existing files are kept unless overwrite = TRUE", {

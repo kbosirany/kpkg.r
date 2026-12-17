@@ -20,8 +20,9 @@ The paths of the files written, invisibly.
 }
 \description{
 Writes into \verb{.github/workflows/} the workflows that call the reusable
-workflows of kpkg.r, in its own folder \verb{.github/workflows/}, at the tag
-of this version of kpkg.r (see \code{vignette("ci")}).
+workflows of kpkg.r, in its own folder \verb{.github/workflows/}, at the
+major tag of this version of kpkg.r, such as \code{v1}, which follows its
+latest release (see \code{vignette("ci")}).
 }
 \details{
 The CI works from the \code{Dockerfile} of the package (#90): written by

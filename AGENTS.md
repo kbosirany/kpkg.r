@@ -27,15 +27,21 @@ release (voir `vignette("workflow")`). Labels : ceux de GitHub par défaut.
 
 ## Décisions en vigueur
 
-- 2026-12-05 (#10) : la CI n'est plus copiée, elle est appelée à une version
-  fixée dans `ci_versions` (`R/templates.R`).
+- 2026-12-05 (#10) : la CI n'est plus copiée, elle est appelée au tag
+  donné par `ci_versions` (`R/templates.R`), majeur depuis #99.
 - 2026-12-11 (#17, remplace le dépôt dédié `kbosirany/kworkflows` du
   2026-12-05) : trop de dépôts. Les workflows réutilisables GitHub sont
-  dans `.github/workflows/` de kpkg.r, appelés au tag de kpkg.r ;
-  `ci_versions[["kpkg"]]` donne le tag de la prochaine version (un test le
-  vérifie sur une version publiée). kpkg.r les teste sur lui-même au même
-  commit (`uses: ./...`). Compromis accepté : un seul numéro de version
-  pour les fonctions R et la CI.
+  dans `.github/workflows/` de kpkg.r, appelés au tag de kpkg.r. kpkg.r
+  les teste sur lui-même au même commit (`uses: ./...`). Compromis
+  accepté : un seul numéro de version pour les fonctions R et la CI.
+- 2026-12-17 (#99, remplace le tag exact de #10 et #17) : les packages
+  appellent la CI au tag majeur mobile `vX` (`ci_versions[["kpkg"]]`, un
+  test le vérifie sur une version publiée), que `release-tag` déplace à
+  chaque release `vX.Y.Z` ; kpkg.r passe en 1.0.0. Rejeté : `@main` (un
+  changement cassant atteint tout le monde), Dependabot (une PR par
+  package et par release), une version propre à la CI (contre #17). Prix :
+  une mineure ou corrective ne doit rien casser ; un run ne dit plus la
+  version exacte de la CI.
 - 2026-12-11 (#24, suite de #17) : kpkg.r ne garde que GitHub. La CI
   GitLab (composants de kci.inrae, `use_kpkg_gitlab()`) est dans
   `kpkg.r.inrae` ; `create_pkg(ci = "gitlab")` y renvoie. Les badges

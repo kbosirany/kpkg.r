@@ -5,7 +5,7 @@ from it) with the title, the description of the package, the
 installation and a usage section, then adds the badges with
 `use_kpkg_badges()`.
 
-## Utilisation
+## Usage
 
 ``` r
 use_kpkg_readme(lifecycle = "experimental", overwrite = FALSE)
@@ -26,11 +26,11 @@ use_kpkg_badges(lifecycle = "experimental")
   Whether to replace existing files, e.g. to update them to the
   templates of the installed kpkg.r version.
 
-## Valeur de retour
+## Value
 
 The path of `README.Rmd`, invisibly.
 
-## Détails
+## Details
 
 `use_kpkg_badges()` writes the badges between the lines
 `<!-- badges: start -->` and `<!-- badges: end -->` of `README.Rmd`, so
@@ -61,7 +61,7 @@ when Pandoc is available. Otherwise, it is the text of `README.Rmd` and
 is rebuilt by
 [`devtools::build_readme()`](https://devtools.r-lib.org/reference/build_readme.html).
 
-## Exemples
+## Examples
 
 ``` r
 if (FALSE) { # \dontrun{

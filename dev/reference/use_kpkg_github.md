@@ -6,7 +6,7 @@ major tag of this version of kpkg.r, such as `v1`, which follows its
 latest release (see
 [`vignette("ci")`](https://kbosirany.github.io/kpkg.r/dev/articles/ci.md)).
 
-## Utilisation
+## Usage
 
 ``` r
 use_kpkg_github(
@@ -26,11 +26,11 @@ use_kpkg_github(
   Whether to replace existing files, e.g. to update them to the
   templates of the installed kpkg.r version.
 
-## Valeur de retour
+## Value
 
 The paths of the files written, invisibly.
 
-## Détails
+## Details
 
 The CI works from the `Dockerfile` of the package (#90): written by
 [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_docker.md)
@@ -67,12 +67,12 @@ The workflows `R-CMD-check`, `pkgdown` and `test-coverage` that older
 versions of kpkg.r wrote for a package without `Dockerfile` are removed
 when `CI` is written.
 
-## Voir également
+## See also
 
 `kpkg.r.inrae::use_kpkg_gitlab()` for the GitLab CI equivalent, on the
 INRAE forge.
 
-## Exemples
+## Examples
 
 ``` r
 if (FALSE) { # \dontrun{

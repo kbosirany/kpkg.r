@@ -6,19 +6,19 @@ with a comment giving the kpkg.r version it comes from, so updating
 kpkg.r then calling the `use_kpkg_*()` function again with
 `overwrite = TRUE` updates the file.
 
-## Utilisation
+## Usage
 
 ``` r
 kpkg_templates()
 ```
 
-## Valeur de retour
+## Value
 
 A data frame with the columns `template` (path in the `templates` folder
 of the installed package), `target` (path in the package created) and
 `fun` (function that copies it).
 
-## Exemples
+## Examples
 
 ``` r
 kpkg_templates()

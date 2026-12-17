@@ -6,17 +6,17 @@ Another author can be used by setting the option `kpkg.r.author` to a
 [`utils::person()`](https://rdrr.io/r/utils/person.html), e.g. in your
 `.Rprofile`.
 
-## Utilisation
+## Usage
 
 ``` r
 kpkg_author()
 ```
 
-## Valeur de retour
+## Value
 
 A [`utils::person()`](https://rdrr.io/r/utils/person.html) object.
 
-## Exemples
+## Examples
 
 ``` r
 kpkg_author()

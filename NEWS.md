@@ -7,6 +7,11 @@
   extra permission: packages at the `@v1` tag get it without changing
   anything (#104).
 * README, NEWS, vignettes and `AGENTS.md` are in English (#107).
+* `create_pkg()` and `use_kpkg_pkgdown()` write an English pkgdown site
+  by default (`lang = "en"`, was `"fr"`): pass `lang = "fr"` for a French
+  audience. Existing packages keep their `_pkgdown.yml`, unless it is
+  rewritten with `use_kpkg_pkgdown(overwrite = TRUE)`, which switches it
+  to English without `lang = "fr"` (#110).
 
 # kpkg.r 1.0.0
 

@@ -31,7 +31,7 @@
 #'   `github_owner` nor `git_url`, the README has no installation section.
 #' @param ci Continuous integration to add: `"github"` or none
 #'   (`character()`).
-#' @param lang Language of the pkgdown site.
+#' @param lang Language of the pkgdown site: `"fr"` for a French audience.
 #' @param git Whether to initialise a Git repository.
 #' @param rstudio Whether to create an RStudio project file (`.Rproj`).
 #' @param open Whether to open the new package, in a new RStudio session if
@@ -60,7 +60,7 @@ create_pkg <- function(path,
                        ),
                        git_url = NULL,
                        ci = "github",
-                       lang = "fr",
+                       lang = "en",
                        git = TRUE,
                        rstudio = TRUE,
                        open = interactive()) {

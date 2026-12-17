@@ -3,7 +3,10 @@
 # equivalent of the component r-image of kpkg.r.inrae.
 #
 # Built only when DESCRIPTION or the Dockerfile change (#32): one image by
-# branch, `main` and `dev`, plus one for a branch that changes them.
+# branch, `main` and `dev`, plus one for a branch that changes them. Only
+# what decides the content of the image counts (#115): the dependency
+# fields of DESCRIPTION (not its version), the Dockerfile without its
+# comments and blank lines.
 # - Push to main or dev: built, tag `main` or `dev`, when the push changes
 #   DESCRIPTION or the Dockerfile, when the image does not exist yet, or by
 #   hand (workflow_dispatch: e.g. for a new base image or a new commit of a
@@ -128,20 +131,49 @@ jobs:
           fi
           exists() { docker manifest inspect "$1" > /dev/null 2>&1; }
 
+          # What decides the content of the image at a revision (#115).
+          # DESCRIPTION: the fields that pak::local_install_dev_deps() of
+          # the Dockerfile template reads, with their continuation lines;
+          # keep this list in step with it. Config/Needs/*: a package may
+          # add one to its Dockerfile.
+          deps_fields='^(Depends|Imports|LinkingTo|Suggests|Enhances'
+          deps_fields="$deps_fields|Remotes|Additional_repositories"
+          deps_fields="$deps_fields|Config/Needs/[^:]*):"
+          # Dockerfile: Docker removes the full-line comments and ignores
+          # blank lines, but the parser directives at the top
+          # (`# syntax=`, `# escape=`, `# check=`) change how it reads the
+          # file; a `#` after an instruction is not a comment
+          inputs() {
+            git show "$1:DESCRIPTION" 2> /dev/null |
+              awk -v fields="$deps_fields" '
+                /^[^[:space:]]/ { keep = ($0 ~ fields) }
+                keep'
+            echo "--- Dockerfile"
+            git show "$1:$DOCKERFILE" 2> /dev/null |
+              awk -v header=1 '
+                BEGIN { directive = "^#[ \t]*(syntax|escape|check)[ \t]*=" }
+                header && tolower($0) ~ directive { print; next }
+                { header = 0 }
+                /^[[:space:]]*(#|$)/ { next }
+                { print }'
+          }
+          # The same inputs at this revision as at HEAD. A missing revision
+          # or file gives other inputs: built
+          same_inputs() { [ "$(inputs "$1")" = "$(inputs HEAD)" ]; }
+
           if [ "$slug" = "$target" ]; then
             # main or dev: its own image, built again only on a change
             build=true
             if [ "$EVENT" != workflow_dispatch ] && exists "$repo:$slug" \
               && git cat-file -e "$BEFORE^{commit}" 2> /dev/null \
-              && git diff --quiet "$BEFORE" HEAD -- DESCRIPTION "$DOCKERFILE"
+              && same_inputs "$BEFORE"
             then
               build=false
             fi
             image="$repo:$slug"
-          elif git diff --quiet "origin/$target" -- DESCRIPTION "$DOCKERFILE" \
-            && exists "$repo:$target"
+          elif same_inputs "origin/$target" && exists "$repo:$target"
           then
-            # Same DESCRIPTION and Dockerfile as the target: its image
+            # Same inputs as the target: its image
             build=false
             image="$repo:$target"
           else

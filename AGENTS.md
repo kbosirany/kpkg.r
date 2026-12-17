@@ -65,6 +65,14 @@ created packages.
   workflows with a hash or a leader (`concurrency` cancels the pending
   job). Price: a new base image rebuilds only by hand
   (`workflow_dispatch`).
+- 2026-12-17 (#115, refines #32): `r-image` compares only what decides
+  the image: the dependency fields of `DESCRIPTION` (`Depends`,
+  `Imports`, `LinkingTo`, `Suggests`, `Enhances`, `Remotes`,
+  `Additional_repositories`, `Config/Needs/*`) and the `Dockerfile`
+  without comment and blank lines (parser directives kept). A version or
+  a comment no longer builds. Price: the list follows the `pak::` line of
+  the `Dockerfile` template (two places); another field read by a
+  package's `Dockerfile` rebuilds only by hand.
 - 2026-12-16 (#90, replaces the two modes of `use_kpkg_github(image = )`
   of #32): the CI always starts from the package's `Dockerfile`;
   `use_kpkg_github()` writes the one from `use_kpkg_docker()` if missing.

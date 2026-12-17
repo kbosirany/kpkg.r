@@ -1,6 +1,6 @@
 # Changelog
 
-## kpkg.r (development version)
+## kpkg.r 1.3.0
 
 - New
   [`use_kpkg_vignette()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_vignette.md),

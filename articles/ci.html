@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -173,8 +173,7 @@ message that points to <code><a href="../reference/use_kpkg_docker.html">use_kpk
 </colgroup>
 <thead><tr class="header">
 <th>Event</th>
-<th>
-<code>DESCRIPTION</code> or <code>Dockerfile</code> changed</th>
+<th>Dependencies or <code>Dockerfile</code> changed</th>
 <th>Otherwise</th>
 </tr></thead>
 <tbody>
@@ -198,6 +197,16 @@ message that points to <code><a href="../reference/use_kpkg_docker.html">use_kpk
 </tr>
 </tbody>
 </table>
+<p>Only what decides the content of the image counts (#115): in
+<code>DESCRIPTION</code>, the fields <code>Depends</code>,
+<code>Imports</code>, <code>LinkingTo</code>, <code>Suggests</code>,
+<code>Enhances</code>, <code>Remotes</code>,
+<code>Additional_repositories</code> and <code>Config/Needs/*</code>,
+not the version; in the <code>Dockerfile</code>, everything but the
+comment lines and blank lines (the parser directives at the top, such as
+<code># syntax=</code>, count). A package that makes its
+<code>Dockerfile</code> read another field of <code>DESCRIPTION</code>
+rebuilds its image by hand.</p>
 <p>A new base image (<code>rocker/r-ver:latest</code>) or a new commit
 of a remote do not rebuild the image by themselves: running the workflow
 by hand (<strong>Actions</strong> &gt; <strong>CI</strong> &gt;

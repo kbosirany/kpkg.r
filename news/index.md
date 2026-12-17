@@ -1,5 +1,16 @@
 # Changelog
 
+## kpkg.r 1.2.0
+
+- The reusable workflow `r-image` builds the image only when what
+  decides its content changes: the dependency fields of `DESCRIPTION`
+  (`Depends`, `Imports`, `LinkingTo`, `Suggests`, `Enhances`, `Remotes`,
+  `Additional_repositories`, `Config/Needs/*`) or the `Dockerfile`
+  without its comments and blank lines. A new version or a comment no
+  longer runs the build: the run reuses the image of the branch or of
+  its target. Packages at the `@v1` tag get it without changing anything
+  ([\#115](https://github.com/kbosirany/kpkg.r/issues/115)).
+
 ## kpkg.r 1.1.0
 
 - The reusable workflow `r-pkgdown` reports, after the deployment, a

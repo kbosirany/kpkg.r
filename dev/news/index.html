@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.2.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,9 @@
       <small>Source: <a href="https://github.com/kbosirany/kpkg.r/blob/dev/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="kpkgr-development-version">kpkg.r (development version)<a class="anchor" aria-label="anchor" href="#kpkgr-development-version"></a></h2>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.0" id="kpkgr-120">kpkg.r 1.2.0<a class="anchor" aria-label="anchor" href="#kpkgr-120"></a></h2>
 <ul><li>The reusable workflow <code>r-image</code> builds the image only when what decides its content changes: the dependency fields of <code>DESCRIPTION</code> (<code>Depends</code>, <code>Imports</code>, <code>LinkingTo</code>, <code>Suggests</code>, <code>Enhances</code>, <code>Remotes</code>, <code>Additional_repositories</code>, <code>Config/Needs/*</code>) or the <code>Dockerfile</code> without its comments and blank lines. A new version or a comment no longer runs the build: the run reuses the image of the branch or of its target. Packages at the <code>@v1</code> tag get it without changing anything (<a href="https://github.com/kbosirany/kpkg.r/issues/115" class="external-link">#115</a>).</li>

@@ -268,18 +268,18 @@ test_that("use_kpkg_pkgdown() derives the site URL from DESCRIPTION", {
   path <- local_pkg(
     fields = list(URL = "https://github.com/KBosirany/testpkg")
   )
-  suppressMessages(use_kpkg_pkgdown(lang = "en"))
+  suppressMessages(use_kpkg_pkgdown(lang = "fr"))
   config <- read_file(file.path(path, "_pkgdown.yml"))
   expect_true("url: https://kbosirany.github.io/testpkg/" %in% config)
-  expect_true("lang: en" %in% config)
+  expect_true("lang: fr" %in% config)
 })
 
-test_that("use_kpkg_pkgdown() drops the URL when there is none", {
+test_that("use_kpkg_pkgdown() drops the URL and defaults to English", {
   path <- local_pkg()
   suppressMessages(use_kpkg_pkgdown())
   config <- read_file(file.path(path, "_pkgdown.yml"))
   expect_false(any(grepl("^url:", config)))
-  expect_true("lang: fr" %in% config)
+  expect_true("lang: en" %in% config)
   expect_false(any(grepl("{{", config, fixed = TRUE)))
 })
 

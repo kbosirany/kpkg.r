@@ -4,14 +4,15 @@
 \alias{use_kpkg_pkgdown}
 \title{Add a pkgdown configuration}
 \usage{
-use_kpkg_pkgdown(url = NULL, lang = "fr", overwrite = FALSE)
+use_kpkg_pkgdown(url = NULL, lang = "en", overwrite = FALSE)
 }
 \arguments{
 \item{url}{URL of the site. By default, derived from the GitHub URL of
 the \code{URL} field of \code{DESCRIPTION}
 (\verb{https://<owner>.github.io/<repo>/}); omitted if there is none.}
 
-\item{lang}{Language of the site, e.g. \code{"fr"} or \code{"en"}.}
+\item{lang}{Language of the site, e.g. \code{"en"} or \code{"fr"} (for a French
+audience).}
 
 \item{overwrite}{Whether to replace existing files, e.g. to update them
 to the templates of the installed kpkg.r version.}
@@ -26,6 +27,6 @@ the automatic development mode: a version such as \verb{0.1.0.9000} (branch
 }
 \examples{
 \dontrun{
-use_kpkg_pkgdown(lang = "en")
+use_kpkg_pkgdown(lang = "fr")
 }
 }

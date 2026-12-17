@@ -1,16 +1,17 @@
 # Changements
 
-## kpkg.r (development version)
+## kpkg.r 1.0.0
 
-- Les workflows écrits par
+- Première version stable. Les workflows écrits par
   [`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/dev/reference/use_kpkg_github.md)
   appellent la CI partagée au tag majeur `@v1`, plus à la version exacte
   (`@v0.11.1`) : une version mineure ou corrective de kpkg.r atteint les
-  packages sans les modifier. Le workflow `release-tag` déplace `vX` à
-  chaque release `vX.Y.Z`. La prochaine version sera la 1.0.0 : le tag
-  `v1` n’existe qu’à partir d’elle. Un package passe à `@v1` une fois,
-  par `use_kpkg_github(overwrite = TRUE)`
-  ([\#99](https://github.com/kbosirany/kpkg.r/issues/99)).
+  packages sans les modifier ; seule une version majeure demande de
+  réécrire leurs workflows. Le workflow `release-tag` déplace `vX` à
+  chaque release `vX.Y.Z`. Un package passe à `@v1` une fois, par
+  `use_kpkg_github(overwrite = TRUE)`
+  ([\#99](https://github.com/kbosirany/kpkg.r/issues/99),
+  [\#101](https://github.com/kbosirany/kpkg.r/issues/101)).
 
 ## kpkg.r 0.11.1
 

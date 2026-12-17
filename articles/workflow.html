@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kpkg.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">0.11.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Dernière version publiée">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Activer la navigation">
@@ -203,8 +203,9 @@ de <code>dev</code> dans <code>/dev</code> (mode de développement
 <code>"minor"</code>, <code>"major"</code>), compléter
 <code>NEWS.md</code>, commit et push. Pour kpkg.r,
 <code>ci_versions</code> de <code>R/templates.R</code> doit donner le
-tag de cette version (<code>vX.Y.Z</code>) : les workflows écrits par
-<code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> l’appellent, et un test le vérifie.</li>
+tag majeur de cette version (<code>vX</code>) : les workflows écrits par
+<code><a href="../reference/use_kpkg_github.html">use_kpkg_github()</a></code> l’appellent, et un test le vérifie. Il ne
+change qu’avec une version majeure.</li>
 <li>Ouvrir une pull request <code>dev</code> -&gt; <code>main</code> et
 la fusionner avec <strong>Create a merge commit</strong> (jamais
 <em>squash</em> ni <em>rebase</em>, pour que <code>main</code> et

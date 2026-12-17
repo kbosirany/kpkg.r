@@ -233,7 +233,14 @@ puis <code>usethis::use_version("dev")</code>, commit et push.</li>
 from a branch</strong>, <em>Branch</em> = <strong>gh-pages</strong> et
 <strong>/(root)</strong>, puis <strong>Save</strong>. La branche
 <code>gh-pages</code> est créée par le premier passage du workflow
-pkgdown sur <code>main</code> ou <code>dev</code>.</li>
+pkgdown sur <code>main</code> ou <code>dev</code>. Après chaque
+déploiement, le job <code>pkgdown</code> de <code>CI</code> vérifie ce
+réglage et les branches, sans jamais échouer : un avertissement si Pages
+est désactivé ou si <code>dev</code> manque, une note si
+<code>main</code> manque (normal avant la première version). Il ne voit
+pas la source choisie (<code>gh-pages</code>, <code>/(root)</code>) : la
+lire demande la permission <code>pages: read</code>, que les packages
+n’accordent pas (#104).</li>
 <li>
 <strong>Settings</strong> &gt; <strong>General</strong> &gt;
 <strong>Pull Requests</strong> : garder <strong>Allow merge

@@ -1,6 +1,6 @@
 # Changelog
 
-## kpkg.r (development version)
+## kpkg.r 1.1.0
 
 - The reusable workflow `r-pkgdown` reports, after the deployment, a
   site that nobody serves: a warning if GitHub Pages is disabled on the

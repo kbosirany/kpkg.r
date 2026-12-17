@@ -50,8 +50,12 @@ use_kpkg_license()
 ```
 
 Chaque fichier d’intégration continue copié commence par la version de
-kpkg.r dont il provient (`# Template kpkg.r 0.1.0: ...`) et appelle la
-version de ses workflows que cette version de kpkg.r fixe.
+kpkg.r dont il provient (`# Template kpkg.r 1.0.0: ...`). Les workflows
+copiés appellent la CI partagée au tag majeur de cette version (`@v1`),
+qui suit la dernière release de kpkg.r : une version mineure ou
+corrective atteint le package sans réécrire ses fichiers, une version
+majeure demande `use_kpkg_github(overwrite = TRUE)` (voir
+[`vignette("ci")`](https://kbosirany.github.io/kpkg.r/dev/articles/ci.md)).
 [`kpkg_templates()`](https://kbosirany.github.io/kpkg.r/dev/reference/kpkg_templates.md)
 liste les templates disponibles.
 

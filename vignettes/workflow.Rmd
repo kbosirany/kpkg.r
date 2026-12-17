@@ -1,8 +1,8 @@
 ---
-title: "Conventions de développement"
+title: "Development conventions"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Conventions de développement}
+  %\VignetteIndexEntry{Development conventions}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,88 +11,88 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
-Cette vignette décrit les conventions que `create_pkg()` et les
-templates `use_kpkg_*()` supposent.
+This vignette describes the conventions that `create_pkg()` and the
+`use_kpkg_*()` templates assume.
 
-## Créer un package
+## Create a package
 
 ```{r}
 library(kpkg.r)
-create_pkg("~/projets/monpkg", title = "Do Something Useful")
+create_pkg("~/projects/mypkg", title = "Do Something Useful")
 ```
 
-Le package est créé en version `0.0.0.9000`, avec :
+The package is created at version `0.0.0.9000`, with:
 
-- l'auteur de `kpkg_author()` et la licence AGPL (>= 3) ;
-- roxygen2 (markdown), testthat (3e édition), `README.md`, `NEWS.md` ;
-- un `.lintr` qui limite les lignes à 80 caractères
-  (`lintr::lint_package()` pour vérifier) ;
-- un `_pkgdown.yml` ;
-- les workflows GitHub Actions. Le `.gitlab-ci.yml` est écrit par
-  `kpkg.r.inrae::use_kpkg_gitlab()` (forge INRAE).
+- the author from `kpkg_author()` and the AGPL (>= 3) license;
+- roxygen2 (markdown), testthat (3rd edition), `README.md`, `NEWS.md`;
+- a `.lintr` that limits lines to 80 characters
+  (`lintr::lint_package()` to check);
+- a `_pkgdown.yml`;
+- the GitHub Actions workflows. The `.gitlab-ci.yml` is written by
+  `kpkg.r.inrae::use_kpkg_gitlab()` (INRAE forge).
 
-## Mettre à jour un package existant
+## Update an existing package
 
-Après une mise à jour de kpkg.r, les fichiers d'un package déjà créé se
-mettent à jour avec les fonctions `use_kpkg_*()` (`overwrite = TRUE` pour
-remplacer un fichier existant). La licence suit la même logique :
+After an update of kpkg.r, the files of an already created package are
+updated with the `use_kpkg_*()` functions (`overwrite = TRUE` to replace
+an existing file). The license follows the same logic:
 
 ```{r}
 use_kpkg_license()
 ```
 
-La licence passe de `MIT + file LICENSE` à `AGPL (>= 3)` : `DESCRIPTION` et
-`LICENSE.md` sont mis à jour et le fichier `LICENSE` (année et titulaire du
-copyright de la licence MIT) est supprimé. Une autre licence n'est remplacée
-qu'avec `use_kpkg_license(overwrite = TRUE)` : changer la licence d'un package
-est une décision de ses titulaires de droits. Les mentions de l'ancienne
-licence dans le reste du package (README, en-têtes) sont à vérifier à la main.
+The license moves from `MIT + file LICENSE` to `AGPL (>= 3)`: `DESCRIPTION`
+and `LICENSE.md` are updated, and the `LICENSE` file (year and copyright
+holder of the MIT license) is deleted. Another license is replaced only
+with `use_kpkg_license(overwrite = TRUE)`: changing the license of a
+package is a decision of its rights holders. Mentions of the former
+license elsewhere in the package (README, headers) must be checked by
+hand.
 
-## Badges et couverture de tests
+## Badges and test coverage
 
-`use_kpkg_readme()` (nouveau package) et `use_kpkg_badges()` (package
-existant, même sans `README.Rmd`) écrivent le bloc de badges du README entre
-`<!-- badges: start -->` et `<!-- badges: end -->`. Les badges dépendent des
-dépôts de l'URL de `DESCRIPTION` :
+`use_kpkg_readme()` (new package) and `use_kpkg_badges()` (existing
+package, even without `README.Rmd`) write the README badge block between
+`<!-- badges: start -->` and `<!-- badges: end -->`. The badges depend on
+the repositories in the URL of `DESCRIPTION`:
 
-| Forge | Badges | Alimentés par |
+| Forge | Badges | Fed by |
 |---|---|---|
-| GitHub | `R-CMD-check` (ou `CI`), Codecov | workflows `R-CMD-check` et `test-coverage`, ou `CI` avec un `Dockerfile` |
-| GitLab (tout autre hôte) | pipeline, coverage | jobs `check` et `coverage` du `.gitlab-ci.yml` |
-| les deux | cycle de vie, licence | `lifecycle` et champ `License` |
+| GitHub | `R-CMD-check` (or `CI`), Codecov | `R-CMD-check` and `test-coverage` workflows, or `CI` with a `Dockerfile` |
+| GitLab (any other host) | pipeline, coverage | `check` and `coverage` jobs of `.gitlab-ci.yml` |
+| both | lifecycle, license | `lifecycle` and the `License` field |
 
 ```{r}
-# Package existant : ajouter la couverture et mettre à jour les badges
+# Existing package: add coverage and update the badges
 use_kpkg_github("test-coverage")
 use_kpkg_badges()
 ```
 
-Le badge de couverture n'est écrit que si la CI du package en calcule une,
-ou s'il n'a pas encore de CI : relancer `use_kpkg_badges()` après avoir
-ajouté la couverture. Un badge sans l'intégration correspondante reste
-vide : le badge de couverture GitHub demande le workflow `test-coverage`
-**et** le réglage manuel de Codecov ci-dessous. Sur GitLab, aucun réglage
-n'est nécessaire : le job `coverage` publie le pourcentage lu dans son
-journal.
+The coverage badge is written only if the package's CI computes one, or
+if it has no CI yet: run `use_kpkg_badges()` again after adding coverage.
+A badge without the matching integration stays empty: the GitHub
+coverage badge requires the `test-coverage` workflow **and** the manual
+Codecov setting below. On GitLab, no setting is needed: the `coverage`
+job publishes the percentage read from its log.
 
-Où les voir : en tête du README sur la forge, et dans la barre latérale
-(« Statut de développement ») du site de `dev`, sous `/dev`. Le site de
-`main`, à la racine, n'en montre aucun : pkgdown retire toujours les badges
-du corps de la page et ne les affiche dans la barre latérale qu'en mode
-`devel` (`?pkgdown::build_home`, « Dev badges »). C'est voulu : un site de
-version publiée ne décrit pas l'état du développement (#63).
+Where to see them: at the top of the README on the forge, and in the
+sidebar ("Development status") of the `dev` site, under `/dev`. The
+`main` site, at the root, shows none: pkgdown always removes the badges
+from the page body and shows them in the sidebar only in `devel` mode
+(`?pkgdown::build_home`, "Dev badges"). This is intended: the site of a
+released version does not describe the state of development (#63).
 
-## Branches et versions
+## Branches and versions
 
-- `main` ne contient que des versions publiées (`0.1.0`, `0.1.1`, ...).
-- `dev` contient la version en développement, avec le suffixe `.9000`
-  (`0.1.0.9000`). Tout nouveau travail part de `dev` et y revient par une
-  pull request (GitHub) ou une merge request (GitLab).
-- Le site pkgdown de `main` est publié à la racine, celui de `dev` dans
-  `/dev` (mode de développement `auto` de pkgdown).
+- `main` holds only released versions (`0.1.0`, `0.1.1`, ...).
+- `dev` holds the development version, with the `.9000` suffix
+  (`0.1.0.9000`). All new work starts from `dev` and returns to it through
+  a pull request (GitHub) or a merge request (GitLab).
+- The pkgdown site of `main` is published at the root, that of `dev` in
+  `/dev` (pkgdown's `auto` development mode).
 
-Les numéros de version se gèrent avec `usethis::use_version()`, qui met à
-jour `DESCRIPTION` et `NEWS.md` :
+Version numbers are managed with `usethis::use_version()`, which updates
+`DESCRIPTION` and `NEWS.md`:
 
 ```{r}
 usethis::use_version("patch") # 0.1.0.9000 -> 0.1.1
@@ -100,75 +100,77 @@ usethis::use_version("minor") # 0.1.0.9000 -> 0.2.0
 usethis::use_version("dev")   # 0.1.1      -> 0.1.1.9000
 ```
 
-## Publier une version
+## Release a version
 
-1. Sur `dev`, `usethis::use_version("patch")` (ou `"minor"`, `"major"`),
-   compléter `NEWS.md`, commit et push. Pour kpkg.r, `ci_versions` de
-   `R/templates.R` doit donner le tag majeur de cette version (`vX`) : les
-   workflows écrits par `use_kpkg_github()` l'appellent, et un test le
-   vérifie. Il ne change qu'avec une version majeure.
-2. Ouvrir une pull request `dev` -> `main` et la fusionner avec
-   **Create a merge commit** (jamais *squash* ni *rebase*, pour que `main`
-   et `dev` gardent un historique commun).
-3. Sur GitHub, **Releases** > **Draft a new release** : tag `vX.Y.Z`
-   créé sur `main`, titre `kpkg.r X.Y.Z` (nom du package), notes reprises de
-   `NEWS.md`, puis **Publish release**. La release ne relance pas la CI :
-   la fusion dans `main` a déjà publié le site (#75).
-4. Sur `dev`, mettre `main` à jour localement puis
-   `usethis::use_version("dev")`, commit et push.
+1. On `dev`, `usethis::use_version("patch")` (or `"minor"`, `"major"`),
+   complete `NEWS.md`, commit and push. For kpkg.r, `ci_versions` in
+   `R/templates.R` must give the major tag of this version (`vX`): the
+   workflows written by `use_kpkg_github()` call it, and a test checks
+   it. It changes only with a major version.
+2. Open a pull request `dev` -> `main` and merge it with
+   **Create a merge commit** (never *squash* or *rebase*, so that `main`
+   and `dev` keep a common history).
+3. On GitHub, **Releases** > **Draft a new release**: tag `vX.Y.Z`
+   created on `main`, title `kpkg.r X.Y.Z` (package name), notes taken
+   from `NEWS.md`, then **Publish release**. The release does not rerun
+   the CI: the merge into `main` already published the site (#75).
+4. On `dev`, update `main` locally then `usethis::use_version("dev")`,
+   commit and push.
 
-## Réglages manuels côté GitHub
+## Manual settings on GitHub
 
-À faire une fois par dépôt, après le premier push du workflow pkgdown :
+To do once per repository, after the first push of the pkgdown workflow:
 
-1. **Settings** > **Pages** > **Build and deployment** : *Source* =
-   **Deploy from a branch**, *Branch* = **gh-pages** et **/(root)**, puis
-   **Save**. La branche `gh-pages` est créée par le premier passage du
-   workflow pkgdown sur `main` ou `dev`. Après chaque déploiement, le job
-   `pkgdown` de `CI` vérifie ce réglage et les branches, sans jamais
-   échouer : un avertissement si Pages est désactivé ou si `dev` manque,
-   une note si `main` manque (normal avant la première version). Il ne
-   voit pas la source choisie (`gh-pages`, `/(root)`) : la lire demande
-   la permission `pages: read`, que les packages n'accordent pas (#104).
-2. **Settings** > **General** > **Pull Requests** : garder **Allow merge
-   commits** coché.
-3. Facultatif, **Settings** > **Rules** > **Rulesets** > **New ruleset** >
-   **New branch ruleset** sur `main` (et `dev`) : *Require a pull request
-   before merging* et *Require status checks to pass* (ajouter les jobs
-   de `CI` ; pas ceux de `R-CMD-check-os`, qui ne tournent pas sur les pull
-   requests : ils bloqueraient la fusion).
-4. Sur la page d'accueil du dépôt, roue dentée de **About** : cocher
-   **Use your GitHub Pages website** pour afficher l'adresse du site.
-5. Couverture de tests (badge Codecov) : se connecter à
-   <https://app.codecov.io> avec GitHub, ajouter le dépôt, puis copier son
-   jeton dans **Settings** > **Secrets and variables** > **Actions** > **New
-   repository secret**, nom `CODECOV_TOKEN`. Tant que le secret manque, le
-   job `test-coverage` échoue sur les push vers `main` et `dev` (mais pas sur
-   les pull requests) et le badge reste vide.
+1. **Settings** > **Pages** > **Build and deployment**: *Source* =
+   **Deploy from a branch**, *Branch* = **gh-pages** and **/(root)**, then
+   **Save**. The `gh-pages` branch is created by the first run of the
+   pkgdown workflow on `main` or `dev`. After each deployment, the
+   `pkgdown` job of `CI` checks this setting and the branches, without
+   ever failing: a warning if Pages is disabled or if `dev` is missing, a
+   notice if `main` is missing (normal before the first version). It does
+   not see the chosen source (`gh-pages`, `/(root)`): reading it requires
+   the `pages: read` permission, which packages do not grant (#104).
+2. **Settings** > **General** > **Pull Requests**: keep **Allow merge
+   commits** checked.
+3. Optional, **Settings** > **Rules** > **Rulesets** > **New ruleset** >
+   **New branch ruleset** on `main` (and `dev`): *Require a pull request
+   before merging* and *Require status checks to pass* (add the jobs of
+   `CI`; not those of `R-CMD-check-os`, which do not run on pull
+   requests: they would block the merge).
+4. On the repository home page, gear of **About**: check **Use your
+   GitHub Pages website** to show the site address.
+5. Test coverage (Codecov badge): sign in to <https://app.codecov.io>
+   with GitHub, add the repository, then copy its token into
+   **Settings** > **Secrets and variables** > **Actions** > **New
+   repository secret**, name `CODECOV_TOKEN`. While the secret is missing,
+   the `test-coverage` job fails on pushes to `main` and `dev` (but not on
+   pull requests) and the badge stays empty.
 
-## Réglages manuels côté GitLab
+## Manual settings on GitLab
 
-Le `.gitlab-ci.yml` fait le même travail sur une forge GitLab (par exemple
-après import du dépôt GitHub). Il est écrit par
-`kpkg.r.inrae::use_kpkg_gitlab()` et inclut les composants de
+The `.gitlab-ci.yml` does the same work on a GitLab forge (for example
+after importing the GitHub repository). It is written by
+`kpkg.r.inrae::use_kpkg_gitlab()` and includes the components of
 [kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae)
-par `$CI_SERVER_FQDN` : il ne fonctionne donc que sur la forge INRAE, où
-ces composants sont publiés. Leur README décrit les entrées et les jobs.
+through `$CI_SERVER_FQDN`: it therefore works only on the INRAE forge,
+where these components are published. Their README describes the inputs
+and the jobs.
 
-- le job `check` lance `R CMD check` avec R release, dans l'image Docker
-  `rocker/r-ver` ; il demande donc un runner avec l'exécuteur Docker ;
-- le job `pages` construit le site de la branche et reprend celui de l'autre
-  branche (GitLab Pages ne garde que le dernier déploiement), puis le publie
-  avec GitLab Pages, `main` à la racine et `dev` dans `/dev`.
+- the `check` job runs `R CMD check` with R release, in the
+  `rocker/r-ver` Docker image; it therefore needs a runner with the
+  Docker executor;
+- the `pages` job builds the site of the branch and takes over that of
+  the other branch (GitLab Pages keeps only the latest deployment), then
+  publishes it with GitLab Pages, `main` at the root and `dev` in `/dev`.
 
-Réglages à vérifier une fois par projet :
+Settings to check once per project:
 
-1. **Settings** > **CI/CD** > **Runners** : un runner (partagé ou de
-   groupe) doit être disponible pour le projet.
-2. **Deploy** > **Pages** : l'adresse du site y apparaît après le premier
-   passage du job `pages`. Elle est dans la variable `CI_PAGES_URL`, qu'un
-   `dev/build_site.R` peut donner à pkgdown à la place de l'`url` de
+1. **Settings** > **CI/CD** > **Runners**: a runner (shared or group)
+   must be available for the project.
+2. **Deploy** > **Pages**: the site address appears there after the
+   first run of the `pages` job. It is in the `CI_PAGES_URL` variable,
+   which a `dev/build_site.R` can give to pkgdown instead of the `url` of
    `_pkgdown.yml`.
 3. **Settings** > **General** > **Visibility, project features,
-   permissions** > **Pages** : choisir qui peut voir le site.
-4. **Settings** > **Merge requests** > **Merge method** : **Merge commit**.
+   permissions** > **Pages**: choose who can see the site.
+4. **Settings** > **Merge requests** > **Merge method**: **Merge commit**.

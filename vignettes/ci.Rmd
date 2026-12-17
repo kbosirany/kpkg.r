@@ -1,120 +1,122 @@
 ---
-title: "Intégration continue GitHub"
+title: "GitHub continuous integration"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Intégration continue GitHub}
+  %\VignetteIndexEntry{GitHub continuous integration}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-kpkg.r porte les workflows réutilisables GitHub Actions de ses packages,
-dans son dossier `.github/workflows/` (#17, autrefois dans le dépôt
-`kbosirany/kworkflows`). `use_kpkg_github()` écrit dans un package des
-workflows qui ne font que les appeler, au tag majeur de kpkg.r (`@v1`),
-qui suit sa dernière release : une version mineure ou corrective de la CI
-arrive dans un package à son run suivant, sans rien changer. Une version
-majeure demande `use_kpkg_github(overwrite = TRUE)` après la mise à jour
-de kpkg.r (#99).
+kpkg.r holds the reusable GitHub Actions workflows of its packages, in
+its `.github/workflows/` folder (#17, formerly in the
+`kbosirany/kworkflows` repository). `use_kpkg_github()` writes into a
+package workflows that only call them, at the major tag of kpkg.r
+(`@v1`), which follows its latest release: a minor or patch version of
+the CI reaches a package at its next run, without changing anything. A
+major version requires `use_kpkg_github(overwrite = TRUE)` after the
+update of kpkg.r (#99).
 
-La CI part du `Dockerfile` du package (#90) : `use_kpkg_github()` écrit
-celui de `use_kpkg_docker()` quand le package n'en a pas, et le garde
-sinon. Check, couverture et site tournent dans son image ; seuls macOS,
-Windows et `lint` restent sur les runners.
+The CI starts from the package's `Dockerfile` (#90): `use_kpkg_github()`
+writes the one from `use_kpkg_docker()` when the package has none, and
+keeps it otherwise. Check, coverage and site run in its image; only
+macOS, Windows and `lint` stay on the runners.
 
-L'équivalent GitLab, ce sont les composants de
+The GitLab equivalent is the components of
 [kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae),
-écrits par `kpkg.r.inrae::use_kpkg_gitlab()` (#24).
+written by `kpkg.r.inrae::use_kpkg_gitlab()` (#24).
 
-| Workflow | Rôle | Secrets / permissions |
+| Workflow | Role | Secrets / permissions |
 |---|---|---|
-| `r-check.yaml` | `R CMD check` | aucun |
-| `r-coverage.yaml` | covr, envoi à Codecov | `secrets: inherit` |
-| `r-pkgdown.yaml` | site pkgdown sur `gh-pages` | `contents: write` |
-| `r-image.yaml` | image Docker du package | `packages: write` |
+| `r-check.yaml` | `R CMD check` | none |
+| `r-coverage.yaml` | covr, upload to Codecov | `secrets: inherit` |
+| `r-pkgdown.yaml` | pkgdown site on `gh-pages` | `contents: write` |
+| `r-image.yaml` | Docker image of the package | `packages: write` |
 
-L'en-tête de chaque workflow décrit ses entrées : c'est la référence.
+The header of each workflow describes its inputs: it is the reference.
 
-## Appeler un workflow
+## Call a workflow
 
-`use_kpkg_github()` écrit dans le package le workflow `CI` (voir
-ci-dessous) : Ubuntu y tourne dans l'image, à chaque push et pull request.
-macOS et Windows ont leur propre workflow, `R-CMD-check-os` (`r-check`
-avec `os: '["macos-latest", "windows-latest"]'`, sans image), lancé seulement sur un push
-vers `main` ou `dev`, ou à la main (**Actions** > **R-CMD-check-os** >
-**Run workflow**) pour tester une branche (#39). Leurs minutes coûtent plus
-(macOS : dix fois Linux sur un dépôt privé) pour des échecs rares ; une
-pull request vers `main` porte le commit de `dev`, déjà testé. Le prix :
-une pull request vers `dev` n'y est pas testée avant sa fusion.
+`use_kpkg_github()` writes into the package the `CI` workflow (see
+below): Ubuntu runs there in the image, on every push and pull request.
+macOS and Windows have their own workflow, `R-CMD-check-os` (`r-check`
+with `os: '["macos-latest", "windows-latest"]'`, without image), run only
+on a push to `main` or `dev`, or by hand (**Actions** >
+**R-CMD-check-os** > **Run workflow**) to test a branch (#39). Their
+minutes cost more (macOS: ten times Linux on a private repository) for
+rare failures; a pull request to `main` carries the commit of `dev`,
+already tested. The price: a pull request to `dev` is not tested there
+before its merge.
 
-Le workflow `lint` lance actionlint sur les fichiers de
-`.github/workflows/` (syntaxe, expressions, entrées des actions), à chaque
-push vers `main` ou `dev` et à chaque pull request (#72). Il n'a pas
-besoin de l'image : `use_kpkg_github("lint")` seul n'écrit pas de
-`Dockerfile`.
+The `lint` workflow runs actionlint on the files of `.github/workflows/`
+(syntax, expressions, action inputs), on every push to `main` or `dev`
+and on every pull request (#72). It does not need the image:
+`use_kpkg_github("lint")` alone writes no `Dockerfile`.
 
-`r-check` ne teste que R release (#43). Son entrée `os` est la liste JSON
-des systèmes (par défaut macOS, Windows, Ubuntu) ; une liste vide saute le
-job. Sans entrée `image`, les systèmes tournent sur les runners, qui
-installent R et les dépendances : c'est le cas de `R-CMD-check-os`.
+`r-check` tests only R release (#43). Its `os` input is the JSON list of
+systems (by default macOS, Windows, Ubuntu); an empty list skips the
+job. Without an `image` input, the systems run on the runners, which
+install R and the dependencies: this is the case of `R-CMD-check-os`.
 
-Les autres versions de R (devel, oldrel-1) servent surtout à un package
-publié sur CRAN : il écrit son propre job.
+Other versions of R (devel, oldrel-1) mostly serve a package published
+on CRAN: it writes its own job.
 
-## L'image du package
+## The package image
 
-`r-image` construit l'image du `Dockerfile` du package et la pousse dans
-`ghcr.io/<owner>/<repo>:<branche>`, avec le cache de ses couches dans
-`ghcr.io/<owner>/<repo>/cache`. Sa sortie `image` va dans l'entrée `image`
-des autres workflows : le job tourne dans l'image. Elle désigne l'image par
-son digest (`ghcr.io/<owner>/<repo>@sha256:...`), pas par son tag : un
-autre run peut pousser sur le tag pendant que les jobs attendent, tous les
-jobs d'un run ont ainsi la même image (#91). Elle est obligatoire
-pour `r-coverage` et `r-pkgdown`, qui n'ont pas de mode runner (#90). Pour
-`r-check`, seul Ubuntu y tourne ; macOS et Windows restent sur les
-runners, pour vérifier que le package marche ailleurs. Sans `Dockerfile`,
-`r-image` s'arrête avec un message qui renvoie à `use_kpkg_docker()`.
+`r-image` builds the image of the package's `Dockerfile` and pushes it to
+`ghcr.io/<owner>/<repo>:<branch>`, with the cache of its layers in
+`ghcr.io/<owner>/<repo>/cache`. Its `image` output goes into the `image`
+input of the other workflows: the job runs in the image. It names the
+image by its digest (`ghcr.io/<owner>/<repo>@sha256:...`), not by its
+tag: another run can push to the tag while the jobs wait, so all the
+jobs of a run have the same image (#91). It is required for
+`r-coverage` and `r-pkgdown`, which have no runner mode (#90). For
+`r-check`, only Ubuntu runs in it; macOS and Windows stay on the
+runners, to check that the package works elsewhere. Without a
+`Dockerfile`, `r-image` stops with a message that points to
+`use_kpkg_docker()`.
 
-Comme un pipeline GitLab, un seul workflow, `CI`, appelle `r-image` puis
-les jobs qui l'attendent (`needs: image`) : l'image n'est construite
-qu'une fois par push (#32). Un workflow ne peut pas en attendre un autre :
-chaque workflow qui appelle `r-image` la construirait de son côté.
+Like a GitLab pipeline, a single workflow, `CI`, calls `r-image` then the
+jobs that wait for it (`needs: image`): the image is built only once per
+push (#32). A workflow cannot wait for another one: each workflow that
+calls `r-image` would build it on its own.
 
-| Événement | `DESCRIPTION` ou `Dockerfile` changé | Sinon |
+| Event | `DESCRIPTION` or `Dockerfile` changed | Otherwise |
 |---|---|---|
-| push sur `main` ou `dev` | construite, tag `main` ou `dev` | celle de la branche, telle quelle |
-| pull request | construite, tag de sa branche | celle de la branche cible (`main` ou `dev`) |
-| autre push (autre branche, release) | construite, tag de sa branche | celle de `dev` (`main` pour une release) |
+| push to `main` or `dev` | built, tag `main` or `dev` | that of the branch, as is |
+| pull request | built, tag of its branch | that of the target branch (`main` or `dev`) |
+| other push (other branch, release) | built, tag of its branch | that of `dev` (`main` for a release) |
 
-Une nouvelle image de base (`rocker/r-ver:latest`) ou un nouveau commit
-d'un remote ne reconstruisent pas l'image d'eux-mêmes : lancer le workflow
-à la main (**Actions** > **CI** > **Run workflow**, `workflow_dispatch`)
-sur `main` ou `dev` la reconstruit.
+A new base image (`rocker/r-ver:latest`) or a new commit of a remote do
+not rebuild the image by themselves: running the workflow by hand
+(**Actions** > **CI** > **Run workflow**, `workflow_dispatch`) on `main`
+or `dev` rebuilds it.
 
-Le `Dockerfile` s'écrit avec `use_kpkg_docker()`, ou
-`use_kpkg_docker(quarto = TRUE)` pour un package qui rend des livres ou
-des présentations : la dernière version de Quarto, lue sur quarto.org à
-l'écriture du fichier, y reste fixée pour que l'image et les runners aient
-la même. `use_kpkg_docker(quarto = TRUE, overwrite = TRUE)` passe à la
-dernière version. `use_kpkg_github()` l'appelle quand le package n'a pas
-de `Dockerfile`, et ne le remplace jamais, même avec `overwrite = TRUE`.
-Elle retire les workflows `R-CMD-check`, `pkgdown` et `test-coverage`
-écrits par les versions de kpkg.r d'avant #90 pour un package sans
-`Dockerfile` ; `R-CMD-check-os` et `lint` restent à part, ils n'utilisent
-pas l'image. `use_kpkg_badges()` met le badge du README sur `CI`.
+The `Dockerfile` is written with `use_kpkg_docker()`, or
+`use_kpkg_docker(quarto = TRUE)` for a package that renders books or
+presentations: the latest version of Quarto, read on quarto.org when the
+file is written, stays pinned there so that the image and the runners
+have the same one. `use_kpkg_docker(quarto = TRUE, overwrite = TRUE)`
+moves to the latest version. `use_kpkg_github()` calls it when the
+package has no `Dockerfile`, and never replaces it, even with
+`overwrite = TRUE`. It removes the `R-CMD-check`, `pkgdown` and
+`test-coverage` workflows written by the versions of kpkg.r before #90
+for a package without `Dockerfile`; `R-CMD-check-os` and `lint` stay
+apart, they do not use the image. `use_kpkg_badges()` points the README
+badge to `CI`.
 
-L'image contient R, pandoc, les dépendances de `DESCRIPTION` (avec
-`Suggests` et `Config/Needs/website`) et les packages des jobs : rcmdcheck,
-covr, xml2 et pkgdown. pak n'applique pas `Remotes` à
-`Config/Needs/website` : un package hors CRAN s'y écrit avec sa source
-(`owner/repo`, #53). Les jobs dans l'image ne les installent pas : environ 50
-s de moins par job (#20). Garder ces lignes en modifiant le fichier, par
-exemple pour ajouter des bibliothèques système ; sans elles, le job échoue sur
-un package absent. Quand `r-image` construit l'image, il lui passe le hash des
-commits des remotes (`ARG REMOTES_SHA`, avant l'installation des
-dépendances) : un nouveau commit d'un remote réinstalle les dépendances. Un
-changement de la seule ligne `Version` de `DESCRIPTION` (une release) ne les
-réinstalle pas : elles s'installent depuis une copie où cette ligne est figée
-(#50).
+The image contains R, pandoc, the dependencies of `DESCRIPTION` (with
+`Suggests` and `Config/Needs/website`) and the packages of the jobs:
+rcmdcheck, covr, xml2 and pkgdown. pak does not apply `Remotes` to
+`Config/Needs/website`: a package outside CRAN is written there with its
+source (`owner/repo`, #53). The jobs in the image do not install them:
+about 50 s less per job (#20). Keep these lines when editing the file,
+for example to add system libraries; without them, the job fails on a
+missing package. When `r-image` builds the image, it passes it the hash
+of the commits of the remotes (`ARG REMOTES_SHA`, before the
+installation of the dependencies): a new commit of a remote reinstalls
+the dependencies. A change of the `Version` line of `DESCRIPTION` alone
+(a release) does not reinstall them: they are installed from a copy
+where this line is frozen (#50).
 
 ```yaml
 jobs:
@@ -137,84 +139,84 @@ jobs:
       contents: write
 ```
 
-### Quarto sur les autres systèmes
+### Quarto on the other systems
 
-Les jobs sur les runners (macOS et Windows) n'ont pas Quarto. Quand le
-`Dockerfile` déclare sa version, ils installent la même :
+The jobs on the runners (macOS and Windows) do not have Quarto. When the
+`Dockerfile` declares its version, they install the same one:
 
 ```dockerfile
 ARG QUARTO_VERSION=1.11.9
 ```
 
-La valeur doit être un numéro de version, sur une ligne. Un `Dockerfile`
-ailleurs qu'à la racine se donne par l'entrée `dockerfile` de `r-check` et
-`r-image`.
+The value must be a version number, on one line. A `Dockerfile`
+elsewhere than at the root is given by the `dockerfile` input of
+`r-check` and `r-image`.
 
-### Nettoyer ghcr.io
+### Clean up ghcr.io
 
-ghcr.io n'a pas de politique de nettoyage, à la différence du registre de
-GitLab : les images des branches supprimées restent. `use_kpkg_github()`
-écrit aussi le workflow `image-cleanup`, qui appelle
-`r-image-cleanup` chaque lundi (ou à la main) (#23). Pour l'image et son
-cache, il garde les tags `main`, `dev` (entrée `keep`) et ceux des
-branches qui existent encore, avec les versions qu'ils référencent (image
-et attestation d'un index : les supprimer le casserait) ; il supprime les
-autres versions de plus de 24 h (entrée `min-age`). `dry-run: true` liste
-sans supprimer. Le dépôt doit avoir le rôle *Admin* sur les packages
-(**Package settings** > **Manage Actions access**), ce qui est le cas
-quand `r-image` les a créés. Supprimer les branches fusionnées
-(**Settings** > **General** > *Automatically delete head branches*) laisse
-le nettoyage supprimer leurs images.
+ghcr.io has no cleanup policy, unlike the GitLab registry: the images of
+deleted branches remain. `use_kpkg_github()` also writes the
+`image-cleanup` workflow, which calls `r-image-cleanup` every Monday (or
+by hand) (#23). For the image and its cache, it keeps the tags `main`,
+`dev` (`keep` input) and those of the branches that still exist, with
+the versions they reference (image and attestation of an index: deleting
+them would break it); it deletes the other versions older than 24 h
+(`min-age` input). `dry-run: true` lists without deleting. The
+repository must have the *Admin* role on the packages (**Package
+settings** > **Manage Actions access**), which is the case when
+`r-image` created them. Deleting merged branches (**Settings** >
+**General** > *Automatically delete head branches*) lets the cleanup
+delete their images.
 
-### Tester en local : le devcontainer
+### Test locally: the devcontainer
 
-`use_kpkg_docker()` écrit aussi `.devcontainer/devcontainer.json`, qui
-construit l'image du `Dockerfile` (#9). VS Code (**Reopen in Container**),
-Positron ou la CLI `devcontainer` ouvrent alors le package dans l'image de
-la CI, pour lancer avant un push ce qu'elle lancera :
+`use_kpkg_docker()` also writes `.devcontainer/devcontainer.json`, which
+builds the image of the `Dockerfile` (#9). VS Code (**Reopen in
+Container**), Positron or the `devcontainer` CLI then open the package
+in the CI image, to run before a push what the CI will run:
 
 ```r
 rcmdcheck::rcmdcheck(args = "--no-manual")
 testthat::test_local()
 ```
 
-Le code est monté, pas copié : les changements restent sur la machine.
-L'utilisateur du conteneur, `r`, n'est pas root et prend l'UID de
-l'utilisateur de la machine sous Linux : les fichiers écrits dans le
-package lui appartiennent. L'image n'a ni devtools ni git : commits et
-push se font depuis la machine.
+The code is mounted, not copied: the changes stay on the machine. The
+container user, `r`, is not root and takes the UID of the machine user
+on Linux: the files written in the package belong to them. The image has
+neither devtools nor git: commits and pushes happen on the machine.
 
-## Le site : `dev/build_site.R`
+## The site: `dev/build_site.R`
 
-`r-pkgdown` lance `dev/build_site.R` quand le package en a un, sinon
-`pkgdown::build_site()`. Contrat avec le script, le même que sur GitLab :
+`r-pkgdown` runs `dev/build_site.R` when the package has one, otherwise
+`pkgdown::build_site()`. Contract with the script, the same as on
+GitLab:
 
-- `KPKG_DEST` : dossier où le script écrit le site (`docs`) ;
-- `PKGDOWN_DEV_MODE` : `release` sur `main`, `devel` sur `dev`, lu par
-  pkgdown (le site de `dev` va dans `<KPKG_DEST>/dev`) ;
-- `KPKG_RENDERED` : `true` quand les livres et présentations sont déjà
-  rendus dans `KPKG_DEST` (entrée `rendered`, ci-dessous) ; le script ne
-  doit pas les rendre une seconde fois.
+- `KPKG_DEST`: folder where the script writes the site (`docs`);
+- `PKGDOWN_DEV_MODE`: `release` on `main`, `devel` on `dev`, read by
+  pkgdown (the site of `dev` goes into `<KPKG_DEST>/dev`);
+- `KPKG_RENDERED`: `true` when the books and presentations are already
+  rendered in `KPKG_DEST` (`rendered` input, below); the script must not
+  render them a second time.
 
-### Livres et présentations rendus en parallèle
+### Books and presentations rendered in parallel
 
-Avec `rendered: true`, `r-pkgdown` ne rend pas les livres et les
-présentations : des jobs du workflow appelant l'ont fait avant, par
-exemple un job par élément. Contrat avec ces jobs :
+With `rendered: true`, `r-pkgdown` does not render the books and
+presentations: jobs of the calling workflow did it before, for example
+one job per item. Contract with these jobs:
 
-- chacun écrit son rendu dans `docs`, avec le même `PKGDOWN_DEV_MODE`
-  (le rendu de `dev` va donc dans `docs/dev`) ;
-- chacun dépose le contenu de `docs` (`path: docs`) dans un artefact
-  nommé `render-<élément>` ;
-- le job `build` de `r-pkgdown` fusionne tous les artefacts `render-*`
-  dans `docs`, puis lance `dev/build_site.R` avec `KPKG_RENDERED=true`.
-  Sans ce script, `pkgdown::build_site()` ne met pas les rendus dans la
-  barre de navigation.
+- each writes its rendering in `docs`, with the same `PKGDOWN_DEV_MODE`
+  (the rendering of `dev` therefore goes into `docs/dev`);
+- each uploads the content of `docs` (`path: docs`) in an artifact named
+  `render-<item>`;
+- the `build` job of `r-pkgdown` merges all the `render-*` artifacts into
+  `docs`, then runs `dev/build_site.R` with `KPKG_RENDERED=true`.
+  Without this script, `pkgdown::build_site()` does not put the
+  renderings in the navigation bar.
 
 ```yaml
 jobs:
   render:
-    # Un job par élément, qui dépose l'artefact render-<élément>
+    # One job per item, which uploads the render-<item> artifact
     ...
   pkgdown:
     needs: [image, render]
@@ -226,27 +228,27 @@ jobs:
       contents: write
 ```
 
-Sans l'entrée (`false` par défaut), rien ne change : le script rend tout.
+Without the input (`false` by default), nothing changes: the script
+renders everything.
 
 ## Versions
 
-Une version de kpkg.r est aussi une version de sa CI. Les packages
-l'appellent au tag majeur `vX`, comme `actions/checkout@v5` : à la
-publication d'une release `vX.Y.Z`, le workflow `release-tag` déplace `vX`
-sur son commit (une pré-release ne le déplace pas). Une version mineure ou
-corrective atteint donc tous les packages à leur run suivant ; elle ne doit
-rien casser. Changer le nom d'un job, d'un secret, d'une entrée ou le
-contrat demande une version majeure : un nouveau tag `vX`, que
-`ci_versions` de `R/templates.R` donne aux workflows écrits par
-`use_kpkg_github()`. Prix : un run ne dit plus à quelle version exacte de
-la CI il a tourné, et un bug publié atteint tous les packages (#99).
-Si `release-tag` échoue, déplacer le tag à la main :
-`git tag -f v1 v1.2.3` puis `git push -f origin refs/tags/v1`.
+A version of kpkg.r is also a version of its CI. Packages call it at the
+major tag `vX`, like `actions/checkout@v5`: when a release `vX.Y.Z` is
+published, the `release-tag` workflow moves `vX` to its commit (a
+pre-release does not move it). A minor or patch version therefore
+reaches all packages at their next run; it must break nothing. Renaming
+a job, a secret, an input or changing the contract requires a major
+version: a new tag `vX`, which `ci_versions` in `R/templates.R` gives to
+the workflows written by `use_kpkg_github()`. Price: a run no longer
+says which exact version of the CI it ran on, and a published bug
+reaches all packages (#99). If `release-tag` fails, move the tag by
+hand: `git tag -f v1 v1.2.3` then `git push -f origin refs/tags/v1`.
 
-Les workflows de kpkg.r se testent sur kpkg.r lui-même : son workflow
-`CI`, écrit comme le modèle d'un package, les appelle au même commit
-(`uses: ./.github/workflows/...`), et `lint`, écrit par
-`use_kpkg_github()` comme dans un package, les vérifie avec actionlint.
-`CI` construit l'image du `Dockerfile` de kpkg.r et y lance le check
-Ubuntu, la couverture et le site ; `R-CMD-check-os` lance macOS et
-Windows sur les runners, ce qui teste le chemin runner de `r-check`.
+The workflows of kpkg.r are tested on kpkg.r itself: its `CI` workflow,
+written like a package's template, calls them at the same commit
+(`uses: ./.github/workflows/...`), and `lint`, written by
+`use_kpkg_github()` as in a package, checks them with actionlint. `CI`
+builds the image of kpkg.r's `Dockerfile` and runs there the Ubuntu
+check, the coverage and the site; `R-CMD-check-os` runs macOS and
+Windows on the runners, which tests the runner path of `r-check`.

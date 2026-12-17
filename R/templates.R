@@ -310,15 +310,16 @@ latest_quarto_version <- function(
 #' @param url URL of the site. By default, derived from the GitHub URL of
 #'   the `URL` field of `DESCRIPTION`
 #'   (`https://<owner>.github.io/<repo>/`); omitted if there is none.
-#' @param lang Language of the site, e.g. `"fr"` or `"en"`.
+#' @param lang Language of the site, e.g. `"en"` or `"fr"` (for a French
+#'   audience).
 #' @inheritParams use_kpkg_github
 #' @return The path of the file written, invisibly.
 #' @export
 #' @examples
 #' \dontrun{
-#' use_kpkg_pkgdown(lang = "en")
+#' use_kpkg_pkgdown(lang = "fr")
 #' }
-use_kpkg_pkgdown <- function(url = NULL, lang = "fr", overwrite = FALSE) {
+use_kpkg_pkgdown <- function(url = NULL, lang = "en", overwrite = FALSE) {
   if (is.null(url)) {
     url <- github_pages_url(usethis::proj_get())
   }

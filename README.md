@@ -16,16 +16,16 @@ v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/
 
 <!-- badges: end -->
 
-Site : <https://kbosirany.github.io/kpkg.r/> (version en développement :
+Site: <https://kbosirany.github.io/kpkg.r/> (development version:
 [/dev](https://kbosirany.github.io/kpkg.r/dev/))
 
-Un compagnon personnel de [usethis](https://usethis.r-lib.org) : créer
-des packages R avec mes conventions (auteur, licence AGPL, roxygen2,
-testthat, lignes de 80 caractères) et brancher l’intégration continue
-partagée : les workflows réutilisables de kpkg.r lui-même sur GitHub
-(`vignette("ci")`). La CI GitLab est dans
-[kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae) (forge
-INRAE).
+A personal companion to [usethis](https://usethis.r-lib.org): create R
+packages with my conventions (author, AGPL license, roxygen2, testthat,
+80-character lines) and plug in the shared continuous integration: the
+reusable workflows of kpkg.r itself on GitHub (`vignette("ci")`). The
+GitLab CI lives in
+[kpkg.r.inrae](https://forge.inrae.fr/kevin.orlando/kpkg.r.inrae) (INRAE
+forge).
 
 ## Installation
 
@@ -34,49 +34,49 @@ INRAE).
 pak::pak("kbosirany/kpkg.r")
 ```
 
-## Utilisation
+## Usage
 
 ``` r
 library(kpkg.r)
 
-# Nouveau package : DESCRIPTION, licence AGPL, tests, README, NEWS,
-# .lintr, _pkgdown.yml, workflows GitHub
-create_pkg("~/projets/monpkg", title = "Do Something Useful")
+# New package: DESCRIPTION, AGPL license, tests, README, NEWS,
+# .lintr, _pkgdown.yml, GitHub workflows
+create_pkg("~/projects/mypkg", title = "Do Something Useful")
 
-# Package hébergé uniquement sur une forge GitLab
+# Package hosted only on a GitLab forge
 create_pkg(
-  "~/projets/monpkg", github_owner = NULL, ci = character(),
-  git_url = "https://forge.inrae.fr/mon.groupe/monpkg"
+  "~/projects/mypkg", github_owner = NULL, ci = character(),
+  git_url = "https://forge.inrae.fr/my.group/mypkg"
 )
 
-# Dans un package existant
-use_kpkg_github()   # .github/workflows/ : CI dans l'image du Dockerfile
-use_kpkg_pkgdown()  # _pkgdown.yml (site main à la racine, dev dans /dev)
-use_kpkg_lintr()    # .lintr, lignes de 80 caractères au plus
-use_kpkg_docker()   # Dockerfile seul (use_kpkg_github() l'écrit s'il manque)
-use_kpkg_license()  # licence AGPL (>= 3) : DESCRIPTION et LICENSE.md
-use_kpkg_readme()   # README.Rmd avec badges (pipeline, couverture, ...)
-use_kpkg_badges()   # met à jour les badges d'un README existant
-# Mettre à jour les fichiers après une mise à jour de kpkg.r
+# In an existing package
+use_kpkg_github()   # .github/workflows/: CI in the Dockerfile's image
+use_kpkg_pkgdown()  # _pkgdown.yml (main site at the root, dev in /dev)
+use_kpkg_lintr()    # .lintr, lines of 80 characters at most
+use_kpkg_docker()   # Dockerfile alone (use_kpkg_github() writes it if missing)
+use_kpkg_license()  # AGPL (>= 3) license: DESCRIPTION and LICENSE.md
+use_kpkg_readme()   # README.Rmd with badges (pipeline, coverage, ...)
+use_kpkg_badges()   # updates the badges of an existing README
+# Update the files after an update of kpkg.r
 use_kpkg_github(overwrite = TRUE)
 
-# Package créé avec une version antérieure (licence MIT) : passer à l'AGPL
+# Package created with an earlier version (MIT license): move to the AGPL
 use_kpkg_license()
 ```
 
-Chaque fichier d’intégration continue copié commence par la version de
-kpkg.r dont il provient (`# Template kpkg.r 1.0.0: ...`). Les workflows
-copiés appellent la CI partagée au tag majeur de cette version (`@v1`),
-qui suit la dernière release de kpkg.r : une version mineure ou
-corrective atteint le package sans réécrire ses fichiers, une version
-majeure demande `use_kpkg_github(overwrite = TRUE)` (voir
-`vignette("ci")`). `kpkg_templates()` liste les templates disponibles.
+Each copied continuous integration file starts with the version of
+kpkg.r it comes from (`# Template kpkg.r 1.0.0: ...`). The copied
+workflows call the shared CI at the major tag of that version (`@v1`),
+which follows the latest release of kpkg.r: a minor or patch version
+reaches the package without rewriting its files, a major version
+requires `use_kpkg_github(overwrite = TRUE)` (see `vignette("ci")`).
+`kpkg_templates()` lists the available templates.
 
-Le site pkgdown est construit par `dev/build_site.R` quand le package en
-a un, sinon par `pkgdown::build_site()` (voir `vignette("ci")`).
+The pkgdown site is built by `dev/build_site.R` when the package has
+one, otherwise by `pkgdown::build_site()` (see `vignette("ci")`).
 
-L’auteur par défaut est donné par `kpkg_author()` ; pour en utiliser un
-autre, définir l’option `kpkg.r.author` (par exemple dans `.Rprofile`) :
+The default author is given by `kpkg_author()`; to use another one, set
+the option `kpkg.r.author` (for example in `.Rprofile`):
 
 ``` r
 options(
@@ -85,5 +85,5 @@ options(
 )
 ```
 
-Les conventions de branches, de versions et de publication sont décrites
-dans `vignette("workflow", package = "kpkg.r")`.
+The conventions for branches, versions and releases are described in
+`vignette("workflow", package = "kpkg.r")`.

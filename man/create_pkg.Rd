@@ -11,7 +11,7 @@ create_pkg(
   github_owner = getOption("kpkg.r.github_owner", "kbosirany"),
   git_url = NULL,
   ci = "github",
-  lang = "fr",
+  lang = "en",
   git = TRUE,
   rstudio = TRUE,
   open = interactive()
@@ -37,7 +37,7 @@ the README installs the package from it. \code{NULL} for none. Without
 \item{ci}{Continuous integration to add: \code{"github"} or none
 (\code{character()}).}
 
-\item{lang}{Language of the pkgdown site.}
+\item{lang}{Language of the pkgdown site: \code{"fr"} for a French audience.}
 
 \item{git}{Whether to initialise a Git repository.}
 

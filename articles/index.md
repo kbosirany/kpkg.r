@@ -4,5 +4,5 @@
 
 - [GitHub continuous
   integration](https://kbosirany.github.io/kpkg.r/articles/ci.md):
-- [Development
-  conventions](https://kbosirany.github.io/kpkg.r/articles/workflow.md):
+- [Get started with
+  kpkg.r](https://kbosirany.github.io/kpkg.r/articles/kpkg-r.md):

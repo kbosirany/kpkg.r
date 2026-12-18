@@ -23,3 +23,5 @@
 - [`use_kpkg_readme()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_readme.md)
   [`use_kpkg_badges()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_readme.md)
   : Add a README with badges
+- [`use_kpkg_vignette()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_vignette.md)
+  : Add the "Get started" vignette

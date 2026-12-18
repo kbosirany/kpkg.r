@@ -3,7 +3,7 @@
 <url><loc>https://kbosirany.github.io/kpkg.r/LICENSE.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/articles/ci.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/articles/index.html</loc></url>
-<url><loc>https://kbosirany.github.io/kpkg.r/articles/workflow.html</loc></url>
+<url><loc>https://kbosirany.github.io/kpkg.r/articles/kpkg-r.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/authors.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/index.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/news/index.html</loc></url>
@@ -19,5 +19,6 @@
 <url><loc>https://kbosirany.github.io/kpkg.r/reference/use_kpkg_lintr.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/reference/use_kpkg_pkgdown.html</loc></url>
 <url><loc>https://kbosirany.github.io/kpkg.r/reference/use_kpkg_readme.html</loc></url>
+<url><loc>https://kbosirany.github.io/kpkg.r/reference/use_kpkg_vignette.html</loc></url>
 </urlset>
 

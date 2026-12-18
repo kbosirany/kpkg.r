@@ -94,12 +94,15 @@ The path of the package, invisibly.
 - a `_pkgdown.yml`
   ([`use_kpkg_pkgdown()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_pkgdown.md));
 
+- the "Get started" vignette, under the name pkgdown expects
+  ([`use_kpkg_vignette()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_vignette.md));
+
 - the continuous integration for GitHub
   ([`use_kpkg_github()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_github.md)).
   For GitLab, call `kpkg.r.inrae::use_kpkg_gitlab()` after.
 
 The version of a new package is `0.0.0.9000`. See
-[`vignette("workflow", package = "kpkg.r")`](https://kbosirany.github.io/kpkg.r/articles/workflow.md)
+[`vignette("kpkg-r", package = "kpkg.r")`](https://kbosirany.github.io/kpkg.r/articles/kpkg-r.md)
 for the branch and version conventions.
 
 ## Examples

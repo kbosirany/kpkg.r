@@ -1,5 +1,21 @@
 # Changelog
 
+## kpkg.r 1.3.0
+
+- New
+  [`use_kpkg_vignette()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_vignette.md),
+  called by
+  [`create_pkg()`](https://kbosirany.github.io/kpkg.r/reference/create_pkg.md):
+  writes the “Get started” vignette under the name pkgdown links in the
+  navbar, the package name with its dots replaced by dashes
+  (`vignettes/kplotly-r.Rmd` for kplotly.r). An existing package renames
+  its vignette by hand
+  ([\#120](https://github.com/kbosirany/kpkg.r/issues/120)).
+- The `workflow` vignette becomes the “Get started” of the site:
+  [`vignette("kpkg-r", package = "kpkg.r")`](https://kbosirany.github.io/kpkg.r/articles/kpkg-r.md),
+  title “Get started with kpkg.r”
+  ([\#120](https://github.com/kbosirany/kpkg.r/issues/120)).
+
 ## kpkg.r 1.2.0
 
 - The reusable workflow `r-image` builds the image only when what
@@ -143,9 +159,8 @@
   `Dockerfile` of existing packages with
   `use_kpkg_docker(overwrite = TRUE)`
   ([\#66](https://github.com/kbosirany/kpkg.r/issues/66)).
-- [`vignette("workflow")`](https://kbosirany.github.io/kpkg.r/articles/workflow.md)
-  says where to see the badges: README and `/dev` site. pkgdown does not
-  show them on the site of `main`
+- `vignette("workflow")` says where to see the badges: README and `/dev`
+  site. pkgdown does not show them on the site of `main`
   ([\#63](https://github.com/kbosirany/kpkg.r/issues/63)).
 
 ## kpkg.r 0.9.0

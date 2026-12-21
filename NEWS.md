@@ -1,3 +1,13 @@
+# kpkg.r 1.3.1
+
+* The reusable workflow `r-image` no longer keeps old versions of the
+  dependencies: it always runs the build, and installs them again when a
+  remote has a new commit (`git::<url>` or `owner/repo`, in `Remotes` or
+  `Config/Needs/*`), on a new day for the packages of CRAN, and at each
+  run by hand. Before, only a change of `DESCRIPTION` or of the
+  `Dockerfile` did (#115), and a run by hand reused the cache. Packages at
+  the `@v1` tag get it without changing anything (#125).
+
 # kpkg.r 1.3.0
 
 * New `use_kpkg_vignette()`, called by `create_pkg()`: writes the

@@ -59,20 +59,17 @@ created packages.
   request: not all packages need it.
 - 2026-12-11 (#32): a single `CI` workflow per package (like a GitLab
   pipeline, on the model of OptirrigPTGE): `image` then the jobs that
-  wait for it. `r-image` builds only if `DESCRIPTION` or the `Dockerfile`
-  change (on `main`/`dev`: since the previous push; in a PR: compared
-  with the target branch, whose image it reuses). Rejected: three
-  workflows with a hash or a leader (`concurrency` cancels the pending
-  job). Price: a new base image rebuilds only by hand
-  (`workflow_dispatch`).
-- 2026-12-17 (#115, refines #32): `r-image` compares only what decides
-  the image: the dependency fields of `DESCRIPTION` (`Depends`,
-  `Imports`, `LinkingTo`, `Suggests`, `Enhances`, `Remotes`,
-  `Additional_repositories`, `Config/Needs/*`) and the `Dockerfile`
-  without comment and blank lines (parser directives kept). A version or
-  a comment no longer builds. Price: the list follows the `pak::` line of
-  the `Dockerfile` template (two places); another field read by a
-  package's `Dockerfile` rebuilds only by hand.
+  wait for it. Rejected: three workflows with a hash or a leader
+  (`concurrency` cancels the pending job). When to build: see #125.
+- 2026-12-21 (#125, replaces #115 and the "build only if" part of #32):
+  `r-image` always runs the build; the layer cache decides. `REMOTES_SHA`
+  hashes the commits of the remotes, the day and, by hand, the run: a
+  remote is seen at the next run, CRAN the next day. Rejected: comparing
+  `DESCRIPTION` (blind to new versions), a maximum age of one week (too
+  slow for packages in development), installing at every run or in each
+  job (#20). Price: about 10 s by run; one image by branch; a PR from a
+  fork uses the image of its target; the remotes of a remote wait for the
+  next day.
 - 2026-12-16 (#90, replaces the two modes of `use_kpkg_github(image = )`
   of #32): the CI always starts from the package's `Dockerfile`;
   `use_kpkg_github()` writes the one from `use_kpkg_docker()` if missing.

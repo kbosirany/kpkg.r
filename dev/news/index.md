@@ -1,6 +1,6 @@
 # Changelog
 
-## kpkg.r (development version)
+## kpkg.r 1.3.1
 
 - The reusable workflow `r-image` no longer keeps old versions of the
   dependencies: it always runs the build, and installs them again when a

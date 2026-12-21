@@ -1,3 +1,5 @@
+# kpkg.r (development version)
+
 # kpkg.r 1.3.1
 
 * The reusable workflow `r-image` no longer keeps old versions of the

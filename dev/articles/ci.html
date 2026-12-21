@@ -166,53 +166,46 @@ message that points to <code><a href="../reference/use_kpkg_docker.html">use_kpk
 (<code>needs: image</code>): the image is built only once per push
 (#32). A workflow cannot wait for another one: each workflow that calls
 <code>r-image</code> would build it on its own.</p>
+<p>The build always runs, and the cache of the Docker layers decides
+whether the dependencies are installed again (#125). They are when one
+of these changes:</p>
 <table class="table">
 <colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr class="header">
-<th>Event</th>
-<th>Dependencies or <code>Dockerfile</code> changed</th>
-<th>Otherwise</th>
+<th>What changes</th>
+<th>Seen</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>push to <code>main</code> or <code>dev</code>
+<td>
+<code>DESCRIPTION</code> (but its version) or the
+<code>Dockerfile</code>
 </td>
-<td>built, tag <code>main</code> or <code>dev</code>
-</td>
-<td>that of the branch, as is</td>
+<td>at the next run</td>
 </tr>
 <tr class="even">
-<td>pull request</td>
-<td>built, tag of its branch</td>
-<td>that of the target branch (<code>main</code> or
-<code>dev</code>)</td>
+<td>the commit of a remote, <code>git::&lt;url&gt;</code> or
+<code>owner/repo</code>, in <code>Remotes</code> or
+<code>Config/Needs/*</code>
+</td>
+<td>at the next run</td>
 </tr>
 <tr class="odd">
-<td>other push (other branch, release)</td>
-<td>built, tag of its branch</td>
-<td>that of <code>dev</code> (<code>main</code> for a release)</td>
+<td>a package on CRAN, or the remote of a remote</td>
+<td>at the first run of the next day (UTC)</td>
 </tr>
 </tbody>
 </table>
-<p>Only what decides the content of the image counts (#115): in
-<code>DESCRIPTION</code>, the fields <code>Depends</code>,
-<code>Imports</code>, <code>LinkingTo</code>, <code>Suggests</code>,
-<code>Enhances</code>, <code>Remotes</code>,
-<code>Additional_repositories</code> and <code>Config/Needs/*</code>,
-not the version; in the <code>Dockerfile</code>, everything but the
-comment lines and blank lines (the parser directives at the top, such as
-<code># syntax=</code>, count). A package that makes its
-<code>Dockerfile</code> read another field of <code>DESCRIPTION</code>
-rebuilds its image by hand.</p>
-<p>A new base image (<code>rocker/r-ver:latest</code>) or a new commit
-of a remote do not rebuild the image by themselves: running the workflow
-by hand (<strong>Actions</strong> &gt; <strong>CI</strong> &gt;
-<strong>Run workflow</strong>, <code>workflow_dispatch</code>) on
-<code>main</code> or <code>dev</code> rebuilds it.</p>
+<p>Otherwise everything comes from the cache. Running the workflow by
+hand (<strong>Actions</strong> &gt; <strong>CI</strong> &gt; <strong>Run
+workflow</strong>, <code>workflow_dispatch</code>) always installs the
+dependencies again.</p>
+<p>Each branch has its image, tagged with its name. A pull request from
+a fork cannot push one: it runs in the image of its target branch,
+without the dependencies it may add.</p>
 <p>The <code>Dockerfile</code> is written with
 <code><a href="../reference/use_kpkg_docker.html">use_kpkg_docker()</a></code>, or
 <code>use_kpkg_docker(quarto = TRUE)</code> for a package that renders
@@ -237,11 +230,11 @@ rcmdcheck, covr, xml2 and pkgdown. pak does not apply
 outside CRAN is written there with its source (<code>owner/repo</code>,
 #53). The jobs in the image do not install them: about 50 s less per job
 (#20). Keep these lines when editing the file, for example to add system
-libraries; without them, the job fails on a missing package. When
-<code>r-image</code> builds the image, it passes it the hash of the
-commits of the remotes (<code>ARG REMOTES_SHA</code>, before the
-installation of the dependencies): a new commit of a remote reinstalls
-the dependencies. A change of the <code>Version</code> line of
+libraries; without them, the job fails on a missing package.
+<code>r-image</code> passes the build a hash of the commits of the
+remotes and of the day (<code>ARG REMOTES_SHA</code>, before the
+installation of the dependencies): without this line, the versions stay
+those of the cache. A change of the <code>Version</code> line of
 <code>DESCRIPTION</code> alone (a release) does not reinstall them: they
 are installed from a copy where this line is frozen (#50).</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>

@@ -77,24 +77,23 @@ the jobs that wait for it (`needs: image`): the image is built only once
 per push (#32). A workflow cannot wait for another one: each workflow
 that calls `r-image` would build it on its own.
 
-| Event | Dependencies or `Dockerfile` changed | Otherwise |
-|----|----|----|
-| push to `main` or `dev` | built, tag `main` or `dev` | that of the branch, as is |
-| pull request | built, tag of its branch | that of the target branch (`main` or `dev`) |
-| other push (other branch, release) | built, tag of its branch | that of `dev` (`main` for a release) |
+The build always runs, and the cache of the Docker layers decides
+whether the dependencies are installed again (#125). They are when one
+of these changes:
 
-Only what decides the content of the image counts (#115): in
-`DESCRIPTION`, the fields `Depends`, `Imports`, `LinkingTo`, `Suggests`,
-`Enhances`, `Remotes`, `Additional_repositories` and `Config/Needs/*`,
-not the version; in the `Dockerfile`, everything but the comment lines
-and blank lines (the parser directives at the top, such as `# syntax=`,
-count). A package that makes its `Dockerfile` read another field of
-`DESCRIPTION` rebuilds its image by hand.
+| What changes | Seen |
+|----|----|
+| `DESCRIPTION` (but its version) or the `Dockerfile` | at the next run |
+| the commit of a remote, `git::<url>` or `owner/repo`, in `Remotes` or `Config/Needs/*` | at the next run |
+| a package on CRAN, or the remote of a remote | at the first run of the next day (UTC) |
 
-A new base image (`rocker/r-ver:latest`) or a new commit of a remote do
-not rebuild the image by themselves: running the workflow by hand
-(**Actions** \> **CI** \> **Run workflow**, `workflow_dispatch`) on
-`main` or `dev` rebuilds it.
+Otherwise everything comes from the cache. Running the workflow by hand
+(**Actions** \> **CI** \> **Run workflow**, `workflow_dispatch`) always
+installs the dependencies again.
+
+Each branch has its image, tagged with its name. A pull request from a
+fork cannot push one: it runs in the image of its target branch, without
+the dependencies it may add.
 
 The `Dockerfile` is written with
 [`use_kpkg_docker()`](https://kbosirany.github.io/kpkg.r/reference/use_kpkg_docker.md),
@@ -119,12 +118,12 @@ rcmdcheck, covr, xml2 and pkgdown. pak does not apply `Remotes` to
 source (`owner/repo`, \#53). The jobs in the image do not install them:
 about 50 s less per job (#20). Keep these lines when editing the file,
 for example to add system libraries; without them, the job fails on a
-missing package. When `r-image` builds the image, it passes it the hash
-of the commits of the remotes (`ARG REMOTES_SHA`, before the
-installation of the dependencies): a new commit of a remote reinstalls
-the dependencies. A change of the `Version` line of `DESCRIPTION` alone
-(a release) does not reinstall them: they are installed from a copy
-where this line is frozen (#50).
+missing package. `r-image` passes the build a hash of the commits of the
+remotes and of the day (`ARG REMOTES_SHA`, before the installation of
+the dependencies): without this line, the versions stay those of the
+cache. A change of the `Version` line of `DESCRIPTION` alone (a release)
+does not reinstall them: they are installed from a copy where this line
+is frozen (#50).
 
 ``` yaml
 jobs:

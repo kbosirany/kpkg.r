@@ -3,8 +3,8 @@
 # repository at the same commit (`./`): every change of r-image, r-check,
 # r-coverage and r-pkgdown is tested on kpkg.r itself.
 # - image: the image of the Dockerfile of kpkg.r, written by
-#   use_kpkg_docker(); it tests the template. Built once by run, only when
-#   DESCRIPTION or the Dockerfile change (#32).
+#   use_kpkg_docker(); it tests the template. Built once by run (#32),
+#   from the cache unless the dependencies changed (#125).
 # - check: Ubuntu in the image, without installing the dependencies (#20).
 #   macOS and Windows: workflow R-CMD-check-os, on main and dev only (#39).
 # - coverage: covr in the image, uploaded to Codecov (secret CODECOV_TOKEN),

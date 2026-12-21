@@ -2,24 +2,21 @@
 # container registry: ghcr.io/<owner>/<repo>:<branch>. The GitHub
 # equivalent of the component r-image of kpkg.r.inrae.
 #
-# Built only when DESCRIPTION or the Dockerfile change (#32): one image by
-# branch, `main` and `dev`, plus one for a branch that changes them. Only
-# what decides the content of the image counts (#115): the dependency
-# fields of DESCRIPTION (not its version), the Dockerfile without its
-# comments and blank lines.
-# - Push to main or dev: built, tag `main` or `dev`, when the push changes
-#   DESCRIPTION or the Dockerfile, when the image does not exist yet, or by
-#   hand (workflow_dispatch: e.g. for a new base image or a new commit of a
-#   remote, which do not build it on their own). Else the image of the
-#   branch, as it is.
-# - Pull request: the image of its target branch (`main` or `dev`) when
-#   DESCRIPTION and the Dockerfile are those of the target; else built, tag:
-#   slug of the branch of the pull request.
-# - Other push (another branch, a release tag): the same, with `dev` as
-#   target (`main` for a release).
-# - The layers are reused (cache in the registry, one tag by branch:
-#   ghcr.io/<owner>/<repo>/cache:<slug>, a new branch starts from the one of
-#   its target).
+# The build always runs, and the cache of the layers decides what is done
+# again (#125): the dependencies are installed again when DESCRIPTION (but
+# its version) or the Dockerfile change, and when REMOTES_SHA changes.
+# - REMOTES_SHA: hash of what a new installation would find, passed as a
+#   build argument: declare `ARG REMOTES_SHA` before the step that installs
+#   the dependencies. It holds the commits of the remotes of DESCRIPTION
+#   (`git::<url>[@<ref>]` and `<owner>/<repo>[@<ref>]`, in Remotes and
+#   Config/Needs/*), the day (UTC), for the packages of CRAN, and the run
+#   when started by hand (workflow_dispatch), which thus always installs.
+#   The remotes of a remote are not followed: seen the next day.
+# - Tag: slug of the branch. The cache is in the registry, one tag by
+#   branch (ghcr.io/<owner>/<repo>/cache:<slug>); a new branch starts from
+#   the one of its target (`dev` without a pull request).
+# - Pull request from a fork: it cannot push, so nothing is built; it uses
+#   the image of its target branch.
 # - The output `image` is the image by its digest,
 #   ghcr.io/<owner>/<repo>@sha256:<digest> (#91): a tag moves, and another
 #   run may push a new image to it while the jobs of this run wait. All the
@@ -28,10 +25,6 @@
 # Call it once by run, in the same workflow as the jobs that use the image
 # (`needs: image`): each workflow that calls it builds the image on its own
 # (#32). The template github/CI.yaml of kpkg.r does so.
-# - REMOTES_SHA: hash of the commits of the remotes of DESCRIPTION
-#   (`name=git::<url>[@<ref>]`), passed as a build argument: declare
-#   `ARG REMOTES_SHA` before the step that installs the remotes, so that
-#   they are installed again when one of their commits changes.
 #
 # Called by a workflow of the package, which grants the right to push to
 # the registry and gives the image to the other workflows:
@@ -74,10 +67,7 @@ jobs:
     outputs:
       image: ${{ steps.pin.outputs.image }}
     steps:
-      # The whole history, to compare the branch with dev
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
 
       # The CI works from the Dockerfile of the package (#90): say so, rather
       # than the error of buildx, e.g. for a package on an older template
@@ -92,7 +82,6 @@ jobs:
             exit 1
           fi
 
-      # Before the choice: the image of dev may be private
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -103,14 +92,12 @@ jobs:
       - name: Choose the tag, and whether to build
         id: choose
         env:
-          EVENT: ${{ github.event_name }}
           # The branch of a pull request, else the pushed branch (or tag)
           BRANCH: ${{ github.head_ref || github.ref_name }}
           # The target branch of a pull request
           BASE: ${{ github.base_ref }}
-          # The last commit before the push (zeros for a new branch)
-          BEFORE: ${{ github.event.before }}
-          DOCKERFILE: ${{ inputs.dockerfile }}
+          # The repository of the branch of a pull request
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           repo="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           slugify() {
@@ -118,62 +105,10 @@ jobs:
               | sed 's/[^a-z0-9]/-/g' | cut -c 1-63
           }
           slug=$(slugify "$BRANCH")
+          target=$(slugify "${BASE:-dev}")
 
-          # The branch whose image this run uses when nothing changed
-          if [ "$EVENT" = pull_request ]; then
-            target=$(slugify "$BASE")
-          elif [ "$slug" = main ] || [ "$slug" = dev ]; then
-            target=$slug
-          elif [ "$EVENT" = release ]; then
-            target=main
-          else
-            target=dev
-          fi
-          exists() { docker manifest inspect "$1" > /dev/null 2>&1; }
-
-          # What decides the content of the image at a revision (#115).
-          # DESCRIPTION: the fields that pak::local_install_dev_deps() of
-          # the Dockerfile template reads, with their continuation lines;
-          # keep this list in step with it. Config/Needs/*: a package may
-          # add one to its Dockerfile.
-          deps_fields='^(Depends|Imports|LinkingTo|Suggests|Enhances'
-          deps_fields="$deps_fields|Remotes|Additional_repositories"
-          deps_fields="$deps_fields|Config/Needs/[^:]*):"
-          # Dockerfile: Docker removes the full-line comments and ignores
-          # blank lines, but the parser directives at the top
-          # (`# syntax=`, `# escape=`, `# check=`) change how it reads the
-          # file; a `#` after an instruction is not a comment
-          inputs() {
-            git show "$1:DESCRIPTION" 2> /dev/null |
-              awk -v fields="$deps_fields" '
-                /^[^[:space:]]/ { keep = ($0 ~ fields) }
-                keep'
-            echo "--- Dockerfile"
-            git show "$1:$DOCKERFILE" 2> /dev/null |
-              awk -v header=1 '
-                BEGIN { directive = "^#[ \t]*(syntax|escape|check)[ \t]*=" }
-                header && tolower($0) ~ directive { print; next }
-                { header = 0 }
-                /^[[:space:]]*(#|$)/ { next }
-                { print }'
-          }
-          # The same inputs at this revision as at HEAD. A missing revision
-          # or file gives other inputs: built
-          same_inputs() { [ "$(inputs "$1")" = "$(inputs HEAD)" ]; }
-
-          if [ "$slug" = "$target" ]; then
-            # main or dev: its own image, built again only on a change
-            build=true
-            if [ "$EVENT" != workflow_dispatch ] && exists "$repo:$slug" \
-              && git cat-file -e "$BEFORE^{commit}" 2> /dev/null \
-              && same_inputs "$BEFORE"
-            then
-              build=false
-            fi
-            image="$repo:$slug"
-          elif same_inputs "origin/$target" && exists "$repo:$target"
-          then
-            # Same inputs as the target: its image
+          # The token of a fork cannot push: the image of the target
+          if [ -n "$BASE" ] && [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
             build=false
             image="$repo:$target"
           else
@@ -190,27 +125,62 @@ jobs:
             echo "cache_target=$repo/cache:$target"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Hash the commits of the remotes
+      - name: Hash what a new installation would find
         id: remotes
         if: steps.choose.outputs.build == 'true'
+        env:
+          # A run by hand installs again, whatever the cache
+          RUN: ${{ github.event_name == 'workflow_dispatch' && github.run_id || '' }}
+          # A private remote fails instead of asking for a password
+          GIT_TERMINAL_PROMPT: 0
         run: |
-          # The remotes `git::<url>[@<ref>]` of DESCRIPTION. `|| true`: the
-          # shell of GitHub runs with pipefail, and grep fails on a
-          # DESCRIPTION without remotes
+          # The packages of Remotes and Config/Needs/*, one by line,
+          # without their optional `<name>=`
           specs=$(
-            sed -n '/^Remotes:/,/^[A-Za-z]/p' DESCRIPTION 2> /dev/null |
-              grep -o 'git::[^,[:space:]]*' | sed 's/^git:://' || true
+            awk '
+              /^[^[:space:]]/ {
+                keep = ($0 ~ /^(Remotes|Config\/Needs\/[^:]*):/)
+                sub(/^[^:]*:/, "")
+              }
+              keep' DESCRIPTION |
+              tr -s ', \t\r' '\n' | sed -E 's/^[[:alnum:].]+=//'
           )
-          # The SHA of the commit of each remote, together one short hash
-          sha=$(
-            for spec in $specs; do
+
+          # The commit of each remote. The other sources (a package of CRAN,
+          # `any::`, `url::`...) only follow the day
+          commits=$(
+            while read -r spec; do
               case "$spec" in
-                *.git@*) url="${spec%@*}"; ref="${spec##*@}" ;;
-                *) url="$spec"; ref=HEAD ;;
+                git::*.git@*)
+                  url=${spec#git::}; ref=${url##*@}; url=${url%@*} ;;
+                git::*)
+                  url=${spec#git::}; ref=HEAD ;;
+                github::*/* | */*)
+                  spec=${spec#github::}
+                  case "$spec" in *::*) continue ;; esac
+                  # <owner>/<repo>[/<folder>][@<ref> or #<pull request>];
+                  # `@*release`: the default branch, close enough
+                  case "$spec" in
+                    *'#'*) ref=refs/pull/${spec##*#}/head ;;
+                    *'@*'*) ref=HEAD ;;
+                    *@*) ref=${spec#*@} ;;
+                    *) ref=HEAD ;;
+                  esac
+                  url=https://github.com/$(
+                    echo "${spec%%[@#]*}" | cut -d / -f 1-2
+                  ) ;;
+                *) continue ;;
               esac
-              git ls-remote "$url" "$ref" | awk 'NR == 1 { print $1 }'
-            done | sha256sum | cut -c 1-16
+              commit=$(
+                git ls-remote "$url" "$ref" | awk 'NR == 1 { print $1 }'
+              ) || echo "::warning::Cannot read the remote $url" >&2
+              echo "$url $ref $commit"
+            done <<< "$specs"
           )
+          day=$(date -u +%F)
+          echo "Remotes: ${commits:-none}"
+          echo "Day: $day, run by hand: ${RUN:-no}"
+          sha=$(echo "$commits $day $RUN" | sha256sum | cut -c 1-16)
           echo "REMOTES_SHA: $sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 

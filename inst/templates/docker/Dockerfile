@@ -26,8 +26,9 @@ RUN R -q -e "install.packages('pak')"
 
 WORKDIR /opt/{{package}}
 
-# r-image passes the hash of the commits of the remotes of DESCRIPTION: a
-# new commit installs the dependencies again
+# r-image passes a hash of the commits of the remotes of DESCRIPTION and of
+# the day: a new commit, or a new day for the packages of CRAN, installs the
+# dependencies again (kpkg.r#125)
 ARG REMOTES_SHA
 
 # Copy only the file needed for the dependencies (see .dockerignore)

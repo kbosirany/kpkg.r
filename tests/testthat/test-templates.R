@@ -441,3 +441,65 @@ test_that("r-pkgdown reports Pages disabled and missing branches (#104)", {
   # API unreachable (empty answer): no false alarm
   expect_length(run("", "main dev"), 0)
 })
+
+test_that("r-image installs again on a new commit, day or manual run (#125)", {
+  own <- normalizePath(
+    test_path("..", "..", ".github", "workflows", "r-image.yaml"),
+    mustWork = FALSE
+  )
+  skip_if_not(file.exists(own), "no r-image of kpkg.r")
+  # On Windows, Sys.which() may find the bash of WSL, not the one of Git
+  skip_on_os("windows")
+  skip_if(Sys.which("bash") == "", "no bash")
+
+  # Fake git and date: the commit and the day come from the environment
+  bin <- withr::local_tempdir()
+  writeLines(
+    c("#!/bin/sh", "printf '%s\\tHEAD\\n' \"$FAKE_COMMIT\""),
+    file.path(bin, "git")
+  )
+  writeLines(c("#!/bin/sh", "echo \"$FAKE_DAY\""), file.path(bin, "date"))
+  Sys.chmod(file.path(bin, c("git", "date")), "755")
+
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  writeLines(step_script(own, "Hash what a new installation"), "step.sh")
+  writeLines(
+    c("Package: a", "Imports: cli/no", "Remotes:", "    o/r1,",
+      "    b=github::o/r2/sub@v1, git::https://x.org/r3.git@dev,",
+      "    o/r4#12, o/r5@*release, url::https://x.org/a.zip",
+      "Config/Needs/website: pkgdown, o/r6", "URL: https://x.org/no"),
+    "DESCRIPTION"
+  )
+  run <- function(commit = "c1", day = "2026-01-01", by_hand = "") {
+    withr::local_envvar(
+      PATH = paste(bin, Sys.getenv("PATH"), sep = ":"),
+      FAKE_COMMIT = commit, FAKE_DAY = day, RUN = by_hand,
+      GITHUB_OUTPUT = "output"
+    )
+    system2("bash", c("-e", "-o", "pipefail", "step.sh"), stdout = TRUE)
+  }
+  sha <- function(...) grep("^REMOTES_SHA: .", run(...), value = TRUE)
+
+  # Every form of remote is read, and nothing else
+  expect_identical(
+    sub("^Remotes: ", "", grep("https://", run(), value = TRUE)),
+    c("https://github.com/o/r1 HEAD c1",
+      "https://github.com/o/r2 v1 c1",
+      "https://x.org/r3.git dev c1",
+      "https://github.com/o/r4 refs/pull/12/head c1",
+      "https://github.com/o/r5 HEAD c1",
+      "https://github.com/o/r6 HEAD c1")
+  )
+  # Same key, so the cache, only when nothing changed
+  expect_length(sha(), 1)
+  expect_identical(sha(), sha())
+  expect_false(sha() == sha(commit = "c2"))
+  expect_false(sha() == sha(day = "2026-01-02"))
+  expect_false(sha() == sha(by_hand = "42"))
+
+  # A package without remotes still follows the day
+  writeLines("Package: a", "DESCRIPTION")
+  expect_true("Remotes: none" %in% run())
+  expect_false(sha() == sha(day = "2026-01-02"))
+})

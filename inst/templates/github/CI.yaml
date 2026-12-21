@@ -2,8 +2,8 @@
 # (kpkg.r::use_kpkg_docker()): the reusable workflows of
 # https://github.com/kbosirany/kpkg.r, at the tag after `@`. As a pipeline
 # of GitLab, the job `image` runs first, once, and the others wait for it.
-# - image: r-image builds the image when DESCRIPTION or the Dockerfile
-#   change, else uses the one of main or dev;
+# - image: r-image builds the image; the dependencies are installed again
+#   when they changed, else come from the cache;
 {{check}}# - check: R CMD check with R release on Ubuntu, in the image (macOS
 {{check}}#   and Windows: workflow R-CMD-check-os, on main and dev only);
 {{cov}}# - coverage: test coverage with covr, uploaded to Codecov (secret
